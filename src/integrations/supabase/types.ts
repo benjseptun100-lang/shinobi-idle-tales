@@ -14,7 +14,24 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      game_progress: {
+        Row: {
+          progress: Json
+          saved_at: string
+          user_id: string
+        }
+        Insert: {
+          progress?: Json
+          saved_at?: string
+          user_id: string
+        }
+        Update: {
+          progress?: Json
+          saved_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
