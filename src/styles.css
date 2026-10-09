@@ -201,7 +201,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .health-value { height: 100%; background: var(--destructive); transition: width .4s; }
 .damage-number { position: absolute; z-index: 3; right: 24%; top: 38%; color: var(--primary); font-family: var(--font-display); font-size: 28px; font-weight: 700; text-shadow: 0 2px 6px var(--background); animation: damage-rise 1.4s infinite; }
 .battle-bottom { position: absolute; z-index: 2; bottom: 19px; left: 24px; right: 24px; }
-.battle-progress { display: flex; justify-content: space-between; align-items: center; font-size: 10px; margin-bottom: 10px; color: var(--muted-foreground); }
+.battle-progress { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 10px; margin-bottom: 10px; color: var(--foreground); }
 .stage-dots { display: flex; align-items: center; gap: 5px; }
 .stage-dot { width: 19px; height: 3px; background: var(--border); }
 .stage-dot.done { background: var(--primary); }
@@ -216,7 +216,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .ninja-card { background: var(--card); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; position: relative; text-align: left; padding: 0; height: auto; display: block; white-space: normal; }
 .ninja-card:hover { border-color: var(--primary); background: var(--card); }
 .portrait { height: 125px; overflow: hidden; position: relative; background: var(--muted); }
-.portrait img { width: 400%; max-width: none; height: 100%; object-fit: fill; display: block; }
+.portrait img { width: 400%; max-width: none; height: auto; min-height: 100%; display: block; }
 .portrait-0 img { transform: translateX(0); }
 .portrait-1 img { transform: translateX(-25%); }
 .portrait-2 img { transform: translateX(-50%); }
