@@ -1,0 +1,102 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import type { Json } from '@/integrations/supabase/types';
+import { createGameState, type GameState } from '@/lib/game';
+import { chooseSave, parseSave, saveKey, type GameSave } from '@/lib/game-save';
+
+function readLocal(userId: string | null): GameSave | null {
+  try { const text = localStorage.getItem(saveKey(userId)); return text ? parseSave(JSON.parse(text)) : null; } catch { return null; }
+}
+export function useGameProgress() {
+  const [state, setState] = useState<GameState>(createGameState);
+  const [ready, setReady] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [status, setStatus] = useState('Chargement de la sauvegarde…');
+  const current = useRef<GameSave | null>(null);
+  const loadedFor = useRef<string | null | undefined>(undefined);
+  const syncedAt = useRef(0);
+  const syncing = useRef(false);
+  const epoch = useRef(0);
+
+  useEffect(() => {
+    const local = readLocal(null);
+    if (local) setState(local.state);
+    current.current = local;
+    setReady(true);
+    setStatus('Sauvegarde sur cet appareil');
+    let active = true;
+    void supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return;
+      if (error) { setStatus('Sauvegarde sur cet appareil'); return; }
+      setUserId(data.session?.user.id ?? null);
+    });
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'INITIAL_SESSION') setUserId(session?.user.id ?? null);
+    });
+    return () => { active = false; data.subscription.unsubscribe(); };
+  }, []);
+
+  useEffect(() => {
+    if (!ready || loadedFor.current === userId) return;
+    loadedFor.current = userId;
+    const generation = ++epoch.current;
+    syncedAt.current = 0;
+    if (!userId) {
+      const guest = readLocal(null);
+      if (guest) { current.current = guest; setState(guest.state); }
+      setStatus('Sauvegarde sur cet appareil');
+      return;
+    }
+    setReady(false);
+    setStatus('Restauration de votre aventure…');
+    void (async () => {
+      try {
+        const { data, error } = await supabase.from('game_progress').select('progress').eq('user_id', userId).maybeSingle();
+        if (error) throw error;
+        if (epoch.current !== generation) return;
+        const cloud = parseSave(data?.progress);
+        const local = readLocal(userId);
+        const chosen = chooseSave(local, cloud) ?? readLocal(null);
+        if (chosen) { current.current = chosen; setState(chosen.state); }
+        syncedAt.current = cloud?.savedAt ?? 0;
+        setStatus('Sauvegarde Cloud active');
+      } catch {
+        if (epoch.current !== generation) return;
+        const local = readLocal(userId);
+        if (local) { current.current = local; setState(local.state); }
+        setStatus('Cloud indisponible · Sauvegarde sur cet appareil');
+      } finally { if (epoch.current === generation) setReady(true); }
+    })();
+  }, [userId, ready]);
+
+  useEffect(() => {
+    if (!ready) return;
+    const save: GameSave = { version: 1, savedAt: Date.now(), state };
+    current.current = save;
+    try {
+      localStorage.setItem(saveKey(userId), JSON.stringify(save));
+      if (!userId) setStatus('Sauvegarde sur cet appareil');
+    } catch { setStatus('Stockage de l’appareil indisponible'); }
+  }, [state, ready, userId]);
+
+  const sync = useCallback(async () => {
+    const save = current.current;
+    if (!userId || !ready || !save || syncedAt.current >= save.savedAt || syncing.current) return;
+    const generation = epoch.current;
+    syncing.current = true;
+    try {
+      const { error } = await supabase.from('game_progress').upsert({ user_id: userId, progress: save as unknown as Json, saved_at: new Date(save.savedAt).toISOString() });
+      if (error) throw error;
+      if (epoch.current === generation) { syncedAt.current = save.savedAt; setStatus('Sauvegarde Cloud active'); }
+    } catch { if (epoch.current === generation) setStatus('Cloud indisponible · Sauvegarde sur cet appareil'); }
+    finally { syncing.current = false; }
+  }, [userId, ready]);
+  useEffect(() => {
+    const timer = setInterval(() => void sync(), 3000);
+    const flush = () => { if (document.visibilityState === 'hidden') void sync(); };
+    document.addEventListener('visibilitychange', flush);
+    window.addEventListener('pagehide', sync);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', flush); window.removeEventListener('pagehide', sync); };
+  }, [sync]);
+  return { state, setState, ready, userId, status, sync };
+}
