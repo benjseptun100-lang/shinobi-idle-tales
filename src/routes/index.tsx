@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import forest from '@/assets/forest-battle.jpg';
 import roster from '@/assets/ninja-roster.jpg';
-import intro from '@/assets/shinobi-intro.mp4.asset.json';
+import intro from '@/assets/shinobi-intro.webm.asset.json';
 import introPoster from '@/assets/shinobi-intro.jpg.asset.json';
 import { initialNinjas, battleDamage, enemyHealth, stageReward, upgradeNinja, upgradeCost, type Ninja } from '@/lib/game';
 
