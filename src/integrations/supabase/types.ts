@@ -32,6 +32,62 @@ export type Database = {
         }
         Relationships: []
       }
+      guild_members: {
+        Row: {
+          contribution: number
+          guild_id: string
+          joined_at: string
+          user_id: string
+        }
+        Insert: {
+          contribution?: number
+          guild_id: string
+          joined_at?: string
+          user_id: string
+        }
+        Update: {
+          contribution?: number
+          guild_id?: string
+          joined_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guild_members_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guilds: {
+        Row: {
+          created_at: string
+          emblem: string
+          id: string
+          motto: string
+          name: string
+          owner_id: string
+        }
+        Insert: {
+          created_at?: string
+          emblem?: string
+          id?: string
+          motto?: string
+          name: string
+          owner_id: string
+        }
+        Update: {
+          created_at?: string
+          emblem?: string
+          id?: string
+          motto?: string
+          name?: string
+          owner_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
