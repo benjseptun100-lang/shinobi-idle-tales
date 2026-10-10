@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
-import { Check, Flame, Gamepad2, Leaf, Moon, Shield, Sparkles, Target, Users } from 'lucide-react';
+import { Check, Flame, Gamepad2, Leaf, Moon, ScrollText, Shield, Sparkles, Target, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
