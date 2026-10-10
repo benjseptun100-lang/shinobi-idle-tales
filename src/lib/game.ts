@@ -19,9 +19,11 @@ export type GameState = {
   ninjas: Ninja[]; gold: number; gems: number; chakra: number; stage: number; health: number;
   wins: number; upgrades: number; summons: number; seconds: number; idleGold: number;
   idleChakra: number; claimed: boolean; missionClaimed: boolean;
+  profile: { codename: string; title: string; emblem: 'leaf' | 'flame' | 'moon'; accent: 'gold' | 'cyan' | 'green' };
+  minigames: { reflexBest: number; scrollScore: number };
 };
 export function createGameState(): GameState {
-  return { ninjas: initialNinjas.map(n => ({ ...n })), gold: 12480, gems: 850, chakra: 0, stage: 1, health: enemyHealth(1), wins: 0, upgrades: 0, summons: 0, seconds: 0, idleGold: 240, idleChakra: 120, claimed: false, missionClaimed: false };
+  return { ninjas: initialNinjas.map(n => ({ ...n })), gold: 12480, gems: 850, chakra: 0, stage: 1, health: enemyHealth(1), wins: 0, upgrades: 0, summons: 0, seconds: 0, idleGold: 240, idleChakra: 120, claimed: false, missionClaimed: false, profile: { codename: 'Shinobi', title: 'Genin prometteur', emblem: 'leaf', accent: 'gold' }, minigames: { reflexBest: 0, scrollScore: 0 } };
 }
 export function resolveAttack(s: GameState, ultimate = false): GameState {
   const power = s.ninjas.slice(0, 4).reduce((sum, n) => sum + n.power, 0);

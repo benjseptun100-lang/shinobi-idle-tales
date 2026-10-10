@@ -8,6 +8,20 @@
       "when": 1791579434736,
       "tag": "0000_create_game_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1791662795533,
+      "tag": "0001_create_ninja_guilds",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1791662951915,
+      "tag": "0002_one_guild_per_player",
+      "breakpoints": true
     }
   ]
 }

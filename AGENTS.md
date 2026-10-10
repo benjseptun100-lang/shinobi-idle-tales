@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Application architecture
-- Keep idle-game rules in a browser-safe pure module and gameplay state in React for this session-based prototype; this allows deterministic tests without introducing a persistence service.
+- Keep idle-game rules in a browser-safe pure module and persist validated snapshots locally plus in the authenticated player’s private Cloud row; this makes progression resilient and testable.
 - Use the existing TanStack home route as the game shell and switch game panels within it; this preserves the continuous battle session across views.
 - Store uploaded intro media through Lovable Assets and import generated illustrations locally; this keeps user media outside the repository.
+- Store guild membership in Cloud tables protected by owner/member policies while keeping mini-game mechanics in the game state; this supports multiplayer guild data without slowing moment-to-moment play.

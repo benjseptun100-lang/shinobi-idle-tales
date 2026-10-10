@@ -8,6 +8,8 @@ const stateSchema = z.object({
   chakra: counter.default(0), stage: counter.min(1), health: z.number().finite().positive(), wins: counter,
   upgrades: counter, summons: counter, seconds: counter, idleGold: counter, idleChakra: counter,
   claimed: z.boolean(), missionClaimed: z.boolean(),
+  profile: z.object({ codename: z.string().max(24), title: z.string().max(40), emblem: z.enum(['leaf', 'flame', 'moon']), accent: z.enum(['gold', 'cyan', 'green']) }).default({ codename: 'Shinobi', title: 'Genin prometteur', emblem: 'leaf', accent: 'gold' }),
+  minigames: z.object({ reflexBest: counter, scrollScore: counter }).default({ reflexBest: 0, scrollScore: 0 }),
 });
 export type GameSave = { version: 1; savedAt: number; state: GameState };
 const saveSchema = z.object({ version: z.literal(1), savedAt: counter, state: stateSchema });

@@ -176,6 +176,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .wallet { display: flex; gap: 18px; align-items: center; font-size: 12px; font-weight: 700; }
 .wallet-unit { display: flex; gap: 7px; align-items: center; }
 .wallet-unit svg { height: 16px; width: 16px; }
+.wallet-chakra { color: var(--success); }
 .avatar { width: 35px; height: 35px; border-radius: 50%; border: 1px solid var(--primary); object-fit: cover; object-position: 43% 40%; }
 .game-content { padding: 28px 38px 32px; }
 .welcome-row { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 25px; }
@@ -262,6 +263,53 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .summon-banner p { font-size: 10px; color: var(--muted-foreground); margin: 0; }
 .footer { display: flex; justify-content: space-between; margin-top: 24px; font-size: 9px; color: var(--muted-foreground); }
 .footer span { display: flex; align-items: center; gap: 5px; }
+.account-separator { display: flex; align-items: center; gap: 10px; color: var(--muted-foreground); font-size: 11px; }
+.account-separator::before, .account-separator::after { content: ''; height: 1px; background: var(--border); flex: 1; }
+.account-form { display: grid; gap: 9px; }
+.account-form label { font-size: 11px; color: var(--muted-foreground); }
+.hub-view { --hub-accent: var(--primary); }
+.hub-view.accent-cyan { --hub-accent: var(--chakra); }
+.hub-view.accent-green { --hub-accent: var(--success); }
+.hub-tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 24px; }
+.hub-tabs button { min-width: 130px; }
+.hub-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(360px, 1.15fr); gap: 22px; }
+.identity-banner { min-height: 410px; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 5px; padding: 28px; border-radius: 6px; border: 1px solid color-mix(in oklch, var(--hub-accent) 45%, var(--border)); background: linear-gradient(155deg, color-mix(in oklch, var(--hub-accent) 25%, var(--card)), var(--card) 60%); }
+.identity-banner::after { content: ''; position: absolute; width: 310px; height: 310px; right: -100px; top: -100px; border: 1px solid color-mix(in oklch, var(--hub-accent) 40%, transparent); transform: rotate(45deg); }
+.identity-banner h2 { font-family: var(--font-display); font-size: 42px; margin: 10px 0 3px; }
+.identity-banner p { color: var(--muted-foreground); margin: 0 0 18px; }
+.identity-banner>strong { color: var(--hub-accent); font-size: 12px; }
+.profile-emblem { width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; color: var(--hub-accent); border: 1px solid color-mix(in oklch, var(--hub-accent) 60%, transparent); background: color-mix(in oklch, var(--hub-accent) 9%, var(--background)); }
+.profile-emblem svg { width: 50px; height: 50px; }
+.customizer { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.customizer>label, .customizer>span { color: var(--muted-foreground); font-size: 10px; text-transform: uppercase; margin-top: 7px; }
+.choice-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+.choice-row button { font-size: 10px; padding: 0 9px; white-space: normal; }
+.icon-choices, .swatches { display: flex; gap: 9px; }
+.swatch { width: 34px; height: 34px; border-radius: 50%; padding: 5px; border: 3px solid var(--card); outline: 1px solid var(--border); }
+.swatch[data-active=true] { outline: 2px solid var(--foreground); }
+.swatch-gold { background: var(--primary); }.swatch-cyan { background: var(--chakra); }.swatch-green { background: var(--success); }
+.minigame-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 22px; max-width: 950px; }
+.minigame-card { min-height: 360px; padding: 28px; background: var(--card); border: 1px solid var(--border); border-radius: 6px; display: flex; flex-direction: column; align-items: flex-start; }
+.minigame-card>svg { color: var(--primary); width: 34px; height: 34px; margin-bottom: 35px; }
+.minigame-card h2, .guild-quest h2, .empty-guild h2 { font-family: var(--font-display); font-size: 28px; margin: 6px 0; }
+.minigame-card p, .guild-quest p, .empty-guild p { color: var(--muted-foreground); font-size: 12px; line-height: 1.6; }
+.minigame-card small { color: var(--muted-foreground); margin-top: auto; }
+.reflex-target { width: 100%; height: 78px; margin: 18px 0; }
+.reflex-target.waiting { background: var(--secondary); color: var(--muted-foreground); }
+.reflex-target.ready { background: var(--success); color: var(--primary-foreground); }
+.seal-track { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; width: 100%; margin: 28px 0 20px; }
+.seal-track span { height: 6px; border-radius: 5px; background: var(--border); }
+.seal-track span.done { background: var(--chakra); }
+.guild-layout { max-width: 900px; }
+.guild-quest { padding: 24px; border: 1px solid color-mix(in oklch, var(--primary) 40%, var(--border)); background: var(--card); border-radius: 6px; display: grid; grid-template-columns: 1fr auto; align-items: center; margin-bottom: 20px; }
+.guild-quest span, .guild-quest h2, .guild-quest p { grid-column: 1; }.guild-quest button { grid-column: 2; grid-row: 1 / 4; }
+.guild-create { display: flex; gap: 8px; margin-bottom: 14px; }
+.guild-list { display: grid; gap: 9px; }
+.guild-list article { display: flex; align-items: center; gap: 14px; padding: 14px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); }
+.guild-list article.joined { border-color: var(--success); }
+.guild-list article>svg { color: var(--primary); flex-shrink: 0; }
+.guild-list article>div { flex: 1; }.guild-list h3 { margin: 0; font-size: 13px; }.guild-list p { margin: 4px 0 0; color: var(--muted-foreground); font-size: 10px; }
+.empty-guild { text-align: center; padding: 50px; border: 1px dashed var(--border); border-radius: 6px; }.empty-guild>svg { color: var(--primary); width: 40px; height: 40px; }
 .mobile-nav { display: none; }
 .game-modal { max-width: 410px; background: var(--popover); border-color: var(--border); }
 .modal-title { font-family: var(--font-display); font-size: 27px; }
@@ -284,7 +332,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 600px) {
   .topbar { height: 72px; padding: 0 16px; gap: 10px; }
   .brand { gap: 7px; } .brand-mark { width: 28px; height: 28px; } .brand-title { font-size: 25px; } .brand-subtitle { font-size: 7px; }
-  .wallet { gap: 10px; font-size: 10px; } .wallet-unit { gap: 4px; } .wallet-unit svg { width: 13px; height: 13px; } .avatar { display: none; }
+  .wallet { gap: 7px; font-size: 9px; } .wallet-unit { gap: 3px; } .wallet-unit svg { width: 12px; height: 12px; } .wallet button { width: 31px; height: 31px; } .avatar { display: none; }
   .game-content { padding: 20px 16px 92px; }
   .welcome-row { margin-bottom: 18px; align-items: flex-end; }
   .page-heading { font-size: 28px; } .welcome-sub { font-size: 10px; } .eyebrow { font-size: 8px; }
@@ -299,6 +347,11 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .mobile-nav .nav-button { flex-direction: column; gap: 5px; font-size: 8px; padding: 5px 0; height: 48px; } .mobile-nav .nav-button svg { width: 20px; height: 20px; } .mobile-nav .nav-button::after { display: none; }
   .footer { font-size: 8px; gap: 15px; } .footer span:last-child { display: none; }
   .collection-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; } .collection-grid .portrait { height: 180px; } .collection-grid .ninja-name { font-size: 14px; display: flex; } .collection-grid .ninja-info { padding: 0 12px 14px; } .summon-art { height: 270px; } .summon-view { padding-top: 10px; }
-  .notice { bottom: 85px; width: max-content; }
+  .notice { bottom: calc(82px + env(safe-area-inset-bottom)); width: max-content; pointer-events: none; }
+  .game-modal { width: calc(100vw - 28px); max-height: calc(100dvh - 36px); overflow-y: auto; padding: 20px; }
+  .hub-tabs { overflow-x: auto; margin-left: -16px; margin-right: -16px; padding: 0 16px 12px; } .hub-tabs button { min-width: max-content; }
+  .hub-grid, .minigame-grid { grid-template-columns: 1fr; } .identity-banner { min-height: 310px; } .customizer { padding: 18px; }.choice-row { grid-template-columns: 1fr; }
+  .minigame-card { min-height: 320px; padding: 22px; }.minigame-card>svg { margin-bottom: 22px; }
+  .guild-quest { display: block; }.guild-quest button { width: 100%; margin-top: 12px; }.guild-create { flex-direction: column; }.guild-list article { align-items: flex-start; }.guild-list article button { flex-shrink: 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

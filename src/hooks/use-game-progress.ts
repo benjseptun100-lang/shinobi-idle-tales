@@ -16,6 +16,7 @@ export function useGameProgress() {
   const loadedFor = useRef<string | null | undefined>(undefined);
   const syncedAt = useRef(0);
   const syncing = useRef(false);
+  const loading = useRef(false);
   const epoch = useRef(0);
 
   useEffect(() => {
@@ -42,12 +43,14 @@ export function useGameProgress() {
     const generation = ++epoch.current;
     syncedAt.current = 0;
     if (!userId) {
+      loading.current = false;
       const guest = readLocal(null);
       if (guest) { current.current = guest; setState(guest.state); }
       setStatus('Sauvegarde sur cet appareil');
       return;
     }
     setReady(false);
+    loading.current = true;
     setStatus('Restauration de votre aventure…');
     void (async () => {
       try {
@@ -65,12 +68,12 @@ export function useGameProgress() {
         const local = readLocal(userId);
         if (local) { current.current = local; setState(local.state); }
         setStatus('Cloud indisponible · Sauvegarde sur cet appareil');
-      } finally { if (epoch.current === generation) setReady(true); }
+      } finally { if (epoch.current === generation) { loading.current = false; setReady(true); } }
     })();
   }, [userId, ready]);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || loading.current) return;
     const save: GameSave = { version: 1, savedAt: Date.now(), state };
     current.current = save;
     try {
