@@ -7,7 +7,7 @@ import forest from '@/assets/forest-battle-refined.jpg';
 import roster from '@/assets/ninja-roster-refined.jpg';
 import intro from '@/assets/shinobi-intro.webm.asset.json';
 import introPoster from '@/assets/shinobi-intro.jpg.asset.json';
-import { initialNinjas, claimLoot, recruitNinja, resolveAttack, upgradeNinja, upgradeCost, type Ninja } from '@/lib/game';
+import { initialNinjas, battleDamage, claimLoot, enemyHealth, recruitNinja, resolveAttack, upgradeNinja, upgradeCost, type Ninja } from '@/lib/game';
 import { useGameProgress } from '@/hooks/use-game-progress';
 import { GameAccount } from '@/components/game-account';
 import { NinjaHub } from '@/components/ninja-hub';
