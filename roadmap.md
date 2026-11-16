@@ -9,3 +9,11 @@
 - [x] Add a user space with profile personalization.
 - [x] Add ninja-themed mini-games and reward progression.
 - [x] Add guild membership, contributions, and guild quests.
+
+## Idle RPG expansion
+- [ ] Add RPG levels, ranks, statistics, training, equipment and offline rewards.
+- [ ] Add an interactive village map, building goals and level-gated NPC quests.
+- [ ] Add more mini-games and meaningful animations; fix visible errors.
+- [ ] Add NPC trading and atomic player marketplace transactions.
+- [ ] Add VIP subscription at €6.99/month with verified benefits and account management.
+- [ ] Verify mobile gameplay, old-save compatibility, authenticated trading and VIP checkout opening.
