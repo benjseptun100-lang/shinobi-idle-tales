@@ -88,12 +88,153 @@ export type Database = {
         }
         Relationships: []
       }
+      market_accounts: {
+        Row: {
+          balance: number
+          user_id: string
+          vip_claimed_period: string | null
+        }
+        Insert: {
+          balance?: number
+          user_id: string
+          vip_claimed_period?: string | null
+        }
+        Update: {
+          balance?: number
+          user_id?: string
+          vip_claimed_period?: string | null
+        }
+        Relationships: []
+      }
+      market_items: {
+        Row: {
+          equipped: boolean
+          id: string
+          item_key: string
+          owner_id: string
+        }
+        Insert: {
+          equipped?: boolean
+          id?: string
+          item_key: string
+          owner_id: string
+        }
+        Update: {
+          equipped?: boolean
+          id?: string
+          item_key?: string
+          owner_id?: string
+        }
+        Relationships: []
+      }
+      market_listings: {
+        Row: {
+          buyer_id: string | null
+          created_at: string
+          id: string
+          item_id: string
+          item_key: string
+          price: number
+          seller_id: string
+          seller_name: string
+          status: string
+        }
+        Insert: {
+          buyer_id?: string | null
+          created_at?: string
+          id?: string
+          item_id: string
+          item_key: string
+          price: number
+          seller_id: string
+          seller_name?: string
+          status?: string
+        }
+        Update: {
+          buyer_id?: string | null
+          created_at?: string
+          id?: string
+          item_id?: string
+          item_key?: string
+          price?: number
+          seller_id?: string
+          seller_name?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "market_listings_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "market_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      subscriptions: {
+        Row: {
+          cancel_at_period_end: boolean
+          created_at: string
+          current_period_end: string | null
+          current_period_start: string | null
+          environment: string
+          event_at: string
+          id: string
+          paddle_customer_id: string
+          paddle_subscription_id: string
+          price_id: string
+          product_id: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          cancel_at_period_end?: boolean
+          created_at?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          environment: string
+          event_at?: string
+          id?: string
+          paddle_customer_id: string
+          paddle_subscription_id: string
+          price_id: string
+          product_id: string
+          status: string
+          user_id: string
+        }
+        Update: {
+          cancel_at_period_end?: boolean
+          created_at?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          environment?: string
+          event_at?: string
+          id?: string
+          paddle_customer_id?: string
+          paddle_subscription_id?: string
+          price_id?: string
+          product_id?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      claim_vip_chest: { Args: { check_env: string }; Returns: undefined }
+      market_action: {
+        Args: {
+          action: string
+          asking_price?: number
+          display_name?: string
+          item?: string
+        }
+        Returns: undefined
+      }
+      market_initialize: { Args: never; Returns: undefined }
     }
     Enums: {
       [_ in never]: never

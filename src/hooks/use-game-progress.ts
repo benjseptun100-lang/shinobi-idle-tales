@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
 import { createGameState, type GameState } from '@/lib/game';
 import { chooseSave, parseSave, saveKey, type GameSave } from '@/lib/game-save';
+import { restoreIdle } from '@/lib/rpg';
 
 function readLocal(userId: string | null): GameSave | null {
   try { const text = localStorage.getItem(saveKey(userId)); return text ? parseSave(JSON.parse(text)) : null; } catch { return null; }
@@ -21,7 +22,7 @@ export function useGameProgress() {
 
   useEffect(() => {
     const local = readLocal(null);
-    if (local) setState(local.state);
+    if (local) setState(restoreIdle(local.state, local.savedAt, Date.now()));
     current.current = local;
     setReady(true);
     setStatus('Sauvegarde sur cet appareil');
@@ -45,7 +46,8 @@ export function useGameProgress() {
     if (!userId) {
       loading.current = false;
       const guest = readLocal(null);
-      if (guest) { current.current = guest; setState(guest.state); }
+      if (guest) { current.current = guest; setState(restoreIdle(guest.state, guest.savedAt, Date.now())); }
+      else { current.current = null; setState(createGameState()); }
       setStatus('Sauvegarde sur cet appareil');
       return;
     }
@@ -60,13 +62,13 @@ export function useGameProgress() {
         const cloud = parseSave(data?.progress);
         const local = readLocal(userId);
         const chosen = chooseSave(local, cloud) ?? readLocal(null);
-        if (chosen) { current.current = chosen; setState(chosen.state); }
+        if (chosen) { current.current = chosen; setState(restoreIdle(chosen.state, chosen.savedAt, Date.now())); }
         syncedAt.current = cloud?.savedAt ?? 0;
         setStatus('Sauvegarde Cloud active');
       } catch {
         if (epoch.current !== generation) return;
         const local = readLocal(userId);
-        if (local) { current.current = local; setState(local.state); }
+        if (local) { current.current = local; setState(restoreIdle(local.state, local.savedAt, Date.now())); }
         setStatus('Cloud indisponible · Sauvegarde sur cet appareil');
       } finally { if (epoch.current === generation) { loading.current = false; setReady(true); } }
     })();

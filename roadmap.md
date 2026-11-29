@@ -17,3 +17,4 @@
 - [ ] Add NPC trading and atomic player marketplace transactions.
 - [ ] Add VIP subscription at €6.99/month with verified benefits and account management.
 - [ ] Verify mobile gameplay, old-save compatibility, authenticated trading and VIP checkout opening.
+- [ ] Confirm purchase benefits, cancellation access and plan-change behavior for checkout.
