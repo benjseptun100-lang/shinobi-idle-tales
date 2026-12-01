@@ -90,7 +90,7 @@ export function useGameProgress() {
     const generation = epoch.current;
     syncing.current = true;
     try {
-      const { error } = await supabase.from('game_progress').upsert({ user_id: userId, progress: save as unknown as Json, saved_at: new Date(save.savedAt).toISOString() });
+      const { error } = await supabase.from('game_progress').upsert({ user_id: userId, progress: save as unknown as NonNullable<Json>, saved_at: new Date(save.savedAt).toISOString() });
       if (error) throw error;
       if (epoch.current === generation) { syncedAt.current = save.savedAt; setStatus('Sauvegarde Cloud active'); }
     } catch { if (epoch.current === generation) setStatus('Cloud indisponible · Sauvegarde sur cet appareil'); }
