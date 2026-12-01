@@ -16,17 +16,18 @@ export type Database = {
     Tables: {
       game_progress: {
         Row: {
-          progress: Json
+          progress: NonNullable<Json>
           saved_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          progress?: Json
+          progress?: NonNullable<Json>
           saved_at?: string
           user_id: string
         }
         Update: {
-          progress?: Json
+          progress?: NonNullable<Json>
           saved_at?: string
           user_id?: string
         }
@@ -39,6 +40,7 @@ export type Database = {
           joined_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           contribution?: number
           guild_id: string
@@ -70,6 +72,7 @@ export type Database = {
           name: string
           owner_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           emblem?: string
@@ -94,6 +97,7 @@ export type Database = {
           user_id: string
           vip_claimed_period: string | null
         }
+        ComputedFields: never
         Insert: {
           balance?: number
           user_id: string
@@ -113,6 +117,7 @@ export type Database = {
           item_key: string
           owner_id: string
         }
+        ComputedFields: never
         Insert: {
           equipped?: boolean
           id?: string
@@ -139,6 +144,7 @@ export type Database = {
           seller_name: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           buyer_id?: string | null
           created_at?: string
@@ -187,6 +193,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cancel_at_period_end?: boolean
           created_at?: string
@@ -234,7 +241,10 @@ export type Database = {
         }
         Returns: undefined
       }
-      market_initialize: { Args: never; Returns: undefined }
+      market_initialize: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
