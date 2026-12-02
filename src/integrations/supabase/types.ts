@@ -38,6 +38,7 @@ export type Database = {
           contribution: number
           guild_id: string
           joined_at: string
+          last_contribution_at: string | null
           user_id: string
         }
         ComputedFields: never
@@ -45,12 +46,14 @@ export type Database = {
           contribution?: number
           guild_id: string
           joined_at?: string
+          last_contribution_at?: string | null
           user_id: string
         }
         Update: {
           contribution?: number
           guild_id?: string
           joined_at?: string
+          last_contribution_at?: string | null
           user_id?: string
         }
         Relationships: [
@@ -232,6 +235,7 @@ export type Database = {
     }
     Functions: {
       claim_vip_chest: { Args: { check_env: string }; Returns: undefined }
+      contribute_guild: { Args: { target_guild: string }; Returns: number }
       market_action: {
         Args: {
           action: string

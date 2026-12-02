@@ -41,8 +41,7 @@ export function NinjaHub({ state, setState, userId, notify }: { state: GameState
   }
   async function contribute() {
     if (!userId || !guildId || state.gold < 500) { notify('Il faut 500 ryō et une guilde pour contribuer.'); return; }
-    const { data } = await supabase.from('guild_members').select('contribution').eq('guild_id', guildId).eq('user_id', userId).single();
-    const { error } = await supabase.from('guild_members').update({ contribution: (data?.contribution ?? 0) + 500 }).eq('guild_id', guildId).eq('user_id', userId);
+    const { error } = await supabase.rpc('contribute_guild', { target_guild: guildId });
     if (error) { notify('Contribution impossible pour le moment.'); return; }
     setState(s => ({ ...s, gold: s.gold - 500, gems: s.gems + 20 })); notify('+20 gemmes · Quête de guilde accomplie !');
   }

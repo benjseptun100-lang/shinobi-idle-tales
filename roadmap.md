@@ -10,6 +10,8 @@
 - [x] Add ninja-themed mini-games and reward progression.
 - [x] Add guild membership, contributions, and guild quests.
 
+- [x] Close the save and guild contribution exploit with server-side rules.
+
 ## Idle RPG expansion
 - [ ] Add RPG levels, ranks, statistics, training, equipment and offline rewards.
 - [ ] Add an interactive village map, building goals and level-gated NPC quests.

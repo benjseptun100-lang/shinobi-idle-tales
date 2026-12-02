@@ -14,3 +14,4 @@
 - Use the existing TanStack home route as the game shell and switch game panels within it; this preserves the continuous battle session across views.
 - Store uploaded intro media through Lovable Assets and import generated illustrations locally; this keeps user media outside the repository.
 - Store guild membership in Cloud tables protected by owner/member policies while keeping mini-game mechanics in the game state; this supports multiplayer guild data without slowing moment-to-moment play.
+- Server validates every game_progress write (trigger caps gains by elapsed time, server sets saved_at) and guild contributions go only through the contribute_guild RPC; clients must never be trusted for currency.
