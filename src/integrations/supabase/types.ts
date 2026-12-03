@@ -14,6 +14,58 @@ export type Database = {
   }
   public: {
     Tables: {
+      database_activity_samples: {
+        Row: {
+          blocks_hit: number
+          blocks_read: number
+          captured_at: string
+          commits: number
+          connections: number
+          database_bytes: number
+          database_started_at: string
+          progress_bytes: number
+          refusal_inserts: number
+          rollbacks: number
+          sample_day: string
+          save_inserts: number
+          save_updates: number
+          stats_reset: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          blocks_hit: number
+          blocks_read: number
+          captured_at?: string
+          commits: number
+          connections: number
+          database_bytes: number
+          database_started_at: string
+          progress_bytes: number
+          refusal_inserts: number
+          rollbacks: number
+          sample_day: string
+          save_inserts: number
+          save_updates: number
+          stats_reset?: string | null
+        }
+        Update: {
+          blocks_hit?: number
+          blocks_read?: number
+          captured_at?: string
+          commits?: number
+          connections?: number
+          database_bytes?: number
+          database_started_at?: string
+          progress_bytes?: number
+          refusal_inserts?: number
+          rollbacks?: number
+          sample_day?: string
+          save_inserts?: number
+          save_updates?: number
+          stats_reset?: string | null
+        }
+        Relationships: []
+      }
       game_progress: {
         Row: {
           progress: NonNullable<Json>
@@ -403,6 +455,10 @@ export type Database = {
     Functions: {
       apply_payment_event: {
         Args: { check_env: string; e: Json }
+        Returns: undefined
+      }
+      capture_database_activity: {
+        Args: Record<PropertyKey, never>
         Returns: undefined
       }
       claim_vip_chest: { Args: { check_env: string }; Returns: undefined }

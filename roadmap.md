@@ -16,6 +16,7 @@
 - [ ] Vérifier une nouvelle invocation sur le compte connecté : solde réel de 110 gemmes, inférieur aux 150 nécessaires ; aucune monnaie ajoutée pour les tests.
 
 ## Database performance and running usage
+- [x] Add daily admin-only database/save activity snapshots, reset-aware comparisons and baseline credit evidence; daily 02:00 UTC schedule active, initial sample and idempotency verified, 14 tests pass, signed-in desktop/mobile and anonymous access checks pass. Billed-hours/credit comparisons remain manual in Cloud usage.
 - [x] Measure running usage, database health, queries, indexes, storage, and scheduled work.
 - [x] Deduplicate unchanged Cloud snapshots without weakening validation or changing save frequency.
 - [x] Fix existing-player upserts incorrectly hitting new-player limits, while retaining update validation.

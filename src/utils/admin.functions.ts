@@ -1,11 +1,20 @@
 import { createServerFn } from '@tanstack/react-start';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import type { ActivitySample } from '@/lib/database-monitoring';
 
 export type RefusedSave = { id: string; user_id: string; reason: string; ai_summary: string | null; created_at: string };
 
 export const isAdmin = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { data } = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'admin' });
   return data === true;
+});
+
+export const listDatabaseActivity = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }): Promise<ActivitySample[]> => {
+  const { data: admin, error: roleError } = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'admin' });
+  if (roleError || admin !== true) throw new Error('Accès réservé aux administrateurs.');
+  const { data, error } = await context.supabase.from('database_activity_samples').select('*').order('captured_at', { ascending: false }).limit(31);
+  if (error) throw new Error('Impossible de charger le suivi de la base.');
+  return data ?? [];
 });
 
 export const listRefusedSaves = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }): Promise<RefusedSave[]> => {
