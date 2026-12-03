@@ -18,3 +18,4 @@
 - Cloud saves go through the save_progress RPC, which logs refusals in refused_saves; admins (user_roles + has_role) read them and AI Gateway summaries are filled server-side, because refusals must be auditable without trusting clients.
 - RPG panels (Village, Héros) are tabs in the home route and idleTick from rpg.ts drives the per-second loop, so training and building bonuses progress live.
 - MCP server lives in src/lib/mcp (OAuth via managed Cloud Auth, caller-scoped client, read-only tools); consent page at src/routes/[.]lovable.oauth.consent.tsx signs in inline via GameAccount with returnPath, because the app has no separate login route.
+- Legal/pricing pages (/pricing, /terms, /privacy, /refund) share src/components/legal-page.tsx with the seller name constant, so Paddle readiness content stays in one place.

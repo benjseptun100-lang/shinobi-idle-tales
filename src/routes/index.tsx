@@ -16,6 +16,7 @@ import { ExtraMinigames } from '@/components/extra-minigames';
 import { AdminPanel } from '@/components/admin-panel';
 import { useWebMCP } from 'use-webmcp-tool';
 import { runWebMCPTool } from '@/lib/webmcp-telemetry';
+import { LegalLinks } from '@/components/legal-page';
 import { idleTick } from '@/lib/rpg';
 import { Map as MapIcon, Sword } from 'lucide-react';
 
@@ -86,7 +87,7 @@ function Index() {
       {view === 'hero' && <><CharacterPanel state={state} setState={setState} notify={setNotice} /><div className="section-heading"><h2>Défis du dojo</h2></div><div className="minigame-grid"><ExtraMinigames state={state} setState={setState} notify={setNotice} /></div></>}
       {view === 'hub' && <NinjaHub state={state} setState={setState} userId={userId} notify={setNotice} />}
       {view === 'hub' && <AdminPanel userId={userId} />}
-      <footer className="footer"><span><span className="live-dot" />{ready ? saveStatus : 'Restauration de votre aventure…'}</span><Button variant="link" className="h-auto p-0 text-[9px] text-muted-foreground" onClick={() => setShowIntro(true)}><Volume2 size={12} />Voir l’introduction</Button><span>SHINOBI · IDLE CHRONICLES</span></footer>
+      <footer className="footer"><span><span className="live-dot" />{ready ? saveStatus : 'Restauration de votre aventure…'}</span><Button variant="link" className="h-auto p-0 text-[9px] text-muted-foreground" onClick={() => setShowIntro(true)}><Volume2 size={12} />Voir l’introduction</Button><LegalLinks /><span>SHINOBI · IDLE CHRONICLES</span></footer>
     </main>
     <nav className="mobile-nav" aria-label="Navigation mobile">{tabs.map(t => <Button key={t.id} variant="ghost" className="nav-button" data-active={view === t.id} onClick={() => chooseTab(t.id)}><t.icon />{t.label}</Button>)}</nav>
     <Dialog open={Boolean(ninja)} onOpenChange={open => { if (!open) setSelected(null); }}><DialogContent className="game-modal">{ninja && <><DialogHeader><DialogTitle className="modal-title">{ninja.name}</DialogTitle><DialogDescription>{ninja.rarity} · {ninja.role} · {ninja.element}</DialogDescription></DialogHeader><Portrait ninja={ninja} className="modal-portrait" /><div><div className="stat-row"><span>Niveau</span><strong>{ninja.level}</strong></div><div className="stat-row"><span>Puissance</span><strong className="text-primary">{fmt(ninja.power)}</strong></div></div><Button onClick={upgrade}><Zap />Améliorer · {fmt(upgradeCost(ninja.level))} ryō</Button>{state.ninjas.indexOf(ninja) >= 4 && <Button variant="secondary" onClick={() => { setState(s => { const updated = [...s.ninjas]; const i = updated.findIndex(n => n.id === ninja.id); const first = updated[0]; if (i < 0 || !first) return s; updated[0] = ninja; updated[i] = first; return { ...s, ninjas: updated }; }); setNotice(`${ninja.name} rejoint l’équipe active !`); setSelected(null); }}>Intégrer à l’équipe</Button>}</>}</DialogContent></Dialog>
