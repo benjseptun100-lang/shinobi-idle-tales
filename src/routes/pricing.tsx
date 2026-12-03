@@ -3,7 +3,7 @@ import { Check, Crown } from 'lucide-react';
 import { LegalPage } from '@/components/legal-page';
 
 export const Route = createFileRoute('/pricing')({
-  head: () => ({ meta: [{ title: 'Tarifs · Shinobi - Idle Chronicles' }, { name: 'description', content: 'Jouez gratuitement ou passez VIP pour 6,99 € par mois : coffre mensuel, badge VIP et objets exclusifs.' }, { property: 'og:title', content: 'Tarifs · Shinobi - Idle Chronicles' }, { property: 'og:description', content: 'Gratuit ou VIP à 6,99 € par mois.' }] }),
+  head: () => ({ meta: [{ title: 'Tarifs · Shinobi - Idle Chronicles' }, { name: 'description', content: 'Jouez gratuitement ou passez VIP pour 6,99 € par mois : coffre mensuel, badge VIP et objets exclusifs.' }, { property: 'og:title', content: 'Tarifs · Shinobi - Idle Chronicles' }, { property: 'og:description', content: 'Gratuit ou VIP à 6,99 € par mois.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }),
   component: Pricing,
 });
 

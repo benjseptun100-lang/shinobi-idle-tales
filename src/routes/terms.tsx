@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { LegalPage, SELLER } from '@/components/legal-page';
+import { LegalPage, SELLER, ContactLink } from '@/components/legal-page';
 
 export const Route = createFileRoute('/terms')({
-  head: () => ({ meta: [{ title: 'Conditions d’utilisation · Shinobi - Idle Chronicles' }, { name: 'description', content: 'Conditions générales d’utilisation et de vente de Shinobi - Idle Chronicles.' }] }),
+  head: () => ({ meta: [{ title: 'Conditions d’utilisation · Shinobi - Idle Chronicles' }, { name: 'description', content: 'Conditions générales d’utilisation et de vente de Shinobi - Idle Chronicles.' }, { property: 'og:title', content: 'Conditions d’utilisation · Shinobi - Idle Chronicles' }, { property: 'og:description', content: 'Conditions de jeu et d’abonnement de Help4us.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }),
   component: () => <LegalPage title="Conditions d’utilisation" updated="3 décembre 2026">
     <h2>1. Qui sommes-nous</h2>
     <p>Shinobi - Idle Chronicles (le « Service ») est édité par {SELLER}. En utilisant le Service, vous concluez un contrat avec {SELLER}.</p>
@@ -28,6 +28,6 @@ export const Route = createFileRoute('/terms')({
     <h2>11. Droit applicable</h2>
     <p>Ces conditions sont régies par le droit français, sous réserve des droits impératifs dont vous bénéficiez dans votre pays de résidence.</p>
     <h2>12. Contact</h2>
-    <p>Pour toute question, contactez {SELLER} depuis le jeu.</p>
+    <p>Pour toute question, contactez {SELLER} : <ContactLink />.</p>
   </LegalPage>,
 });

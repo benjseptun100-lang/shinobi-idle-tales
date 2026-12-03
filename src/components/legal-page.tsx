@@ -1,8 +1,10 @@
 import { Link } from '@tanstack/react-router';
 import { Wind } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { CONTACT_EMAIL } from '@/lib/vip-help';
 
 export const SELLER = 'Help4us';
+export function ContactLink() { return <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>; }
 export function LegalPage({ title, updated, children }: { title: string; updated: string; children: ReactNode }) {
   return <div className="legal-shell"><header className="legal-header"><Link to="/" className="brand"><Wind className="brand-mark" /><div><div className="brand-title">SHINOBI</div><div className="brand-subtitle">Idle Chronicles</div></div></Link><LegalLinks /></header>
     <main className="legal-content"><h1>{title}</h1><p className="legal-updated">Dernière mise à jour : {updated}</p>{children}</main>

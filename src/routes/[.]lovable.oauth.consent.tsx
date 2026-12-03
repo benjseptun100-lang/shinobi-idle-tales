@@ -16,7 +16,7 @@ const oauth = () => (supabase.auth as unknown as { oauth: OAuthApi }).oauth;
 export const Route = createFileRoute('/.lovable/oauth/consent')({
   ssr: false,
   validateSearch: (s: Record<string, unknown>) => ({ authorization_id: typeof s['authorization_id'] === 'string' ? s['authorization_id'] : '' }),
-  head: () => ({ meta: [{ title: 'Connexion d’une application · Shinobi' }, { name: 'robots', content: 'noindex' }] }),
+  head: () => ({ meta: [{ title: 'Connexion d’une application · Shinobi' }, { name: 'description', content: 'Autorisez un assistant à consulter votre progression Shinobi.' }, { property: 'og:title', content: 'Connexion d’un assistant · Shinobi' }, { property: 'og:description', content: 'Contrôlez l’accès d’un assistant à votre partie.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex' }] }),
   component: Consent,
   errorComponent: ({ error }: ErrorComponentProps) => <main className="consent-page"><div className="consent-card"><p>Impossible de charger cette demande : {error instanceof Error ? error.message : 'erreur inconnue'}</p></div></main>,
 });

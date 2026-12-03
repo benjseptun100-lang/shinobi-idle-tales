@@ -1,4 +1,10 @@
 # Shinobi - Idle Chronicles
+## VIP help and AI Gateway
+- [x] Audit AI calls and add authenticated VIP help grounded in pricing and terms (existing refusal summaries already use AI Gateway).
+- [x] Prepare contact requests and hand off to the owner-supplied email through the player's email application.
+- [x] Keep the Paddle-recommended 30-day refund guarantee, as delegated by the owner.
+- [x] Verify VIP answers, conversation continuity and mobile layout with a real signed-in account; verify public legal contact links and signed-out protection.
+
 - [x] Create the mobile-first game interface and visual assets inspired by the intro.
 - [x] Implement session-based idle battles, ninja upgrades, summons, and rewards.
 - [x] Verify gameplay and mobile layout.
