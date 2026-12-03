@@ -6,7 +6,7 @@
 - [ ] Switch to built-in Stripe owner confirmed the trade-offs; waiting for disconnection of the current provider and built-in Stripe activation in Payments.
 
 ## Cinematic game advertisement
-- [ ] Film the approved duel/invocation storyboard — waiting for storyboard and estimated nine-credit generation approval; cast, locations and start stills prepared.
+- [ ] Film the approved duel/invocation storyboard — generation approved for approximately nine credits; render two clips, inspect joins, add title and mix music/effects.
 
 ## Requested mobile, VIP and guild checks
 - [x] Implement server-calculated connected progression and device-only guest progression, as approved; prevent arbitrary snapshot currency/guild funding.
