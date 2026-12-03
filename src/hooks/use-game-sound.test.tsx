@@ -27,4 +27,10 @@ describe('device sound preference', () => {
     const { unmount } = renderHook(useGameSound);
     unmount(); expect(controller.dispose).toHaveBeenCalledTimes(1);
   });
+  it('suspends pagehide audio even before the visibility state updates', () => {
+    const { unmount } = renderHook(useGameSound);
+    act(() => window.dispatchEvent(new Event('pagehide')));
+    expect(controller.suspend).toHaveBeenCalledTimes(1);
+    unmount();
+  });
 });

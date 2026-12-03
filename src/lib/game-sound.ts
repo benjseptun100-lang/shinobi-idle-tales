@@ -42,7 +42,8 @@ export function createGameSound() {
         if (context.state === 'suspended') await context.resume();
         if (request !== generation || muted || disposed || hidden() || context.state !== 'running') return;
         const ctx = context;
-        const now = ctx.currentTime;
+        // Give a newly resumed mobile output a render quantum before its envelope.
+        const now = ctx.currentTime + 0.05;
         if (kind === 'attack') {
           tone(ctx, now, 420, 95, 0.13, 0.055, 'triangle');
           tone(ctx, now + 0.025, 130, 65, 0.12, 0.06, 'sine');

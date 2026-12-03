@@ -9,9 +9,10 @@ export function useGameSound() {
     const controller = createGameSound(); sound.current = controller;
     try { const active = localStorage.getItem(key) !== 'off'; setEnabled(active); controller.setMuted(!active); } catch { /* Device storage is optional. */ }
     const visibility = () => { if (document.visibilityState === 'hidden') controller.suspend(); };
+    const pagehide = () => controller.suspend();
     document.addEventListener('visibilitychange', visibility);
-    window.addEventListener('pagehide', visibility);
-    return () => { document.removeEventListener('visibilitychange', visibility); window.removeEventListener('pagehide', visibility); controller.dispose(); sound.current = null; };
+    window.addEventListener('pagehide', pagehide);
+    return () => { document.removeEventListener('visibilitychange', visibility); window.removeEventListener('pagehide', pagehide); controller.dispose(); sound.current = null; };
   }, []);
   return {
     enabled,

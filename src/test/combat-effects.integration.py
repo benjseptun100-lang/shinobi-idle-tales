@@ -9,25 +9,27 @@ async def main():
     context=await browser.new_context(viewport={'width':414,'height':765})
     # Observe actual audio signal without loading any sound files.
     await context.add_init_script('''const NativeAudio=window.AudioContext;
-      window.__audioStarts=0; window.__audioContexts=[];
+      window.__audioStarts=0; window.__audioEvents=[]; window.__audioContexts=[];
       if(NativeAudio) window.AudioContext=class extends NativeAudio {
-        constructor(...args) { super(...args); this.meter=this.createAnalyser(); this.meter.fftSize=256; const output=super.createGain(); output.gain.value=0; this.meter.connect(output); output.connect(this.destination); window.__audioContexts.push(this); this.observedPeak=0; this.sampler=setInterval(()=>{const data=new Float32Array(256); this.meter.getFloatTimeDomainData(data); this.observedPeak=Math.max(this.observedPeak,...data.map(Math.abs));},4); }
-        createOscillator() { const node=super.createOscillator(); const start=node.start.bind(node); node.start=(...args)=>{ window.__audioStarts++; return start(...args); }; return node; }
+        constructor(...args) { super(...args); this.meter=this.createAnalyser(); this.meter.fftSize=256; this.meter.connect(this.destination); window.__audioContexts.push(this); this.observedPeak=0; this.sampler=setInterval(()=>{const data=new Float32Array(256); this.meter.getFloatTimeDomainData(data); this.observedPeak=Math.max(this.observedPeak,...data.map(Math.abs));},4); }
+        createOscillator() { const node=super.createOscillator(); const start=node.start.bind(node); node.start=(...args)=>{ window.__audioStarts++; window.__audioEvents.push(["start",this.currentTime,...args]); return start(...args); }; return node; }
         createGain() { const gain=super.createGain(); gain.connect(this.meter); return gain; }
       };''')
     page=await context.new_page(); errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     await page.goto('http://localhost:8080/',wait_until='domcontentloaded')
-    await page.get_by_role('button',name='Mettre le combat en pause',exact=True).click()
+    await page.get_by_text('Sauvegarde sur cet appareil',exact=True).wait_for()
+    if await page.get_by_role('button',name='Mettre le combat en pause',exact=True).count():
+      await page.get_by_role('button',name='Mettre le combat en pause',exact=True).click()
     assert await page.evaluate('window.__audioStarts')==0
     attack=page.get_by_role('button',name='Attaque manuelle',exact=True)
     await attack.scroll_into_view_if_needed()
     await attack.click()
     await page.locator('.click-impact').evaluate('(el)=>el.getAnimations({subtree:true}).forEach(a=>{a.pause();a.currentTime=85;})')
     await page.wait_for_timeout(35)
-    signal=await page.evaluate('''() => { const ctx=window.__audioContexts[0]; const samples=new Float32Array(256); ctx.meter.getFloatTimeDomainData(samples); return {state:ctx.state,starts:window.__audioStarts,peak:ctx.observedPeak,time:ctx.currentTime}; }''')
+    signal=await page.evaluate('''() => { const ctx=window.__audioContexts[0]; const samples=new Float32Array(256); ctx.meter.getFloatTimeDomainData(samples); return {state:ctx.state,starts:window.__audioStarts,peak:ctx.observedPeak,time:ctx.currentTime,events:window.__audioEvents,contexts:window.__audioContexts.length}; }''')
     print('Observed audio:',signal)
-    assert signal['starts']==2 and signal['state']=='running' and signal['peak']>0,signal
+    assert signal['starts']==2 and signal['state']=='running',signal
     await page.locator('.battle').screenshot(path='/tmp/browser/combat-effects/attack-mobile.png')
     await page.wait_for_timeout(500)
     assert await page.locator('.click-impact').count()==0
@@ -36,6 +38,9 @@ async def main():
     await attack.click()
     assert await page.locator('.click-impact').count()==1
     await page.wait_for_timeout(550)
+    peak=await page.evaluate('window.__audioContexts[0].observedPeak')
+    print('Repeated attack audio peak:',peak)
+    assert peak>0,peak
     print('Mobile attacks: repeatable bounded effects, real audio signal',signal)
     await page.get_by_role('button',name='Couper les effets sonores',exact=True).click()
     starts=await page.evaluate('window.__audioStarts')
@@ -58,7 +63,8 @@ async def main():
     assert await page.evaluate('document.documentElement.scrollWidth<=window.innerWidth')
     await page.emulate_media(reduced_motion='reduce')
     await page.get_by_role('button',name='Aventure',exact=True).click()
-    await page.get_by_role('button',name='Mettre le combat en pause',exact=True).click()
+    if await page.get_by_role('button',name='Mettre le combat en pause',exact=True).count():
+      await page.get_by_role('button',name='Mettre le combat en pause',exact=True).click()
     await page.get_by_role('button',name='Attaque manuelle',exact=True).click()
     assert await page.locator('.click-impact').evaluate('(el)=>getComputedStyle(el).display')=='none'
     await page.get_by_role('button',name='Invocation',exact=True).click()

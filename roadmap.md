@@ -1,18 +1,21 @@
 # Shinobi - Idle Chronicles
+## MCP URL
+- [x] Verify https://idlechronicles.com/mcp without changing permissions: published GET 404 / POST 406, local POST 401 (OAuth required); republish needed before checking the hosted revision again.
+
 ## Stripe switch
-- [ ] Switch to built-in Stripe after the owner confirms the catalog/subscription trade-offs and disconnects the current provider in Payments.
+- [ ] Switch to built-in Stripe owner confirmed the trade-offs; waiting for disconnection of the current provider and built-in Stripe activation in Payments.
 
 ## Cinematic game advertisement
-- [ ] Prepare the story, sound and title, then a storyboard for approval before paid video generation.
+- [ ] Film the approved duel/invocation storyboard — waiting for storyboard and estimated nine-credit generation approval; cast, locations and start stills prepared.
 
 ## Requested mobile, VIP and guild checks
-- [ ] Implement server-calculated connected progression and device-only guest progression, as approved; prevent arbitrary snapshot currency/guild funding.
-- [ ] Restrict guild roster reads to the player's own guild and verify outsider/member/anonymous access.
-- [ ] Recheck mobile attacks, summons, remembered mute and reduced-motion mode, including a connected player.
+- [x] Implement server-calculated connected progression and device-only guest progression, as approved; prevent arbitrary snapshot currency/guild funding.
+- [x] Restrict guild roster reads to the player's own guild and verify outsider/member/anonymous access.
+- [x] Recheck mobile attacks, summons, remembered mute and reduced-motion mode, including a connected player; audio scheduling/pagehide corrected, guest/mobile/desktop checks passed.
 - [ ] Recheck test checkout and paid VIP benefits; actual payment, renewal and cancellation require a completed test-card checkout.
 ## Selected security findings
 - [x] Harden role lookups with caller-bound invoker rights; own-admin and ordinary-player cross-account/anonymous checks passed, four admin tests passed, both selected role findings marked fixed.
-- [ ] Replace client-authoritative saved gains and guild contribution funding with verified server actions — awaiting owner approval for server-calculated connected progress and device-only guest progress; three selected findings remain open.
+- [x] Replace client-authoritative saved gains and guild contribution funding with verified server actions — server commit, deduplication and atomic contribution checks passed.
 ## Purchase and account audit
 - [x] Audit catalog, authentication, account changes, checkout, entitlements, renewals and virtual-item purchases; findings in .lovable/reviews/purchase-account-audit.md.
 - [x] Record the repair plan and implement confirmed account/payment repairs; 39 automated tests plus rollback database checks and signed-in checkout/market UI verification.
@@ -20,7 +23,7 @@
 - [ ] Implement refund reward/access consequences — waiting for the owner's refund choice; app adjustment-event synchronization also needs registration.
 - [ ] Implement safe account deletion — waiting for the owner's active-subscription deletion choice.
 - [ ] Complete actual test-card purchase, portal cancellation, renewal and recovery-email flow — waiting for manual checkout and disposable-account email verification; checkout opening is verified, no card submitted.
-- [ ] Replace client-controlled game wealth with verified actions/import — waiting for the owner's guest-progress choice; current save caps do not prove legitimate earnings.
+- [x] Replace client-controlled game wealth with verified actions; approved guest-only device saves are never imported into connected accounts.
 - [ ] Enable live purchases — product eligibility currently rejected; publication and seller verification/review remain external requirements.
 ## Refonte du jeu et nouveaux shinobis
 - [x] Ajouter des effets courts aux attaques au clic et aux invocations, sons discrets/muet mémorisé ; 27 tests réussis, signal sonore réel et recrutements vérifiés sur mobile, affichage ordinateur et mouvements réduits vérifiés sans erreur.
@@ -28,7 +31,7 @@
 - [x] Ajouter une attaque manuelle complémentaire avec recharge.
 - [x] Ajouter quatre ninjas, trois familles d’invocation et les rangs/niveaux visibles.
 - [x] Tester les règles, les sauvegardes locales et les parcours sur mobile et ordinateur (18 tests ; attaque Cloud vérifiée).
-- [ ] Vérifier une nouvelle invocation sur le compte connecté : solde réel de 110 gemmes, inférieur aux 150 nécessaires ; aucune monnaie ajoutée pour les tests.
+- [x] Vérifier une nouvelle invocation sur un compte de test connecté : débit de 150 gemmes et recrutement persisté, sans ajouter de monnaie au compte réel.
 
 ## Database performance and running usage
 - [x] Add daily admin-only database/save activity snapshots, reset-aware comparisons and baseline credit evidence; daily 02:00 UTC schedule active, initial sample and idempotency verified, 14 tests pass, signed-in desktop/mobile and anonymous access checks pass. Billed-hours/credit comparisons remain manual in Cloud usage.
@@ -67,3 +70,6 @@
 - [ ] Add NPC trading — no NPC shop catalog/pricing specified; preserve current player marketplace meanwhile.
 - [x] Connect €6.99/month VIP checkout, billing/account portal, profile badge and paid-period chest with replay-proof claims.
 - [ ] Verify actual payment activation, renewal and portal cancellation — manual test-card lifecycle remains; no additional plan tiers exist.
+## GBA-inspired game redesign
+- [x] Apply an original pixel-art handheld-RPG style with lightweight battle animations.
+- [x] Add separate turn-based dojo duels alongside preserved idle combat, with original pixel art, attack/guard/chakra techniques and replay; no changes to the currency economy. Four duel tests and mobile/desktop flows passed.

@@ -17,16 +17,17 @@ describe('lightweight gesture audio', () => {
   it('plays two quiet attack voices shorter than a second', async () => {
     await createGameSound().play('attack');
     expect(createOscillator).toHaveBeenCalledTimes(2);
-    expect(createOscillator.mock.results[0]?.value.stop.mock.calls[0]?.[0]).toBeCloseTo(1.145);
-    expect(createGain.mock.results[0]?.value.gain.linearRampToValueAtTime).toHaveBeenCalledWith(0.055, 1.012);
+    expect(createOscillator.mock.results[0]?.value.start.mock.calls[0]?.[0]).toBeCloseTo(1.05);
+    expect(createOscillator.mock.results[0]?.value.stop.mock.calls[0]?.[0]).toBeCloseTo(1.195);
+    expect(createGain.mock.results[0]?.value.gain.linearRampToValueAtTime).toHaveBeenCalledWith(0.055, 1.062);
   });
   it('plays a three-note summon and reuses the same context', async () => {
     const sound = createGameSound();
     await sound.play('attack'); await sound.play('summon');
     expect(Audio).toHaveBeenCalledTimes(1);
     expect(createOscillator).toHaveBeenCalledTimes(5);
-    expect(createOscillator.mock.results[4]?.value.start.mock.calls[0]?.[0]).toBeCloseTo(1.14);
-    expect(createOscillator.mock.results[4]?.value.stop.mock.calls[0]?.[0]).toBeCloseTo(1.475);
+    expect(createOscillator.mock.results[4]?.value.start.mock.calls[0]?.[0]).toBeCloseTo(1.19);
+    expect(createOscillator.mock.results[4]?.value.stop.mock.calls[0]?.[0]).toBeCloseTo(1.525);
   });
   it('mute immediately stops existing voices and prevents new audio', async () => {
     const sound = createGameSound(); await sound.play('attack'); sound.setMuted(true); await sound.play('summon');

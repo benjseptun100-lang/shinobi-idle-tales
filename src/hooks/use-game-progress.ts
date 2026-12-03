@@ -17,6 +17,7 @@ export function useGameProgress() {
   const [userId, setUserId] = useState<string | null>(null);
   const [status, setStatus] = useState('Chargement de la sauvegarde…');
   const [busy, setBusy] = useState(false);
+  const [clock, setClock] = useState(() => createActionRuntime(0));
   const result = useRef<ActionResult>(initialActionResult(0));
   const identity = useRef<string | null | undefined>(undefined);
   const epoch = useRef(0);
@@ -44,7 +45,7 @@ export function useGameProgress() {
           try { localStorage.setItem(saveKey(null), JSON.stringify({ version: 1, savedAt: next.serverNow, state: next.state })); } catch { /* Optional storage. */ }
         }
         if (epoch.current !== generation || identity.current !== id) return null;
-        result.current = next; setState(next.state); setReady(true);
+        result.current = next; setState(next.state); setClock(next.runtime); setReady(true);
         setStatus(id ? 'Progression vérifiée dans le Cloud' : 'Sauvegarde sur cet appareil');
         return next;
       } catch {
@@ -67,6 +68,7 @@ export function useGameProgress() {
       const now = Date.now();
       result.current = { state: guest ? restoreIdle(guest.state, guest.savedAt, now) : createGameState(), runtime: createActionRuntime(now), message: '', serverNow: now };
       setState(result.current.state);
+      setClock(result.current.runtime);
       setStatus(id ? 'Restauration de votre aventure…' : 'Sauvegarde sur cet appareil');
       if (!id) setReady(true);
       else void perform({ type: 'sync' });
@@ -75,7 +77,7 @@ export function useGameProgress() {
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (['SIGNED_IN', 'SIGNED_OUT', 'INITIAL_SESSION'].includes(event)) transition(session?.user.id ?? null);
     });
-    return () => { active = false; epoch.current++; data.subscription.unsubscribe(); };
+    return () => { active = false; epoch.current++; identity.current = undefined; data.subscription.unsubscribe(); };
   }, [perform]);
 
   const sync = useCallback(async () => { await perform({ type: 'sync' }); }, [perform]);
@@ -86,5 +88,5 @@ export function useGameProgress() {
     window.addEventListener('pagehide', flush);
     return () => { clearInterval(timer); document.removeEventListener('visibilitychange', flush); window.removeEventListener('pagehide', flush); };
   }, [sync, userId]);
-  return { state, act: perform, ready, busy, userId, status, sync };
+  return { state, runtime: clock, act: perform, ready, busy, userId, status, sync };
 }
