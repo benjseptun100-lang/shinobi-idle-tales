@@ -20,3 +20,4 @@
 - MCP server lives in src/lib/mcp (OAuth via managed Cloud Auth, caller-scoped client, read-only tools); consent page at src/routes/[.]lovable.oauth.consent.tsx signs in inline via GameAccount with returnPath, because the app has no separate login route.
 - Legal/pricing pages (/pricing, /terms, /privacy, /refund) share src/components/legal-page.tsx with the seller name constant, so Paddle readiness content stays in one place.
 - VIP help uses an authenticated server function and AI Gateway, grounded in raw pricing/terms/refund page sources; preserve complete session history and require explicit player review before contact handoff to avoid invented policy or silent sends.
+- App emails use the scaffolded server-only managed sender and registry; keep /lovable/* self-authenticating routes outside app guards and pin the entities deep-path aliases so email previews render without a local delivery queue.
