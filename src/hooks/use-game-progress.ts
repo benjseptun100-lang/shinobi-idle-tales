@@ -16,6 +16,8 @@ export function useGameProgress() {
   const current = useRef<GameSave | null>(null);
   const loadedFor = useRef<string | null | undefined>(undefined);
   const syncedAt = useRef(0);
+  const attemptedState = useRef<string | null>(null);
+  const currentState = useRef<string | null>(null);
   const syncing = useRef(false);
   const loading = useRef(false);
   const epoch = useRef(0);
@@ -43,6 +45,8 @@ export function useGameProgress() {
     loadedFor.current = userId;
     const generation = ++epoch.current;
     syncedAt.current = 0;
+    attemptedState.current = null;
+    currentState.current = null;
     if (!userId) {
       loading.current = false;
       const guest = readLocal(null);
@@ -64,6 +68,7 @@ export function useGameProgress() {
         const chosen = chooseSave(local, cloud) ?? readLocal(null);
         if (chosen) { current.current = chosen; setState(restoreIdle(chosen.state, chosen.savedAt, Date.now())); }
         syncedAt.current = cloud?.savedAt ?? 0;
+        attemptedState.current = cloud ? JSON.stringify(cloud.state) : null;
         setStatus('Sauvegarde Cloud active');
       } catch {
         if (epoch.current !== generation) return;
@@ -78,6 +83,7 @@ export function useGameProgress() {
     if (!ready || loading.current) return;
     const save: GameSave = { version: 1, savedAt: Date.now(), state };
     current.current = save;
+    currentState.current = JSON.stringify(state);
     try {
       localStorage.setItem(saveKey(userId), JSON.stringify(save));
       if (!userId) setStatus('Sauvegarde sur cet appareil');
@@ -86,14 +92,15 @@ export function useGameProgress() {
 
   const sync = useCallback(async () => {
     const save = current.current;
-    if (!userId || !ready || !save || syncedAt.current >= save.savedAt || syncing.current) return;
+    const stateKey = currentState.current;
+    if (!userId || !ready || !save || !stateKey || attemptedState.current === stateKey || syncedAt.current >= save.savedAt || syncing.current) return;
     const generation = epoch.current;
     syncing.current = true;
     try {
       const { data: accepted, error } = await supabase.rpc('save_progress', { p: save as unknown as NonNullable<Json> });
       if (error) throw error;
-      if (!accepted) { if (epoch.current === generation) { syncedAt.current = save.savedAt; setStatus('Sauvegarde Cloud refusée · Progression gardée sur cet appareil'); } return; }
-      if (epoch.current === generation) { syncedAt.current = save.savedAt; setStatus('Sauvegarde Cloud active'); }
+      if (!accepted) { if (epoch.current === generation) { attemptedState.current = stateKey; syncedAt.current = save.savedAt; setStatus('Sauvegarde Cloud refusée · Progression gardée sur cet appareil'); } return; }
+      if (epoch.current === generation) { attemptedState.current = stateKey; syncedAt.current = save.savedAt; setStatus('Sauvegarde Cloud active'); }
     } catch { if (epoch.current === generation) setStatus('Cloud indisponible · Sauvegarde sur cet appareil'); }
     finally { syncing.current = false; }
   }, [userId, ready]);

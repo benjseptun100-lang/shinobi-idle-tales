@@ -1,4 +1,11 @@
 # Shinobi - Idle Chronicles
+## Database performance and running usage
+- [x] Measure running usage, database health, queries, indexes, storage, and scheduled work.
+- [x] Deduplicate unchanged Cloud snapshots without weakening validation or changing save frequency.
+- [x] Fix existing-player upserts incorrectly hitting new-player limits, while retaining update validation.
+- [x] Verify authenticated saving and compare request counts for duplicate snapshots (one write for unchanged snapshots; changed gameplay retains three writes per 9.5 seconds).
+- [x] Keep the player's chosen three-second online recovery window.
+
 ## VIP help and AI Gateway
 - [x] Audit AI calls and add authenticated VIP help grounded in pricing and terms (existing refusal summaries already use AI Gateway).
 - [x] Prepare contact requests and hand off to the owner-supplied email through the player's email application.
