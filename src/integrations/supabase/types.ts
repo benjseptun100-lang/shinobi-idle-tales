@@ -85,6 +85,25 @@ export type Database = {
         }
         Relationships: []
       }
+      game_runtime: {
+        Row: {
+          revision: number
+          runtime: NonNullable<Json>
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          revision?: number
+          runtime?: NonNullable<Json>
+          user_id: string
+        }
+        Update: {
+          revision?: number
+          runtime?: NonNullable<Json>
+          user_id?: string
+        }
+        Relationships: []
+      }
       guild_members: {
         Row: {
           contribution: number
@@ -462,6 +481,16 @@ export type Database = {
         Returns: undefined
       }
       claim_vip_chest: { Args: { check_env: string }; Returns: undefined }
+      commit_game_action: {
+        Args: {
+          expected_progress: Json
+          expected_revision: number
+          next_progress: Json
+          next_runtime: Json
+          player: string
+        }
+        Returns: boolean
+      }
       contribute_guild: { Args: { target_guild: string }; Returns: number }
       equip_market_item: {
         Args: { check_env: string; item: string }
@@ -474,6 +503,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_my_guild: { Args: { target: string }; Returns: boolean }
       market_action: {
         Args: {
           action: string

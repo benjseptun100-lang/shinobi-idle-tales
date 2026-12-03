@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Swords, Users, Sparkles, ScrollText, Play, Coins, Gem, Zap, Wind, Mountain, Gift, Clock, ChevronRight, Check, Shield, Pause, Flame, Volume2, UserRound, Crown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -10,7 +10,7 @@ import { ClickImpact, SoundToggle } from '@/components/combat-effects';
 import { useGameSound } from '@/hooks/use-game-sound';
 import intro from '@/assets/shinobi-intro.webm.asset.json';
 import introPoster from '@/assets/shinobi-intro.jpg.asset.json';
-import { battleDamage, claimLoot, enemyHealth, manualAttack, summonFromPool, resolveAttack, upgradeNinja, upgradeCost, type Ninja, type SummonPoolId } from '@/lib/game';
+import { battleDamage, enemyHealth, upgradeCost, type Ninja, type SummonPoolId } from '@/lib/game';
 import { useGameProgress } from '@/hooks/use-game-progress';
 import { GameAccount } from '@/components/game-account';
 import { VipPanel } from '@/components/vip-panel';
@@ -23,7 +23,7 @@ import { AdminPanel } from '@/components/admin-panel';
 import { useWebMCP } from 'use-webmcp-tool';
 import { runWebMCPTool } from '@/lib/webmcp-telemetry';
 import { LegalLinks } from '@/components/legal-page';
-import { idleTick, playerLevel, rankName, xpGoal } from '@/lib/rpg';
+import { playerLevel, rankName, xpGoal } from '@/lib/rpg';
 import { Map as MapIcon, Sword } from 'lucide-react';
 
 export const Route = createFileRoute('/')({
@@ -41,7 +41,7 @@ const fmt = (n: number) => n.toLocaleString('fr-FR');
 function Index() {
   const [view, setView] = useState('adventure');
   useEffect(() => { if (new URLSearchParams(window.location.search).get('checkout') === 'success') setView('hub'); }, []);
-  const { state, setState, ready, userId, status: saveStatus, sync } = useGameProgress();
+  const { state, act, ready, busy, userId, status: saveStatus, sync } = useGameProgress();
   const [auto, setAuto] = useState(true);
   const sound = useGameSound();
   const [marketPower, setMarketPower] = useState(0);
@@ -71,7 +71,6 @@ function Index() {
   const [showIntro, setShowIntro] = useState(false);
   const [notice, setNotice] = useState('');
   const [ultimateReady, setUltimateReady] = useState(true);
-  const lastManualAttack = useRef(-Infinity);
   const [manualReady, setManualReady] = useState(true);
   const [hitSequence, setHitSequence] = useState(0);
   const level = playerLevel(state.rpg.xp);
@@ -79,16 +78,22 @@ function Index() {
   const [summoned, setSummoned] = useState<Ninja | null>(null);
   const totalPower = state.ninjas.slice(0, 4).reduce((sum, n) => sum + n.power, 0);
   const ninja = state.ninjas.find(n => n.id === selected);
-  const attack = (ultimate = false) => setState(s => resolveAttack(s, ultimate, marketPower));
-  useEffect(() => { if (!auto || !ready) return; const timer = setInterval(() => attack(), 1500 / speed); return () => clearInterval(timer); }, [auto, speed, ready, marketPower]);
-  useEffect(() => { if (!ready) return; const timer = setInterval(() => setState(s => idleTick(s, 1)), 1000); return () => clearInterval(timer); }, [ready]);
   useEffect(() => { if (manualReady) return; const timer = setTimeout(() => setManualReady(true), 1000); return () => clearTimeout(timer); }, [manualReady]);
-  function strike() {
-    const now = Date.now();
-    if (!ready || now - lastManualAttack.current < 1000) return;
-    const previous = lastManualAttack.current; lastManualAttack.current = now;
-    setState(s => manualAttack(s, now, previous, marketPower).state);
+  async function strike() {
+    if (!ready || !manualReady || busy) return;
     setManualReady(false); setHitSequence(v => v + 1); sound.play('attack');
+    const result = await act({ type: 'attack' });
+    if (result?.message) setNotice(result.message);
+  }
+  async function ultimate() {
+    if (!ready || !ultimateReady || busy) return;
+    const result = await act({ type: 'ultimate' });
+    if (result && !result.message) { setUltimateReady(false); setNotice('Rasengan ! Une vague de chakra frappe l’ennemi.'); }
+    else setNotice(result?.message ?? 'Action non confirmée. Réessayez.');
+  }
+  async function combatSettings(enabled: boolean, nextSpeed: 1 | 2) {
+    const result = await act({ type: 'auto', enabled, speed: nextSpeed });
+    if (result) { setAuto(result.runtime.auto); setSpeed(result.runtime.speed); }
   }
   useEffect(() => { if (!hitSequence) return; const timer = setTimeout(() => setHitSequence(0), 450); return () => clearTimeout(timer); }, [hitSequence]);
   useEffect(() => { if (!notice) return; const timer = setTimeout(() => setNotice(''), 3500); return () => clearTimeout(timer); }, [notice]);
@@ -96,41 +101,45 @@ function Index() {
   useWebMCP({ name: 'get_game_status', description: 'Read the player resources, stage, wins and active team shown on screen.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true }, execute: () => runWebMCPTool('get_game_status', () => `Étape ${state.stage}, ${state.gold} ryō, ${state.gems} gemmes, ${state.chakra} chakra, ${state.wins} victoires. Équipe : ${state.ninjas.slice(0, 4).map(n => `${n.name} niv. ${n.level}`).join(', ')}.`) });
   useWebMCP({ name: 'open_game_tab', description: 'Switch the game to another tab.', inputSchema: { type: 'object', properties: { tab: { type: 'string', enum: tabs.map(t => t.id), description: 'Tab to open.' } }, required: ['tab'], additionalProperties: false }, execute: ({ tab }: { tab: string }) => runWebMCPTool('open_game_tab', () => { if (!tabs.some(t => t.id === tab)) throw new Error('Onglet inconnu.'); setView(tab); return `Onglet ${tab} ouvert.`; }) });
   function chooseTab(id: string) { if (id === 'intro') { setShowIntro(true); return; } setView(id); }
-  function upgrade() {
+  async function upgrade() {
     if (!ninja) return;
-    const result = upgradeNinja(ninja, state.gold);
-    if (!result.success) { setNotice('Pas assez de ryō pour cet entraînement.'); return; }
-    setState(s => ({ ...s, gold: result.gold, ninjas: s.ninjas.map(n => n.id === ninja.id ? result.ninja : n), upgrades: s.upgrades + 1 }));
-    setNotice(`${ninja.name} atteint le niveau ${result.ninja.level} !`);
+    const result = await act({ type: 'upgrade', id: ninja.id });
+    setNotice(result?.message || (result ? `${ninja.name} amélioré !` : 'Action non confirmée. Réessayez.'));
   }
-  function summon(pool: SummonPoolId) {
-    const result = summonFromPool(state, pool, Math.random());
-    if (result === state) { setNotice('Il vous faut 150 gemmes pour invoquer.'); return; }
-    setState(result); setSummoned(result.ninjas.at(-1) ?? null); sound.play('summon');
+  async function summon(pool: SummonPoolId) {
+    if (busy) return;
+    // Audio must start in the touch gesture, before awaiting the server.
+    sound.play('summon');
+    const result = await act({ type: 'summon', pool });
+    if (!result || result.message) { sound.stop(); setNotice(result?.message ?? 'Invocation non confirmée. Réessayez.'); return; }
+    setSummoned(result.state.ninjas.at(-1) ?? null);
   }
-  function claim() { setNotice(`+${fmt(state.idleGold)} ryō et +${fmt(state.idleChakra)} chakra récupérés !`); setState(claimLoot); }
-  const missions = [ { label: 'Remporter 3 combats', progress: Math.min(state.wins, 3), target: 3, icon: Swords }, { label: 'Améliorer un ninja', progress: Math.min(state.upgrades, 1), target: 1, icon: Users }, { label: 'Récupérer les gains idle', progress: state.claimed ? 1 : 0, target: 1, icon: Gift } ];
+  async function claim() {
+    const result = await act({ type: 'loot' });
+    setNotice(result ? 'Butin récupéré !' : 'Action non confirmée. Réessayez.');
+  }
+  const missions = [ { label: 'Remporter 3 combats', progress: Math.min(state.rpg.dailyWins, 3), target: 3, icon: Swords }, { label: 'Améliorer un ninja', progress: Math.min(state.rpg.dailyUpgrades, 1), target: 1, icon: Users }, { label: 'Récupérer les gains idle', progress: state.rpg.dailyLoot ? 1 : 0, target: 1, icon: Gift } ];
   const done = missions.filter(m => m.progress >= m.target).length;
-  function MissionList() { return <div className="missions"><div className="missions-header"><h2>Missions quotidiennes</h2><span>{done}/3 terminées</span></div>{missions.map(m => <div className="mission-item" key={m.label}><div className="mission-icon"><m.icon /></div><div className="mission-info"><strong>{m.label}</strong><small>{m.progress}/{m.target} · 50 gemmes</small></div>{m.progress >= m.target ? <Check className="mission-check" /> : <span className="text-xs text-muted-foreground">{m.progress}/{m.target}</span>}</div>)}<Button variant="secondary" className="claim-button mt-4" disabled={done !== 3 || state.missionClaimed} onClick={() => { setState(s => ({ ...s, gems: s.gems + 150, missionClaimed: true })); setNotice('+150 gemmes · Missions accomplies !'); }}>{state.missionClaimed ? 'Récompense récupérée' : 'Récupérer les 150 gemmes'}<Gem /></Button></div>; }
+  function MissionList() { return <div className="missions"><div className="missions-header"><h2>Missions quotidiennes</h2><span>{done}/3 terminées</span></div>{missions.map(m => <div className="mission-item" key={m.label}><div className="mission-icon"><m.icon /></div><div className="mission-info"><strong>{m.label}</strong><small>{m.progress}/{m.target} · 50 gemmes</small></div>{m.progress >= m.target ? <Check className="mission-check" /> : <span className="text-xs text-muted-foreground">{m.progress}/{m.target}</span>}</div>)}<Button variant="secondary" className="claim-button mt-4" disabled={done !== 3 || state.missionClaimed} onClick={async () => { const result = await act({ type: 'daily' }); setNotice(result?.message || (result ? '+150 gemmes · Missions accomplies !' : 'Action non confirmée.')); }}>{state.missionClaimed ? 'Récompense récupérée' : 'Récupérer les 150 gemmes'}<Gem /></Button></div>; }
   function NinjaCard({ item }: { item: Ninja }) { return <Button variant="ghost" className="ninja-card" onClick={() => setSelected(item.id)} aria-label={`Voir ${item.name} niveau ${item.level}`}><Portrait ninja={item} /><div className="ninja-info"><div className="ninja-name">{item.name}<small>Niv. {item.level}</small></div><div className="ninja-role">{item.role} · {rankName(item.level)}</div><div className="ninja-power"><Zap />{fmt(item.power)}</div></div></Button>; }
   return <div className="game-shell">
     <header className="topbar"><div className="brand"><Wind className="brand-mark" /><div><div className="brand-title">SHINOBI</div><div className="brand-subtitle">Idle Chronicles</div></div></div><nav className="desktop-nav" aria-label="Navigation principale">{tabs.map(t => <Button key={t.id} variant="ghost" className="nav-button" data-active={view === t.id} onClick={() => chooseTab(t.id)}><t.icon />{t.label}</Button>)}</nav><div className="wallet"><span className="wallet-unit text-primary"><Coins />{fmt(state.gold)}</span><span className="wallet-unit text-chakra"><Gem />{fmt(state.gems)}</span><span className="wallet-unit wallet-chakra"><Flame />{fmt(state.chakra)}</span><GameAccount userId={userId} sync={sync} /></div></header>
     <main className="game-content">
       <div className="player-strip"><div className="player-identity"><div className="player-rank"><Shield /><div><strong className="flex items-center gap-2">{state.profile.codename}{vipActive && <Crown size={14} className="text-primary" aria-label="Badge VIP" />}</strong><span>{rank} · Niveau {level}</span></div></div><SoundToggle enabled={sound.enabled} onToggle={sound.toggle} /></div><div className="player-xp"><div><span>Expérience</span><strong>{fmt(state.rpg.xp)} / {fmt(xpGoal(level))} XP</strong></div><progress value={state.rpg.xp - (level - 1) ** 2 * 100} max={xpGoal(level) - (level - 1) ** 2 * 100} aria-label="Expérience du joueur" /></div></div>
       <div className="welcome-row"><div><div className="eyebrow">Le village caché de la feuille</div><h1 className="page-heading">{view === 'adventure' ? 'Shinobi · Idle Chronicles' : view === 'ninjas' ? 'Vos shinobis.' : view === 'summons' ? 'Le lien du destin.' : view === 'village' ? 'Konoha vous attend.' : view === 'hero' ? 'Forgez votre légende.' : view === 'hub' ? `Bienvenue, ${state.profile.codename}.` : 'La voie du ninja.'}</h1><p className="welcome-sub">{view === 'adventure' ? 'Chaque combat vous rapproche du sommet.' : view === 'ninjas' ? `${state.ninjas.length} ninjas · Une seule volonté du feu.` : view === 'summons' ? 'Un nouveau compagnon vous attend.' : view === 'hub' ? 'Personnalisez votre identité, entraînez-vous et rejoignez une guilde.' : 'Une nouvelle journée. De nouveaux défis.'}</p></div><div className="power-chip"><Shield /><div>Puissance d’équipe<strong>{fmt(totalPower)}</strong></div></div></div>
-      {view === 'adventure' && <><div className="game-grid"><div><section className="battle" aria-label="Combat en cours"><img className="battle-art" src={forest} alt="Deux shinobis face à face dans une forêt traversée par le chakra" width={1536} height={1024} />{hitSequence > 0 && <ClickImpact key={hitSequence} />}<div className="battle-top"><div><div className="chapter-label">Chapitre {Math.ceil(state.stage / 10)} · La volonté du feu</div><h2 className="battle-title">La forêt des épreuves</h2><span className="battle-location">Étape {Math.ceil(state.stage / 10)}-{(state.stage - 1) % 10 + 1} · Forêt de Konoha</span></div><div className="auto-badge"><span className="live-dot" />{auto ? 'COMBAT AUTO' : 'EN PAUSE'}</div></div><div className="enemy-status"><strong>Shinobi renégat · Niv. {state.stage + 4}</strong><div className="health-track"><div className="health-value" style={{ width: `${state.health / enemyHealth(state.stage) * 100}%` }} /></div></div>{(auto || hitSequence > 0) && <span className={`damage-number ${!auto ? 'manual-damage' : ''}`} key={`${state.health}:${hitSequence}`}>−{battleDamage(totalPower)}</span>}<div className="battle-bottom"><div className="battle-progress"><span>Progression du chapitre</span><div className="stage-dots">{Array.from({ length: 10 }, (_, i) => <span key={i} className={`stage-dot ${i <= (state.stage - 1) % 10 ? 'done' : ''}`} />)}</div><span>{(state.stage - 1) % 10 + 1}/10</span></div><div className="battle-controls"><Button variant="secondary" className="manual-strike" disabled={!manualReady || !ready} onClick={strike} aria-label="Attaque manuelle"><Swords />{manualReady ? 'Frapper' : '1 s…'}</Button><Button className="battle-action" disabled={!ultimateReady || !ready} onClick={() => { attack(true); setUltimateReady(false); setNotice('Rasengan ! Une vague de chakra frappe l’ennemi.'); }}><Flame />{ultimateReady ? 'Libérer le Rasengan' : 'Chakra en recharge…'}</Button><Button variant="secondary" className="speed-button" onClick={() => setSpeed(s => s === 1 ? 2 : 1)} aria-label="Vitesse du combat">×{speed}</Button><Button variant="secondary" size="icon" className="speed-button" onClick={() => setAuto(a => !a)} aria-label={auto ? 'Mettre le combat en pause' : 'Reprendre le combat'}>{auto ? <Pause /> : <Play />}</Button></div></div></section><div className="section-heading"><h2>Votre équipe</h2><Button variant="link" className="h-auto p-0 text-xs" onClick={() => setView('ninjas')}>Gérer l’équipe <ChevronRight /></Button></div><div className="team-grid">{state.ninjas.slice(0, 4).map(item => <NinjaCard key={item.id} item={item} />)}</div></div><aside className="sidebar"><section className="reward-card"><h2 className="panel-heading"><Gift />Le butin de vos ninjas</h2><p className="panel-sub">La volonté du feu ne s’éteint jamais.</p><div className="idle-clock"><span className="flex items-center gap-1"><Clock size={12} />Temps d’exploration</span><strong>{String(Math.floor(state.seconds / 3600)).padStart(2, '0')}:{String(Math.floor(state.seconds / 60) % 60).padStart(2, '0')}:{String(state.seconds % 60).padStart(2, '0')}</strong></div><div className="loot-row"><div className="loot-item text-primary"><Coins /><span>{fmt(state.idleGold)}</span><small>RYŌ</small></div><div className="loot-item text-chakra"><Flame /><span>{fmt(state.idleChakra)}</span><small>CHAKRA</small></div><div className="loot-item text-success"><ScrollText /><span>{state.wins}</span><small>VICTOIRES</small></div></div><Button className="claim-button" onClick={claim} disabled={state.idleGold === 0}><Gift />Récupérer le butin</Button></section><MissionList /></aside></div><section className="summon-banner"><img src={introPoster.url} alt="Chakra d’un shinobi" loading="lazy" /><div><span className="chapter-label">Invocation de shinobis</span><h3>Le destin rassemble les légendes.</h3><p>Un nouveau ninja. Mille possibilités.</p></div><Button variant="outline" onClick={() => setView('summons')}>Invoquer<Sparkles /></Button></section></>}
+      {view === 'adventure' && <><div className="game-grid"><div><section className="battle" aria-label="Combat en cours"><img className="battle-art" src={forest} alt="Deux shinobis face à face dans une forêt traversée par le chakra" width={1536} height={1024} />{hitSequence > 0 && <ClickImpact key={hitSequence} />}<div className="battle-top"><div><div className="chapter-label">Chapitre {Math.ceil(state.stage / 10)} · La volonté du feu</div><h2 className="battle-title">La forêt des épreuves</h2><span className="battle-location">Étape {Math.ceil(state.stage / 10)}-{(state.stage - 1) % 10 + 1} · Forêt de Konoha</span></div><div className="auto-badge"><span className="live-dot" />{auto ? 'COMBAT AUTO' : 'EN PAUSE'}</div></div><div className="enemy-status"><strong>Shinobi renégat · Niv. {state.stage + 4}</strong><div className="health-track"><div className="health-value" style={{ width: `${state.health / enemyHealth(state.stage) * 100}%` }} /></div></div>{(auto || hitSequence > 0) && <span className={`damage-number ${!auto ? 'manual-damage' : ''}`} key={`${state.health}:${hitSequence}`}>−{battleDamage(totalPower)}</span>}<div className="battle-bottom"><div className="battle-progress"><span>Progression du chapitre</span><div className="stage-dots">{Array.from({ length: 10 }, (_, i) => <span key={i} className={`stage-dot ${i <= (state.stage - 1) % 10 ? 'done' : ''}`} />)}</div><span>{(state.stage - 1) % 10 + 1}/10</span></div><div className="battle-controls"><Button variant="secondary" className="manual-strike" disabled={!manualReady || !ready || busy} onClick={strike} aria-label="Attaque manuelle"><Swords />{manualReady ? 'Frapper' : '1 s…'}</Button><Button className="battle-action" disabled={!ultimateReady || !ready || busy} onClick={ultimate}><Flame />{ultimateReady ? 'Libérer le Rasengan' : 'Chakra en recharge…'}</Button><Button variant="secondary" className="speed-button" onClick={() => void combatSettings(auto, speed === 1 ? 2 : 1)} aria-label="Vitesse du combat">×{speed}</Button><Button variant="secondary" size="icon" className="speed-button" onClick={() => void combatSettings(!auto, speed as 1 | 2)} aria-label={auto ? 'Mettre le combat en pause' : 'Reprendre le combat'}>{auto ? <Pause /> : <Play />}</Button></div></div></section><div className="section-heading"><h2>Votre équipe</h2><Button variant="link" className="h-auto p-0 text-xs" onClick={() => setView('ninjas')}>Gérer l’équipe <ChevronRight /></Button></div><div className="team-grid">{state.ninjas.slice(0, 4).map(item => <NinjaCard key={item.id} item={item} />)}</div></div><aside className="sidebar"><section className="reward-card"><h2 className="panel-heading"><Gift />Le butin de vos ninjas</h2><p className="panel-sub">La volonté du feu ne s’éteint jamais.</p><div className="idle-clock"><span className="flex items-center gap-1"><Clock size={12} />Temps d’exploration</span><strong>{String(Math.floor(state.seconds / 3600)).padStart(2, '0')}:{String(Math.floor(state.seconds / 60) % 60).padStart(2, '0')}:{String(state.seconds % 60).padStart(2, '0')}</strong></div><div className="loot-row"><div className="loot-item text-primary"><Coins /><span>{fmt(state.idleGold)}</span><small>RYŌ</small></div><div className="loot-item text-chakra"><Flame /><span>{fmt(state.idleChakra)}</span><small>CHAKRA</small></div><div className="loot-item text-success"><ScrollText /><span>{state.wins}</span><small>VICTOIRES</small></div></div><Button className="claim-button" onClick={claim} disabled={state.idleGold === 0}><Gift />Récupérer le butin</Button></section><MissionList /></aside></div><section className="summon-banner"><img src={introPoster.url} alt="Chakra d’un shinobi" loading="lazy" /><div><span className="chapter-label">Invocation de shinobis</span><h3>Le destin rassemble les légendes.</h3><p>Un nouveau ninja. Mille possibilités.</p></div><Button variant="outline" onClick={() => setView('summons')}>Invoquer<Sparkles /></Button></section></>}
       {view === 'ninjas' && <div className="collection-grid">{state.ninjas.map(item => <NinjaCard key={item.id} item={item} />)}</div>}
       {view === 'summons' && <SummonShrines gems={state.gems} onSummon={summon} />}
       {view === 'missions' && <div className="max-w-xl"><MissionList /><div className="stat-row"><span>Combats remportés</span><strong>{state.wins}</strong></div><div className="stat-row"><span>Invocations réalisées</span><strong>{state.summons}</strong></div></div>}
-      {view === 'village' && <><VillagePanel state={state} setState={setState} notify={setNotice} onMarket={() => document.getElementById('player-market')?.scrollIntoView({ behavior: 'smooth' })} /><div id="player-market"><VipPanel market /></div></>}
-      {view === 'hero' && <><CharacterPanel state={state} setState={setState} notify={setNotice} /><div className="section-heading"><h2>Défis du dojo</h2></div><div className="minigame-grid"><ExtraMinigames state={state} setState={setState} notify={setNotice} /></div></>}
-      {view === 'hub' && <NinjaHub state={state} setState={setState} userId={userId} notify={setNotice} />}
+      {view === 'village' && <><VillagePanel state={state} act={act} busy={busy} notify={setNotice} onMarket={() => document.getElementById('player-market')?.scrollIntoView({ behavior: 'smooth' })} /><div id="player-market"><VipPanel market /></div></>}
+      {view === 'hero' && <><CharacterPanel state={state} act={act} busy={busy} notify={setNotice} /><div className="section-heading"><h2>Défis du dojo</h2></div><div className="minigame-grid"><ExtraMinigames state={state} act={act} busy={busy} notify={setNotice} /></div></>}
+      {view === 'hub' && <NinjaHub state={state} act={act} busy={busy} userId={userId} notify={setNotice} />}
       {view === 'hub' && <VipPanel />}
       {view === 'hub' && <AdminPanel userId={userId} />}
       <footer className="footer"><span><span className="live-dot" />{ready ? saveStatus : 'Restauration de votre aventure…'}</span><Button variant="link" className="h-auto p-0 text-[9px] text-muted-foreground" onClick={() => setShowIntro(true)}><Volume2 size={12} />Voir l’introduction</Button><LegalLinks /><span>SHINOBI · IDLE CHRONICLES</span></footer>
     </main>
     <nav className="mobile-nav" aria-label="Navigation mobile">{tabs.map(t => <Button key={t.id} variant="ghost" className="nav-button" data-active={view === t.id} onClick={() => chooseTab(t.id)}><t.icon />{t.label}</Button>)}</nav>
-    <Dialog open={Boolean(ninja)} onOpenChange={open => { if (!open) setSelected(null); }}><DialogContent className="game-modal">{ninja && <><DialogHeader><DialogTitle className="modal-title">{ninja.name}</DialogTitle><DialogDescription>{ninja.rarity} · {ninja.role} · {ninja.element}</DialogDescription></DialogHeader><Portrait ninja={ninja} className="modal-portrait" /><div><div className="stat-row"><span>Niveau · Rang</span><strong>{ninja.level} · {rankName(ninja.level)}</strong></div><div className="stat-row"><span>Puissance</span><strong className="text-primary">{fmt(ninja.power)}</strong></div></div><Button onClick={upgrade}><Zap />Améliorer · {fmt(upgradeCost(ninja.level))} ryō</Button>{state.ninjas.indexOf(ninja) >= 4 && <Button variant="secondary" onClick={() => { setState(s => { const updated = [...s.ninjas]; const i = updated.findIndex(n => n.id === ninja.id); const first = updated[0]; if (i < 0 || !first) return s; updated[0] = ninja; updated[i] = first; return { ...s, ninjas: updated }; }); setNotice(`${ninja.name} rejoint l’équipe active !`); setSelected(null); }}>Intégrer à l’équipe</Button>}</>}</DialogContent></Dialog>
+    <Dialog open={Boolean(ninja)} onOpenChange={open => { if (!open) setSelected(null); }}><DialogContent className="game-modal">{ninja && <><DialogHeader><DialogTitle className="modal-title">{ninja.name}</DialogTitle><DialogDescription>{ninja.rarity} · {ninja.role} · {ninja.element}</DialogDescription></DialogHeader><Portrait ninja={ninja} className="modal-portrait" /><div><div className="stat-row"><span>Niveau · Rang</span><strong>{ninja.level} · {rankName(ninja.level)}</strong></div><div className="stat-row"><span>Puissance</span><strong className="text-primary">{fmt(ninja.power)}</strong></div></div><Button onClick={upgrade}><Zap />Améliorer · {fmt(upgradeCost(ninja.level))} ryō</Button>{state.ninjas.indexOf(ninja) >= 4 && <Button variant="secondary" onClick={async () => { const result = await act({ type: 'team', id: ninja.id }); if (result) { setNotice(`${ninja.name} rejoint l’équipe active !`); setSelected(null); } }}>Intégrer à l’équipe</Button>}</>}</DialogContent></Dialog>
     <Dialog open={showIntro} onOpenChange={setShowIntro}><DialogContent className="game-modal intro-modal"><DialogHeader><DialogTitle className="modal-title">Shinobi — Idle Chronicles</DialogTitle><DialogDescription>La volonté du feu · Votre introduction</DialogDescription></DialogHeader>{showIntro && <video className="intro-video" controls autoPlay playsInline poster={introPoster.url} src={intro.url} />}</DialogContent></Dialog>
     <Dialog open={Boolean(summoned)} onOpenChange={open => { if (!open) setSummoned(null); }}><DialogContent className="game-modal">{summoned && <><DialogHeader><DialogTitle className="modal-title">Un nouveau lien !</DialogTitle><DialogDescription>{summoned.name} a rejoint votre collection.</DialogDescription></DialogHeader><div className="summon-reveal" data-rarity={summoned.rarity} key={summoned.id}><Portrait ninja={summoned} className="modal-portrait" /></div><Button onClick={() => { setSummoned(null); setView('ninjas'); }}>Voir mes ninjas<Users /></Button></>}</DialogContent></Dialog>
     {notice && <div className="notice" role="status">{notice}</div>}

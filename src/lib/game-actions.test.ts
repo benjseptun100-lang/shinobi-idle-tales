@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import { createGameState } from './game';
+import { createActionRuntime, executeGameAction, gameActionSchema } from './game-actions';
+const now = Date.parse('2026-12-03T09:00:00Z');
+const runtime = () => ({ ...createActionRuntime(now), auto: false });
+describe('Verified connected game actions', () => {
+ it('rejects supplied balances, timestamps, damage and random rolls', () => {
+  for (const input of [{type:'sync',gold:200000},{type:'attack',now:now+10000},{type:'attack',damage:999999},{type:'summon',pool:'leaf',roll:0}]) expect(gameActionSchema.safeParse(input).success).toBe(false);
+ });
+ it('enforces the one-second manual cooldown using server time', () => {
+  const first=executeGameAction(createGameState(),runtime(),{type:'attack'},now);
+  const rapid=executeGameAction(first.state,first.runtime,{type:'attack'},now+999);
+  expect(rapid.state.health).toBe(first.state.health);
+  expect(executeGameAction(rapid.state,rapid.runtime,{type:'attack'},now+1000).state.health).toBeLessThan(first.state.health);
+ });
+ it('enforces the eight-second ultimate cooldown', () => {
+  const first=executeGameAction(createGameState(),runtime(),{type:'ultimate'},now);
+  const rapid=executeGameAction(first.state,first.runtime,{type:'ultimate'},now+7999);
+  expect(rapid.state.health).toBe(first.state.health);
+  const next=executeGameAction(rapid.state,rapid.runtime,{type:'ultimate'},now+8000);expect(next.state.wins).toBe(1);expect(next.state.stage).toBe(2);
+ });
+ it('charges 150 gems per summon and refuses an unfunded summon', () => {
+  const s=createGameState(); const result=executeGameAction(s,runtime(),{type:'summon',pool:'sand'},now,()=>0.5);
+  expect(result.state.gems).toBe(s.gems-150); expect(result.state.ninjas).toHaveLength(5);
+  const poor={...s,gems:149};expect(executeGameAction(poor,runtime(),{type:'summon',pool:'sand'},now).state.ninjas).toHaveLength(4);
+ });
+ it('advances idle gains only once for elapsed server seconds', () => {
+  const s=createGameState(); const first=executeGameAction(s,runtime(),{type:'sync'},now+3000);
+  const repeat=executeGameAction(first.state,first.runtime,{type:'sync'},now+3000);
+  expect(first.state.idleGold).toBe(s.idleGold+6);expect(repeat.state.idleGold).toBe(first.state.idleGold);
+ });
+ it('does not create unlimited offline auto combat', () => {
+  const result=executeGameAction(createGameState(),createActionRuntime(now),{type:'sync'},now+86400000);
+  expect(result.state.wins).toBeLessThanOrEqual(1);expect(result.state.idleGold).toBe(240+28800*2);
+ });
+ it('charges level times forty for upgrades and advances the daily upgrade metric', () => {
+  const s=createGameState();const result=executeGameAction(s,runtime(),{type:'upgrade',id:1},now);
+  expect(result.state.gold).toBe(s.gold-12*40);expect(result.state.ninjas[0]?.level).toBe(13);expect(result.state.rpg.dailyUpgrades).toBe(1);
+ });
+ it('does not reward a claimed quest a second time', () => {
+  const s={...createGameState(),wins:3};const first=executeGameAction(s,runtime(),{type:'quest',id:'iruka'},now);
+  const repeat=executeGameAction(first.state,first.runtime,{type:'quest',id:'iruka'},now);
+  expect(first.state.gold).toBe(s.gold+350);expect(repeat.state.gold).toBe(first.state.gold);
+ });
+ it('requires daily wins, an upgrade and collected loot before the 150-gem reward', () => {
+  const s=createGameState();expect(executeGameAction(s,runtime(),{type:'daily'},now).state.gems).toBe(850);
+  const eligible={...s,rpg:{...s.rpg,dailyKey:'2026-12-03',dailyWins:3,dailyUpgrades:1,dailyLoot:true}};
+  const first=executeGameAction(eligible,runtime(),{type:'daily'},now);
+  expect(first.state.gems).toBe(1000);expect(executeGameAction(first.state,first.runtime,{type:'daily'},now).state.gems).toBe(1000);
+ });
+ it('requires a server-started reflex challenge and rewards it only once', () => {
+  const s=createGameState();expect(executeGameAction(s,runtime(),{type:'reflex-hit'},now).state.gems).toBe(850);
+  const start=executeGameAction(s,runtime(),{type:'reflex-start'},now,()=>0);
+  const hit=executeGameAction(start.state,start.runtime,{type:'reflex-hit'},now+950);
+  expect(hit.state.gems).toBe(865);expect(executeGameAction(hit.state,hit.runtime,{type:'reflex-hit'},now+1000).state.gems).toBe(865);
+ });
+ it('requires eight timed signs for the 80-chakra seal', () => {
+  let result={state:createGameState(),runtime:runtime()};
+  for(let i=0;i<7;i++) result=executeGameAction(result.state,result.runtime,{type:'seal'},now+i*100);
+  expect(result.state.chakra).toBe(0);
+  result=executeGameAction(result.state,result.runtime,{type:'seal'},now+700);expect(result.state.chakra).toBe(80);
+ });
+ it('does not accept memory taps before the sequence has been shown', () => {
+  const start=executeGameAction(createGameState(),runtime(),{type:'memory-start'},now,()=>0);
+  const early=executeGameAction(start.state,start.runtime,{type:'memory-tap',sign:0},now+1);
+  expect(early.runtime.memory?.cursor).toBe(0);expect(early.state.rpg.gamesWon).toBe(0);
+ });
+ it('does not reward an aim win without a server-started challenge', () => {
+  const s=createGameState();const result=executeGameAction(s,runtime(),{type:'aim-shot'},now);
+  expect(result.state.gold).toBe(s.gold);expect(result.state.rpg.gamesWon).toBe(0);
+ });
+});

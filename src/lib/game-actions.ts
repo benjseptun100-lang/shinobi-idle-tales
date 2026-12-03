@@ -1,0 +1,128 @@
+import { z } from 'zod';
+import { claimLoot, createGameState, resolveAttack, summonFromPool, upgradeNinja, type GameState } from './game';
+import { claimDaily, claimNpcQuest, equipItem, idleTick, improveBuilding, resetDaily, rewardGame, startTraining, tradeNpc } from './rpg';
+
+const empty = <T extends string>(type: T) => z.object({ type: z.literal(type) }).strict();
+export const gameActionSchema = z.discriminatedUnion('type', [
+  empty('sync'), empty('attack'), empty('ultimate'), empty('loot'), empty('daily'),
+  z.object({ type: z.literal('auto'), enabled: z.boolean(), speed: z.union([z.literal(1), z.literal(2)]) }).strict(),
+  z.object({ type: z.literal('summon'), pool: z.enum(['leaf', 'sand', 'shadow']) }).strict(),
+  z.object({ type: z.literal('upgrade'), id: z.number().int().positive() }).strict(),
+  z.object({ type: z.literal('team'), id: z.number().int().positive() }).strict(),
+  z.object({ type: z.literal('training'), key: z.enum(['strength', 'agility', 'spirit']) }).strict(),
+  z.object({ type: z.literal('building'), key: z.enum(['dojo', 'forge', 'tower']) }).strict(),
+  z.object({ type: z.literal('equip'), id: z.string().max(24) }).strict(),
+  z.object({ type: z.literal('npc-trade'), id: z.string().max(24), sell: z.boolean() }).strict(),
+  z.object({ type: z.literal('quest'), id: z.enum(['iruka', 'tenten', 'lee', 'tsunade', 'kakashi']) }).strict(),
+  z.object({ type: z.literal('profile'), profile: z.object({ codename: z.string().max(24), title: z.string().max(40).refine(value => ['Genin prometteur', 'Maître du chakra', 'Héros du village', 'Ombre légendaire'].includes(value)), emblem: z.enum(['leaf', 'flame', 'moon']), accent: z.enum(['gold', 'cyan', 'green']) }).strict() }).strict(),
+  empty('reflex-start'), empty('reflex-hit'), empty('seal'), empty('memory-start'), empty('aim-start'), empty('aim-shot'),
+  z.object({ type: z.literal('memory-tap'), sign: z.number().int().min(0).max(3) }).strict(),
+]);
+export type GameAction = z.infer<typeof gameActionSchema>;
+export type ActionRuntime = {
+  tickAt: number; battleAt: number; seenAt: number; attackAt: number; ultimateAt: number;
+  auto: boolean; speed: 1 | 2; requests: string[]; lastGestureAt: number;
+  reflexAt: number | null; seal: number;
+  memory: { sequence: number[]; round: number; cursor: number; readyAt: number } | null;
+  aim: { startedAt: number; shotAt: number; hits: number; shots: number } | null;
+};
+export const createActionRuntime = (now: number): ActionRuntime => ({ tickAt: now, battleAt: now, seenAt: now, attackAt: -1000, ultimateAt: -8000, auto: true, speed: 1, requests: [], lastGestureAt: 0, reflexAt: null, seal: 0, memory: null, aim: null });
+export type ActionResult = { state: GameState; runtime: ActionRuntime; message: string; serverNow: number };
+// Only the server provides time, randomness, previous state and owned equipment.
+// Guest callers use the same rules locally; their results are never imported.
+export function executeGameAction(previous: GameState, previousRuntime: ActionRuntime, action: GameAction, now: number, random: () => number = Math.random, marketPower = 0): ActionResult {
+  let state = resetDaily(previous, now);
+  const runtime = structuredClone(previousRuntime);
+  let message = '';
+  const elapsed = Math.max(0, Math.floor((now - runtime.tickAt) / 1000));
+  if (elapsed) { state = idleTick(state, elapsed); runtime.tickAt += elapsed * 1000; }
+  // Auto combat is active-session only, not a client-supplied elapsed duration.
+  const through = Math.min(now, runtime.seenAt + 5000);
+  const interval = 1500 / runtime.speed;
+  if (runtime.auto) {
+    const attacks = Math.max(0, Math.floor((through - runtime.battleAt) / interval));
+    for (let i = 0; i < Math.min(attacks, 7); i++) state = resolveAttack(state, false, marketPower);
+    runtime.battleAt += attacks * interval;
+  }
+  if (now - runtime.seenAt > 5000 || !runtime.auto) runtime.battleAt = now;
+  runtime.seenAt = now;
+  const before = state;
+  switch (action.type) {
+    case 'sync': break;
+    case 'auto': runtime.auto = action.enabled; runtime.speed = action.speed; runtime.battleAt = now; break;
+    case 'attack':
+      if (now - runtime.attackAt < 1000) { message = 'Attaque en recharge.'; break; }
+      runtime.attackAt = now; state = resolveAttack(state, false, marketPower); break;
+    case 'ultimate':
+      if (now - runtime.ultimateAt < 8000) { message = 'Chakra en recharge.'; break; }
+      runtime.ultimateAt = now; state = resolveAttack(state, true, marketPower); break;
+    case 'loot': state = claimLoot(state); break;
+    case 'daily': state = claimDaily(state); break;
+    case 'summon': state = summonFromPool(state, action.pool, random()); break;
+    case 'upgrade': {
+      const ninja = state.ninjas.find(n => n.id === action.id);
+      if (!ninja) break;
+      const result = upgradeNinja(ninja, state.gold);
+      if (result.success) state = { ...state, gold: result.gold, ninjas: state.ninjas.map(n => n.id === action.id ? result.ninja : n), upgrades: state.upgrades + 1, rpg: { ...state.rpg, dailyUpgrades: state.rpg.dailyUpgrades + 1 } };
+      break;
+    }
+    case 'team': {
+      const index = state.ninjas.findIndex(n => n.id === action.id);
+      const first = state.ninjas[0]; const selected = state.ninjas[index];
+      if (index < 4 || !first || !selected) break;
+      const ninjas = [...state.ninjas]; ninjas[0] = selected; ninjas[index] = first; state = { ...state, ninjas }; break;
+    }
+    case 'training': state = startTraining(state, action.key); break;
+    case 'building': state = improveBuilding(state, action.key); break;
+    case 'equip': state = equipItem(state, action.id); break;
+    case 'npc-trade': state = tradeNpc(state, action.id, action.sell); break;
+    case 'quest': state = claimNpcQuest(state, action.id); break;
+    case 'profile': state = { ...state, profile: action.profile }; break;
+    case 'reflex-start':
+      if (runtime.reflexAt === null) runtime.reflexAt = now + 900 + Math.floor(random() * 1700);
+      break;
+    case 'reflex-hit': {
+      const start = runtime.reflexAt; runtime.reflexAt = null;
+      if (start === null || now < start || now - start > 10000) { message = 'Trop tôt ou trop tard !'; break; }
+      const score = Math.max(1, now - start);
+      state = { ...state, gems: state.gems + 15, minigames: { ...state.minigames, reflexBest: state.minigames.reflexBest ? Math.min(state.minigames.reflexBest, score) : score } };
+      message = `${score} ms · +15 gemmes !`; break;
+    }
+    case 'seal':
+      if (now - runtime.lastGestureAt < 100) break;
+      runtime.lastGestureAt = now; runtime.seal++;
+      if (runtime.seal === 8) { runtime.seal = 0; state = { ...state, chakra: state.chakra + 80, minigames: { ...state.minigames, scrollScore: state.minigames.scrollScore + 1 } }; message = 'Parchemin scellé · +80 chakra !'; }
+      break;
+    case 'memory-start': {
+      if (runtime.memory) break;
+      const sequence = Array.from({ length: 3 }, () => Math.floor(random() * 4));
+      runtime.memory = { sequence, round: 1, cursor: 0, readyAt: now + 2450 }; break;
+    }
+    case 'memory-tap': {
+      const memory = runtime.memory;
+      if (!memory || now < memory.readyAt || now - runtime.lastGestureAt < 100) break;
+      runtime.lastGestureAt = now;
+      if (memory.sequence[memory.cursor] !== action.sign) { runtime.memory = null; message = 'Sceau brisé.'; break; }
+      memory.cursor++;
+      if (memory.cursor < memory.sequence.length) break;
+      if (memory.round === 3) { state = rewardGame(state, 120, 60); runtime.memory = null; message = 'Mémoire parfaite · +120 ryō et +60 XP !'; }
+      else { memory.round++; memory.sequence.push(Math.floor(random() * 4)); memory.cursor = 0; memory.readyAt = now + memory.sequence.length * 750 + 200; }
+      break;
+    }
+    case 'aim-start': if (!runtime.aim) runtime.aim = { startedAt: now, shotAt: now - 100, hits: 0, shots: 0 }; break;
+    case 'aim-shot': {
+      const aim = runtime.aim;
+      if (!aim || now - aim.shotAt < 100) break;
+      aim.shotAt = now;
+      const position = (Math.floor((now - aim.startedAt) / 30) * 2) % 101;
+      const success = position >= 40 && position <= 60;
+      aim.hits += success ? 1 : 0; aim.shots++;
+      message = success ? 'Dans le mille !' : 'À côté…';
+      if (aim.shots === 5) { if (aim.hits >= 3) state = rewardGame(state, 100, 50); message = `${aim.hits}/5 cibles${aim.hits >= 3 ? ' · +100 ryō et +50 XP !' : '.'}`; runtime.aim = null; }
+      break;
+    }
+  }
+  if (state === before && ['summon', 'upgrade', 'training', 'building', 'quest', 'daily', 'equip', 'npc-trade'].includes(action.type)) message = 'Action indisponible : ressources ou conditions insuffisantes.';
+  return { state, runtime, message, serverNow: now };
+}
+export const initialActionResult = (now: number): ActionResult => ({ state: createGameState(), runtime: createActionRuntime(now), message: '', serverNow: now });
