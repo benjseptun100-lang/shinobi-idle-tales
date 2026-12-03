@@ -1,4 +1,7 @@
 # Shinobi - Idle Chronicles
+## Selected security findings
+- [ ] Verify and harden own-account role checks; update only the two selected role findings after authenticated cross-account tests.
+- [ ] Replace client-authoritative saved gains and guild contribution funding with verified server actions — awaiting owner approval for server-calculated connected progress and device-only guest progress; three selected findings remain open.
 ## Purchase and account audit
 - [x] Audit catalog, authentication, account changes, checkout, entitlements, renewals and virtual-item purchases; findings in .lovable/reviews/purchase-account-audit.md.
 - [x] Record the repair plan and implement confirmed account/payment repairs; 39 automated tests plus rollback database checks and signed-in checkout/market UI verification.

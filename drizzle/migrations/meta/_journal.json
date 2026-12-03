@@ -99,6 +99,13 @@
       "when": 1796287993964,
       "tag": "0013_restrict_database_monitoring_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796288878142,
+      "tag": "0014_role_checks_respect_player_row_security",
+      "breakpoints": true
     }
   ]
 }
