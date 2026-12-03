@@ -6,7 +6,7 @@
 - [ ] Switch to built-in Stripe owner confirmed the trade-offs; waiting for disconnection of the current provider and built-in Stripe activation in Payments.
 
 ## Cinematic game advertisement
-- [ ] Film the approved duel/invocation storyboard — generation approved for approximately nine credits; render two clips, inspect joins, add title and mix music/effects.
+- [x] Film the approved duel/invocation storyboard — two clips inspected and joined, title and original music/effects mixed; 19.6 s at 720×1280, no detected black/frozen frames.
 
 ## Requested mobile, VIP and guild checks
 - [x] Implement server-calculated connected progression and device-only guest progression, as approved; prevent arbitrary snapshot currency/guild funding.
@@ -73,3 +73,8 @@
 ## GBA-inspired game redesign
 - [x] Apply an original pixel-art handheld-RPG style with lightweight battle animations.
 - [x] Add separate turn-based dojo duels alongside preserved idle combat, with original pixel art, attack/guard/chakra techniques and replay; no changes to the currency economy. Four duel tests and mobile/desktop flows passed.
+
+## Additional uploaded references and title animation
+- [x] Inspect uploaded images and apply a pixel-adapted ninja brand portrait, preserving the confirmed name and GBA style.
+- [x] Finish the short film from the approved storyboard.
+- [x] Animate the title: 5 s silent MP4 beside title.png; dark background replaces transparency, slight resampling/glow/mist/grain, frames checked by animator; real-time playback not reviewed.
