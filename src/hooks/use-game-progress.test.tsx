@@ -2,12 +2,12 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createGameState } from '@/lib/game';
 
-const cloud = vi.hoisted(() => ({ rpc: vi.fn(), read: vi.fn() }));
+const cloud = vi.hoisted(() => ({ rpc: vi.fn(), read: vi.fn(), subscribe: vi.fn() }));
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     auth: {
       getSession: async () => ({ data: { session: { user: { id: 'player' } } }, error: null }),
-      onAuthStateChange: () => ({ data: { subscription: { unsubscribe: vi.fn() } } }),
+      onAuthStateChange: cloud.subscribe,
     },
     from: () => ({ select: () => ({ eq: () => ({ maybeSingle: cloud.read }) }) }),
     rpc: cloud.rpc,
@@ -20,6 +20,7 @@ describe('Cloud snapshot deduplication', () => {
     localStorage.clear();
     cloud.rpc.mockReset().mockResolvedValue({ data: true, error: null });
     cloud.read.mockReset().mockResolvedValue({ data: null, error: null });
+    cloud.subscribe.mockReset().mockReturnValue({ data: { subscription: { unsubscribe: vi.fn() } } });
   });
 
   it('sends one online write for repeated identical snapshots, then saves changed progress', async () => {
@@ -69,6 +70,21 @@ describe('Cloud snapshot deduplication', () => {
     await act(() => hook.result.current.sync());
     await act(() => hook.result.current.sync());
     expect(cloud.rpc).toHaveBeenCalledTimes(2);
+    hook.unmount();
+  });
+  it('does not copy the previous player state into a different account during a failed Cloud read', async () => {
+    const hook = renderHook(() => useGameProgress());
+    await waitFor(() => expect(hook.result.current.userId).toBe('player'));
+    await waitFor(() => expect(hook.result.current.ready).toBe(true));
+    await act(() => hook.result.current.setState(s => ({ ...s, profile: { ...s.profile, codename: 'Private player one' } })));
+    cloud.read.mockRejectedValueOnce(new Error('offline'));
+    const subscriber = cloud.subscribe.mock.calls[0]?.[0];
+    expect(typeof subscriber).toBe('function');
+    await act(async () => subscriber('SIGNED_IN', { user: { id: 'other-player' } }));
+    await waitFor(() => expect(hook.result.current.userId).toBe('other-player'));
+    await waitFor(() => expect(hook.result.current.ready).toBe(true));
+    expect(hook.result.current.state.profile.codename).toBe(createGameState().profile.codename);
+    expect(localStorage.getItem('shinobi-progress-v1:other-player')).not.toContain('Private player one');
     hook.unmount();
   });
 });

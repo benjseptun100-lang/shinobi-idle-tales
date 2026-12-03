@@ -50,6 +50,41 @@
       "when": 1796286090276,
       "tag": "0006_validate_existing_save_upserts",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796287060479,
+      "tag": "0007_payment_events_paid_rewards_and_market_wallets",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796287425353,
+      "tag": "0008_verify_paid_vip_periods_and_replay_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796287457322,
+      "tag": "0009_equip_owned_market_items",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796287524067,
+      "tag": "0010_verify_atomic_market_transactions",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796287632495,
+      "tag": "0011_limit_role_lookup_to_current_account",
+      "breakpoints": true
     }
   ]
 }

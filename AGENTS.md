@@ -24,3 +24,6 @@
 - Cloud saving deduplicates exact state snapshots per account (excluding timestamp-only changes), retries transport errors, and sends every changed state through save_progress; this reduces redundant writes without changing recovery cadence or server validation.
 - The save validation trigger applies initial caps only to genuinely new rows; existing-player upserts must reach the UPDATE trigger's elapsed-time checks, because PostgreSQL also runs BEFORE INSERT on conflicts.
 - Invocation pools and manual-attack cooldowns live in game.ts; portrait indices are stable catalog keys and the shared portrait component resolves individual images, preserving older saved ninjas.
+- Payment notifications use an atomic database event ledger and paid-period reward claims; environment-scoped wallets/items keep test rewards out of the live economy and prevent repeat claims.
+- VIP and marketplace panels use authenticated server account reads and Cloud RPCs for monetary/equipment actions; equipment bonuses are read separately from local game snapshots to preserve server-owned item ownership.
+- Account transitions clear the previous player's state before remote reads; this prevents failed restores from persisting one player's data under another identity.

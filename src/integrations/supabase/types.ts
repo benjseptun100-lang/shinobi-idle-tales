@@ -115,6 +115,7 @@ export type Database = {
       }
       market_items: {
         Row: {
+          environment: string
           equipped: boolean
           id: string
           item_key: string
@@ -122,12 +123,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          environment?: string
           equipped?: boolean
           id?: string
           item_key: string
           owner_id: string
         }
         Update: {
+          environment?: string
           equipped?: boolean
           id?: string
           item_key?: string
@@ -139,6 +142,7 @@ export type Database = {
         Row: {
           buyer_id: string | null
           created_at: string
+          environment: string
           id: string
           item_id: string
           item_key: string
@@ -151,6 +155,7 @@ export type Database = {
         Insert: {
           buyer_id?: string | null
           created_at?: string
+          environment?: string
           id?: string
           item_id: string
           item_key: string
@@ -162,6 +167,7 @@ export type Database = {
         Update: {
           buyer_id?: string | null
           created_at?: string
+          environment?: string
           id?: string
           item_id?: string
           item_key?: string
@@ -179,6 +185,50 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      market_wallets: {
+        Row: {
+          balance: number
+          environment: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          balance?: number
+          environment: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          environment?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      payment_events: {
+        Row: {
+          environment: string
+          event_id: string
+          event_type: string
+          occurred_at: string
+          received_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          environment: string
+          event_id: string
+          event_type: string
+          occurred_at: string
+          received_at?: string
+        }
+        Update: {
+          environment?: string
+          event_id?: string
+          event_type?: string
+          occurred_at?: string
+          received_at?: string
+        }
+        Relationships: []
       }
       refused_saves: {
         Row: {
@@ -276,13 +326,91 @@ export type Database = {
         }
         Relationships: []
       }
+      vip_payments: {
+        Row: {
+          environment: string
+          event_at: string
+          period_end: string
+          period_start: string
+          status: string
+          subscription_id: string
+          transaction_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          environment: string
+          event_at: string
+          period_end: string
+          period_start: string
+          status: string
+          subscription_id: string
+          transaction_id: string
+          user_id: string
+        }
+        Update: {
+          environment?: string
+          event_at?: string
+          period_end?: string
+          period_start?: string
+          status?: string
+          subscription_id?: string
+          transaction_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      vip_reward_claims: {
+        Row: {
+          claimed_at: string
+          environment: string
+          period_start: string
+          subscription_id: string
+          transaction_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          claimed_at?: string
+          environment: string
+          period_start: string
+          subscription_id: string
+          transaction_id: string
+          user_id: string
+        }
+        Update: {
+          claimed_at?: string
+          environment?: string
+          period_start?: string
+          subscription_id?: string
+          transaction_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vip_reward_claims_transaction_id_fkey"
+            columns: ["transaction_id"]
+            isOneToOne: false
+            referencedRelation: "vip_payments"
+            referencedColumns: ["transaction_id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      apply_payment_event: {
+        Args: { check_env: string; e: Json }
+        Returns: undefined
+      }
       claim_vip_chest: { Args: { check_env: string }; Returns: undefined }
       contribute_guild: { Args: { target_guild: string }; Returns: number }
+      equip_market_item: {
+        Args: { check_env: string; item: string }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -299,10 +427,22 @@ export type Database = {
         }
         Returns: undefined
       }
+      market_action_v2: {
+        Args: {
+          action: string
+          asking_price?: number
+          check_env: string
+          display_name?: string
+          item?: string
+        }
+        Returns: undefined
+      }
+      market_equipment_power: { Args: { check_env: string }; Returns: number }
       market_initialize: {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      market_initialize_v2: { Args: { check_env: string }; Returns: undefined }
       save_progress: { Args: { p: Json }; Returns: boolean }
     }
     Enums: {

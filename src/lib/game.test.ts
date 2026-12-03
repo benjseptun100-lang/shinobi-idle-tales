@@ -3,6 +3,12 @@ import { upgradeNinja, battleDamage, stageReward, claimLoot, createGameState, re
 import { playerLevel, rankName } from './rpg';
 const ninja: Ninja = { id: 1, name: 'Naruto', role: 'Attaquant', element: 'Vent', rarity: 'SSR', level: 12, power: 1240, portrait: 0 };
 describe('idle gameplay', () => {
+  it('adds the market mirror’s 300 power to both manual and automatic attacks', () => {
+    const initial = createGameState();
+    expect(resolveAttack(initial, false, 300).health).toBe(304);
+    expect(manualAttack(initial, 1000, 0, 300).state.health).toBe(304);
+    expect(resolveAttack(initial).health).toBe(307);
+  });
   it('manual attacks damage enemies and require one second between strikes', () => {
     const initial = createGameState();
     const first = manualAttack(initial, 1000, 0);

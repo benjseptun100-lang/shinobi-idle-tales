@@ -1,4 +1,13 @@
 # Shinobi - Idle Chronicles
+## Purchase and account audit
+- [x] Audit catalog, authentication, account changes, checkout, entitlements, renewals and virtual-item purchases; findings in .lovable/reviews/purchase-account-audit.md.
+- [x] Record the repair plan and implement confirmed account/payment repairs; 39 automated tests plus rollback database checks and signed-in checkout/market UI verification.
+- [x] Provide a preview test guide with test-card instructions in PAYMENT_TESTING.md.
+- [ ] Implement refund reward/access consequences — waiting for the owner's refund choice; app adjustment-event synchronization also needs registration.
+- [ ] Implement safe account deletion — waiting for the owner's active-subscription deletion choice.
+- [ ] Complete actual test-card purchase, portal cancellation, renewal and recovery-email flow — waiting for manual checkout and disposable-account email verification; checkout opening is verified, no card submitted.
+- [ ] Replace client-controlled game wealth with verified actions/import — waiting for the owner's guest-progress choice; current save caps do not prove legitimate earnings.
+- [ ] Enable live purchases — product eligibility currently rejected; publication and seller verification/review remain external requirements.
 ## Refonte du jeu et nouveaux shinobis
 - [x] Moderniser les vues du jeu et afficher les portraits individuels.
 - [x] Ajouter une attaque manuelle complémentaire avec recharge.
@@ -38,7 +47,7 @@
 - [x] Add an interactive village map, building goals and level-gated NPC quests.
 - [x] Admin panel: log refused saves with reason and AI summary, admins only.
 - [ ] Add more mini-games and meaningful animations; fix visible errors.
-- [ ] Add NPC trading and atomic player marketplace transactions.
-- [ ] Add VIP subscription at €6.99/month with verified benefits and account management.
-- [ ] Verify mobile gameplay, old-save compatibility, authenticated trading and VIP checkout opening.
-- [ ] Confirm purchase benefits, cancellation access and plan-change behavior for checkout.
+- [x] Add atomic player marketplace transactions, listings, withdrawals and owned equipment; database purchase rules and signed-in UI listing/equip verified.
+- [ ] Add NPC trading — no NPC shop catalog/pricing specified; preserve current player marketplace meanwhile.
+- [x] Connect €6.99/month VIP checkout, billing/account portal, profile badge and paid-period chest with replay-proof claims.
+- [ ] Verify actual payment activation, renewal and portal cancellation — manual test-card lifecycle remains; no additional plan tiers exist.

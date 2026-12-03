@@ -57,6 +57,9 @@ export function useGameProgress() {
     }
     setReady(false);
     loading.current = true;
+    const accountLocal = readLocal(userId);
+    current.current = accountLocal;
+    setState(accountLocal ? restoreIdle(accountLocal.state, accountLocal.savedAt, Date.now()) : createGameState());
     setStatus('Restauration de votre aventure…');
     void (async () => {
       try {
@@ -67,6 +70,7 @@ export function useGameProgress() {
         const local = readLocal(userId);
         const chosen = chooseSave(local, cloud) ?? readLocal(null);
         if (chosen) { current.current = chosen; setState(restoreIdle(chosen.state, chosen.savedAt, Date.now())); }
+        else { current.current = null; setState(createGameState()); }
         syncedAt.current = cloud?.savedAt ?? 0;
         attemptedState.current = cloud ? JSON.stringify(cloud.state) : null;
         setStatus('Sauvegarde Cloud active');
@@ -74,6 +78,7 @@ export function useGameProgress() {
         if (epoch.current !== generation) return;
         const local = readLocal(userId);
         if (local) { current.current = local; setState(restoreIdle(local.state, local.savedAt, Date.now())); }
+        else { current.current = null; setState(createGameState()); }
         setStatus('Cloud indisponible · Sauvegarde sur cet appareil');
       } finally { if (epoch.current === generation) { loading.current = false; setReady(true); } }
     })();

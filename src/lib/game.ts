@@ -26,9 +26,9 @@ export function summonFromPool(s: GameState, poolId: SummonPoolId, roll: number)
   return template ? recruitNinja(s, template, Math.max(0, ...s.ninjas.map(n => n.id)) + 1) : s;
 }
 export const MANUAL_ATTACK_COOLDOWN = 1000;
-export function manualAttack(s: GameState, now: number, lastAttack: number) {
+export function manualAttack(s: GameState, now: number, lastAttack: number, marketPower = 0) {
   if (!Number.isFinite(now) || now - lastAttack < MANUAL_ATTACK_COOLDOWN) return { state: s, lastAttack };
-  return { state: resolveAttack(s), lastAttack: now };
+  return { state: resolveAttack(s, false, marketPower), lastAttack: now };
 }
 export const upgradeCost = (level: number) => level * 40;
 export const battleDamage = (power: number, ultimate = false) => Math.round(power / 95) * (ultimate ? 4 : 1);
@@ -51,8 +51,8 @@ export type GameState = {
 export function createGameState(): GameState {
   return { ninjas: initialNinjas.map(n => ({ ...n })), gold: 12480, gems: 850, chakra: 0, stage: 1, health: enemyHealth(1), wins: 0, upgrades: 0, summons: 0, seconds: 0, idleGold: 240, idleChakra: 120, claimed: false, missionClaimed: false, profile: { codename: 'Shinobi', title: 'Genin prometteur', emblem: 'leaf', accent: 'gold' }, minigames: { reflexBest: 0, scrollScore: 0 }, rpg: createRpgState() };
 }
-export function resolveAttack(s: GameState, ultimate = false): GameState {
-  const power = s.ninjas.slice(0, 4).reduce((sum, n) => sum + n.power, playerPower(s.rpg));
+export function resolveAttack(s: GameState, ultimate = false, marketPower = 0): GameState {
+  const power = s.ninjas.slice(0, 4).reduce((sum, n) => sum + n.power, playerPower(s.rpg)) + Math.max(0, marketPower);
   const health = s.health - battleDamage(power, ultimate);
   return health <= 0 ? { ...s, stage: s.stage + 1, health: enemyHealth(s.stage + 1), gold: s.gold + stageReward(s.stage), wins: s.wins + 1, rpg: { ...s.rpg, xp: s.rpg.xp + 40, dailyWins: s.rpg.dailyWins + 1 } } : { ...s, health };
 }
