@@ -13,8 +13,9 @@
 - [x] Close the save and guild contribution exploit with server-side rules.
 
 ## Idle RPG expansion
-- [ ] Add RPG levels, ranks, statistics, training, equipment and offline rewards.
-- [ ] Add an interactive village map, building goals and level-gated NPC quests.
+- [x] Add RPG levels, ranks, statistics, training, equipment (Village & Héros tabs).
+- [x] Add an interactive village map, building goals and level-gated NPC quests.
+- [x] Admin panel: log refused saves with reason and AI summary, admins only.
 - [ ] Add more mini-games and meaningful animations; fix visible errors.
 - [ ] Add NPC trading and atomic player marketplace transactions.
 - [ ] Add VIP subscription at €6.99/month with verified benefits and account management.

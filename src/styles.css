@@ -343,7 +343,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .section-heading { margin-top: 20px; } .section-heading h2 { font-size: 20px; } .section-heading span { font-size: 9px; }
   .sidebar { display: flex; gap: 22px; } .reward-card { padding: 18px; } .panel-sub { margin-bottom: 14px; }
   .summon-banner { padding: 16px; margin-top: 18px; } .summon-banner h3 { font-size: 20px; } .summon-banner p { font-size: 9px; } .summon-banner button { font-size: 10px; padding: 0 12px; }
-  .mobile-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; display: grid; grid-template-columns: repeat(5,1fr); padding: 7px 5px calc(9px + env(safe-area-inset-bottom)); background: color-mix(in oklch, var(--background) 96%, transparent); border-top: 1px solid var(--border); backdrop-filter: blur(16px); }
+  .mobile-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; display: grid; grid-template-columns: repeat(7,1fr); padding: 7px 2px calc(9px + env(safe-area-inset-bottom)); background: color-mix(in oklch, var(--background) 96%, transparent); border-top: 1px solid var(--border); backdrop-filter: blur(16px); }
   .mobile-nav .nav-button { flex-direction: column; gap: 5px; font-size: 8px; padding: 5px 0; height: 48px; } .mobile-nav .nav-button svg { width: 20px; height: 20px; } .mobile-nav .nav-button::after { display: none; }
   .footer { font-size: 8px; gap: 15px; } .footer span:last-child { display: none; }
   .collection-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; } .collection-grid .portrait { height: 180px; } .collection-grid .ninja-name { font-size: 14px; display: flex; } .collection-grid .ninja-info { padding: 0 12px 14px; } .summon-art { height: 270px; } .summon-view { padding-top: 10px; }
@@ -355,3 +355,50 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .guild-quest { display: block; }.guild-quest button { width: 100%; margin-top: 12px; }.guild-create { flex-direction: column; }.guild-list article { align-items: flex-start; }.guild-list article button { flex-shrink: 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* RPG : héros, village, défis */
+.rpg-overview { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 18px; align-items: center; padding: 18px; border: 1px solid var(--border); border-radius: 18px; background: var(--card); margin-bottom: 22px; }
+.rank-insignia { display: grid; place-items: center; gap: 4px; width: 78px; height: 78px; border-radius: 50%; background: radial-gradient(circle, color-mix(in oklch, var(--primary) 35%, transparent), transparent 70%); border: 1px solid var(--primary); color: var(--primary); font-size: 11px; text-transform: uppercase; animation: pulse-rank 3s ease-in-out infinite; }
+@keyframes pulse-rank { 50% { box-shadow: 0 0 24px color-mix(in oklch, var(--primary) 45%, transparent); } }
+.rpg-level > div { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px; } .rpg-level span { color: var(--muted-foreground); }
+.rpg-power { display: grid; justify-items: end; color: var(--primary); } .rpg-power strong { font-size: 24px; } .rpg-power span { font-size: 10px; color: var(--muted-foreground); }
+.training-grid, .inventory-grid, .npc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 14px; margin-bottom: 22px; }
+.training-item, .equipment-item, .npc-quest { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); transition: transform .2s, border-color .2s; }
+.training-item:hover, .equipment-item:hover { transform: translateY(-3px); border-color: var(--primary); }
+.training-item > svg { color: var(--primary); } .training-item h3 { display: flex; justify-content: space-between; font-size: 18px; }
+.training-active { display: grid; grid-template-columns: auto auto minmax(0,1fr); gap: 12px; align-items: center; padding: 12px 16px; border-radius: 14px; background: color-mix(in oklch, var(--primary) 12%, transparent); margin-bottom: 22px; font-size: 13px; }
+.training-active svg { color: var(--primary); animation: flicker 1s infinite alternate; } @keyframes flicker { to { opacity: .4; transform: scale(1.15); } }
+.equipped-slots { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-bottom: 14px; }
+.equipped-slots > div { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 12px; align-items: center; padding: 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--card); }
+.equipped-slots small { display: block; color: var(--muted-foreground); font-size: 10px; } .equipped-slots strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .equipped-slots > div > span { color: var(--primary); font-weight: 700; }
+.item-symbol { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--secondary); }
+.rarity-rare .item-symbol { color: oklch(0.75 0.14 230); } .rarity-epic .item-symbol { color: oklch(0.72 0.2 310); box-shadow: 0 0 18px oklch(0.72 0.2 310 / .35); }
+.village-layout { display: grid; grid-template-columns: minmax(0,1.8fr) minmax(260px,1fr); gap: 18px; margin-bottom: 26px; }
+.village-map { position: relative; border-radius: 20px; overflow: hidden; border: 1px solid var(--border); aspect-ratio: 3/2; }
+.village-map img { width: 100%; height: 100%; object-fit: cover; }
+.map-label { position: absolute; top: 14px; left: 14px; display: flex; gap: 8px; align-items: center; padding: 6px 12px; border-radius: 99px; background: color-mix(in oklch, var(--background) 75%, transparent); font-size: 11px; letter-spacing: .2em; }
+.map-marker.map-marker { position: absolute; display: grid; justify-items: center; gap: 2px; height: auto; padding: 8px 10px; border-radius: 14px; background: color-mix(in oklch, var(--background) 82%, transparent); border: 1px solid var(--border); font-size: 11px; animation: float-marker 3s ease-in-out infinite; }
+.map-marker[data-selected="true"] { border-color: var(--primary); color: var(--primary); box-shadow: 0 0 20px color-mix(in oklch, var(--primary) 40%, transparent); }
+.map-marker small { font-size: 9px; color: var(--muted-foreground); }
+@keyframes float-marker { 50% { translate: 0 -5px; } }
+.marker-dojo { top: 22%; left: 18%; } .marker-forge { top: 58%; left: 22%; animation-delay: .7s !important; } .marker-tower { top: 18%; left: 62%; animation-delay: 1.3s !important; } .marker-market { top: 60%; left: 66%; animation-delay: 2s !important; }
+.building-detail { display: grid; align-content: start; gap: 12px; padding: 20px; border-radius: 20px; border: 1px solid var(--border); background: var(--card); }
+.building-detail p, .building-detail small { color: var(--muted-foreground); font-size: 12px; }
+.building-steps { display: flex; gap: 8px; } .building-steps span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); font-size: 12px; } .building-steps span[data-done="true"] { background: var(--primary); color: var(--primary-foreground); }
+.npc-quest { grid-template-columns: auto minmax(0,1fr); align-items: start; } .npc-quest > button { grid-column: 1 / -1; } .npc-quest[data-locked="true"] { opacity: .55; }
+.npc-quest p, .npc-quest small { font-size: 12px; color: var(--muted-foreground); } .npc-quest h3 { font-size: 15px; } .npc-quest [role=progressbar] { margin: 6px 0; }
+.npc-avatar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--primary); color: var(--primary-foreground); font-weight: 800; font-size: 18px; }
+.memory-board { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; } .memory-tile.memory-tile { height: 64px; transition: all .15s; } .memory-tile[data-lit="true"] { background: var(--primary); color: var(--primary-foreground); transform: scale(1.08); opacity: 1; }
+.aim-board { position: relative; height: 54px; border-radius: 12px; background: var(--secondary); overflow: hidden; }
+.aim-zone { position: absolute; left: 40%; width: 20%; top: 0; bottom: 0; background: color-mix(in oklch, var(--primary) 30%, transparent); border-inline: 2px solid var(--primary); }
+.aim-marker { position: absolute; top: 50%; translate: -50% -50%; color: var(--primary); } .aim-board > span { position: absolute; left: 50%; top: 50%; translate: -50% -50%; opacity: .5; }
+.aim-result { text-align: center; font-size: 13px; }
+.minigame-record { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; color: var(--muted-foreground); font-size: 13px; } .minigame-record strong { color: var(--primary); font-size: 20px; }
+@media (max-width: 760px) {
+  .village-layout, .equipped-slots { grid-template-columns: 1fr; }
+  .rpg-overview { grid-template-columns: auto minmax(0,1fr); } .rpg-power { grid-column: 1 / -1; justify-items: start; }
+  .map-marker.map-marker { padding: 5px 7px; font-size: 9px; } .map-marker small { display: none; }
+}
+.admin-panel { margin-top: 28px; padding: 18px; border: 1px solid color-mix(in oklch, var(--destructive) 50%, var(--border)); border-radius: 18px; background: var(--card); }
+.admin-panel h2 { display: flex; gap: 8px; align-items: center; }
+.admin-list { display: grid; gap: 10px; } .admin-item { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; align-items: center; padding: 12px; border-radius: 12px; background: var(--secondary); font-size: 13px; } .admin-item code { font-size: 10px; color: var(--muted-foreground); }

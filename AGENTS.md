@@ -15,3 +15,5 @@
 - Store uploaded intro media through Lovable Assets and import generated illustrations locally; this keeps user media outside the repository.
 - Store guild membership in Cloud tables protected by owner/member policies while keeping mini-game mechanics in the game state; this supports multiplayer guild data without slowing moment-to-moment play.
 - Server validates every game_progress write (trigger caps gains by elapsed time, server sets saved_at) and guild contributions go only through the contribute_guild RPC; clients must never be trusted for currency.
+- Cloud saves go through the save_progress RPC, which logs refusals in refused_saves; admins (user_roles + has_role) read them and AI Gateway summaries are filled server-side, because refusals must be auditable without trusting clients.
+- RPG panels (Village, Héros) are tabs in the home route and idleTick from rpg.ts drives the per-second loop, so training and building bonuses progress live.

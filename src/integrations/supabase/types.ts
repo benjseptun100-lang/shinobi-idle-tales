@@ -180,6 +180,34 @@ export type Database = {
           },
         ]
       }
+      refused_saves: {
+        Row: {
+          ai_summary: string | null
+          created_at: string
+          details: NonNullable<Json>
+          id: string
+          reason: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          ai_summary?: string | null
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          reason: string
+          user_id: string
+        }
+        Update: {
+          ai_summary?: string | null
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          reason?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       subscriptions: {
         Row: {
           cancel_at_period_end: boolean
@@ -229,6 +257,25 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -236,6 +283,13 @@ export type Database = {
     Functions: {
       claim_vip_chest: { Args: { check_env: string }; Returns: undefined }
       contribute_guild: { Args: { target_guild: string }; Returns: number }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       market_action: {
         Args: {
           action: string
@@ -249,9 +303,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      save_progress: { Args: { p: Json }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -378,6 +433,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+    },
   },
 } as const
