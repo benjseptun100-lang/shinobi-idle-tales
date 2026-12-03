@@ -37,12 +37,13 @@ export function VipHelp() {
     if (!question.trim() || busy) return;
     const history: VipMessage[] = [...messages, { role: 'user', content: question.trim() }];
     const owner = account.current;
-    setBusy(true); setError(''); setMessages(history); setQuestion('');
+    setBusy(true); setError(''); setDraft(null); setMessages(history); setQuestion('');
     try {
       const result = await ask({ data: { messages: history } });
       if (account.current !== owner) return;
-      if (result.text) setMessages([...history, { role: 'assistant', content: result.draft ? `${result.text}\n\n**Objet :** ${result.draft.subject}\n\n${result.draft.body}` : result.text }]);
-      if (result.draft) setDraft(result.draft);
+      const nextDraft = result.error ? null : result.draft;
+      if (result.text) setMessages([...history, { role: 'assistant', content: nextDraft ? `${result.text}\n\n**Objet :** ${nextDraft.subject}\n\n${nextDraft.body}` : result.text }]);
+      setDraft(nextDraft);
       if (result.error) { setError(result.error); setQuestion(history.at(-1)?.content ?? ''); }
     } catch { if (account.current === owner) { setError('Impossible de répondre. Vérifiez votre connexion au compte.'); setQuestion(history.at(-1)?.content ?? ''); } }
     finally { setBusy(false); }
@@ -52,7 +53,7 @@ export function VipHelp() {
     <Button variant="secondary" size="icon" className="fixed right-3 bottom-24 z-40 shadow-lg md:bottom-6 md:right-6" aria-label="Aide VIP" title="Aide VIP" onClick={() => setOpen(true)}><MessageCircleQuestion /></Button>
     <Dialog open={open} onOpenChange={setOpen}><DialogContent className="flex max-h-[calc(100dvh-2rem)] w-[calc(100%-1.5rem)] max-w-lg flex-col gap-3 p-4">
       <DialogHeader><DialogTitle>Aide VIP</DialogTitle><DialogDescription>Shinobi · Help4us</DialogDescription></DialogHeader>
-      <nav className="flex gap-4 text-sm text-primary" aria-label="Sources de l’aide"><Link to="/pricing" onClick={() => setOpen(false)}>Tarifs</Link><Link to="/terms" onClick={() => setOpen(false)}>Conditions</Link><Link to="/refund" onClick={() => setOpen(false)}>Remboursement</Link></nav>
+      <nav className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-primary" aria-label="Sources de l’aide"><Link to="/pricing" onClick={() => setOpen(false)}>Tarifs</Link><Link to="/terms" onClick={() => setOpen(false)}>Conditions</Link><Link to="/refund" onClick={() => setOpen(false)}>Remboursement</Link><Link to="/privacy" onClick={() => setOpen(false)}>Confidentialité</Link></nav>
       <div ref={scroll} className="min-h-32 flex-1 space-y-4 overflow-y-auto" role="log" aria-label="Conversation VIP" aria-live="polite">
         {!signedIn ? <p className="text-sm text-muted-foreground">Connectez-vous à votre compte dans le jeu pour poser une question. Les tarifs et conditions restent accessibles ci-dessus.</p> : !messages.length ? <p className="text-sm text-muted-foreground">Bonjour ! Quelle est votre question sur le VIP ?</p> : null}
         {messages.map((message, index) => <div key={index} className={`break-words text-sm ${message.role === 'user' ? 'border-l-2 border-primary pl-3' : 'space-y-2 text-foreground'}`}><strong className="mb-1 block text-xs text-muted-foreground">{message.role === 'user' ? 'Vous' : 'Aide VIP · IA'}</strong><ReactMarkdown components={{ a: ({ children, href: link }) => <a className="text-primary underline" href={link} onClick={() => { if (link?.startsWith('/')) setOpen(false); }}>{children}</a> }}>{message.content}</ReactMarkdown></div>)}

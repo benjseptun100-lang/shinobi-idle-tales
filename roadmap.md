@@ -14,6 +14,7 @@
 - [x] Keep the player's chosen three-second online recovery window.
 
 ## VIP help and AI Gateway
+- [x] Test real VIP policy questions and contact handoff: 11 corrected live answers with the signed-in account, shared contact/privacy sources restored, stale and failed drafts removed, reviewed mailto verified without sending; 12 regression tests pass.
 - [x] Audit AI calls and add authenticated VIP help grounded in pricing and terms (existing refusal summaries already use AI Gateway).
 - [x] Prepare contact requests and hand off to the owner-supplied email through the player's email application.
 - [x] Keep the Paddle-recommended 30-day refund guarantee, as delegated by the owner.
