@@ -9,6 +9,7 @@
 - [ ] Replace client-controlled game wealth with verified actions/import — waiting for the owner's guest-progress choice; current save caps do not prove legitimate earnings.
 - [ ] Enable live purchases — product eligibility currently rejected; publication and seller verification/review remain external requirements.
 ## Refonte du jeu et nouveaux shinobis
+- [x] Ajouter des effets courts aux attaques au clic et aux invocations, sons discrets/muet mémorisé ; 27 tests réussis, signal sonore réel et recrutements vérifiés sur mobile, affichage ordinateur et mouvements réduits vérifiés sans erreur.
 - [x] Moderniser les vues du jeu et afficher les portraits individuels.
 - [x] Ajouter une attaque manuelle complémentaire avec recharge.
 - [x] Ajouter quatre ninjas, trois familles d’invocation et les rangs/niveaux visibles.

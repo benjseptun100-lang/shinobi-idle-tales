@@ -28,3 +28,4 @@
 - VIP and marketplace panels use authenticated server account reads and Cloud RPCs for monetary/equipment actions; equipment bonuses are read separately from local game snapshots to preserve server-owned item ownership.
 - Account transitions clear the previous player's state before remote reads; this prevents failed restores from persisting one player's data under another identity.
 - Database monitoring stores one daily SQL statistics snapshot, read through admin RLS and authenticated server checks; compute hours and credits stay separate from operation counts to avoid fictitious savings and per-save telemetry writes.
+- Gesture-only game effects use short CSS transform/opacity animations and lazy Web Audio synthesis with device-local mute, bounded voices and hidden-page cleanup; this avoids media downloads, background audio and changes to game rules.
