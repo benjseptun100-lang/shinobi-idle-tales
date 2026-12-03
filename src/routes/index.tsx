@@ -14,6 +14,8 @@ import { NinjaHub } from '@/components/ninja-hub';
 import { CharacterPanel, VillagePanel } from '@/components/rpg-world';
 import { ExtraMinigames } from '@/components/extra-minigames';
 import { AdminPanel } from '@/components/admin-panel';
+import { useWebMCP } from 'use-webmcp-tool';
+import { runWebMCPTool } from '@/lib/webmcp-telemetry';
 import { idleTick } from '@/lib/rpg';
 import { Map as MapIcon, Sword } from 'lucide-react';
 
@@ -49,6 +51,8 @@ function Index() {
   useEffect(() => { const timer = setInterval(() => setState(s => idleTick(s, 1)), 1000); return () => clearInterval(timer); }, []);
   useEffect(() => { if (!notice) return; const timer = setTimeout(() => setNotice(''), 3500); return () => clearTimeout(timer); }, [notice]);
   useEffect(() => { if (ultimateReady) return; const timer = setTimeout(() => setUltimateReady(true), 8000); return () => clearTimeout(timer); }, [ultimateReady]);
+  useWebMCP({ name: 'get_game_status', description: 'Read the player resources, stage, wins and active team shown on screen.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true }, execute: () => runWebMCPTool('get_game_status', () => `Étape ${state.stage}, ${state.gold} ryō, ${state.gems} gemmes, ${state.chakra} chakra, ${state.wins} victoires. Équipe : ${state.ninjas.slice(0, 4).map(n => `${n.name} niv. ${n.level}`).join(', ')}.`) });
+  useWebMCP({ name: 'open_game_tab', description: 'Switch the game to another tab.', inputSchema: { type: 'object', properties: { tab: { type: 'string', enum: tabs.map(t => t.id), description: 'Tab to open.' } }, required: ['tab'], additionalProperties: false }, execute: ({ tab }: { tab: string }) => runWebMCPTool('open_game_tab', () => { if (!tabs.some(t => t.id === tab)) throw new Error('Onglet inconnu.'); setView(tab); return `Onglet ${tab} ouvert.`; }) });
   function chooseTab(id: string) { if (id === 'intro') { setShowIntro(true); return; } setView(id); }
   function upgrade() {
     if (!ninja) return;

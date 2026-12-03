@@ -6,8 +6,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { supabase } from '@/integrations/supabase/client';
 import { lovable } from '@/integrations/lovable';
 
-export function GameAccount({ userId, sync }: { userId: string | null; sync: () => Promise<void> }) {
-  const [open, setOpen] = useState(false);
+export function GameAccount({ userId, sync, returnPath, defaultOpen = false }: { userId: string | null; sync: () => Promise<void>; returnPath?: string; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
+  const returnUrl = () => new URL(returnPath ?? '/', window.location.origin).href;
   const [signup, setSignup] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -17,7 +18,7 @@ export function GameAccount({ userId, sync }: { userId: string | null; sync: () 
     event.preventDefault(); setBusy(true); setMessage('');
     try {
       const { data, error } = signup
-        ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } })
+        ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo: returnUrl() } })
         : await supabase.auth.signInWithPassword({ email, password });
       if (error) { setMessage(signup ? 'Création impossible. Vérifiez vos informations et réessayez.' : 'Connexion impossible. Vérifiez votre e-mail et votre mot de passe.'); return; }
       if (data.session) { setOpen(false); setPassword(''); }
@@ -28,7 +29,7 @@ export function GameAccount({ userId, sync }: { userId: string | null; sync: () 
   async function google() {
     setBusy(true); setMessage('');
     try {
-      const result = await lovable.auth.signInWithOAuth('google', { redirect_uri: window.location.origin });
+      const result = await lovable.auth.signInWithOAuth('google', { redirect_uri: returnUrl() });
       if (result.error) setMessage('Connexion Google indisponible. Réessayez.');
       else if (!result.redirected) setOpen(false);
     } catch { setMessage('Connexion Google indisponible. Réessayez.'); }

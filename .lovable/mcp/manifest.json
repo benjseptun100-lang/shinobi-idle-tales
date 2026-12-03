@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "sdk_version": "3.6.2",
+  "path": "/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://chqpocwuwwbfjpzpacoh.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "shinobi-idle-tales",
+      "version": "0.1.0",
+      "title": "Shinobi Idle Tales"
+    },
+    "tools": [
+      {
+        "name": "get_my_progress",
+        "title": "Ma progression",
+        "description": "Read the signed-in player's saved Shinobi progress: resources, stage, level XP, stats, buildings and ninjas.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_my_guild",
+        "title": "Ma guilde",
+        "description": "Show the guild the signed-in player belongs to, with its members and their contributions.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
