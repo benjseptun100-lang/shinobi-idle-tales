@@ -418,3 +418,53 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .pricing-card h2 { display: flex; gap: 8px; align-items: center; margin: 0; } .pricing-card ul { list-style: none; padding: 0; } .pricing-card li { display: flex; gap: 8px; align-items: center; } .pricing-card li svg { width: 16px; color: var(--primary); flex-shrink: 0; }
 .pricing-price { font-size: 30px; font-weight: 800; color: var(--primary); } .pricing-price small { font-size: 13px; color: var(--muted-foreground); font-weight: 400; }
 .pricing-vip { border-color: var(--primary); }
+
+/* Shinobi : encre, jade et chakra */
+:root { --background: oklch(0.16 0.01 180); --card: oklch(0.225 0.014 180); --muted-foreground: oklch(0.73 0.015 160); --shrine-shade: linear-gradient(0deg, var(--background) 0%, color-mix(in oklch, var(--background) 88%, transparent) 38%, transparent 80%); }
+.topbar { height: 80px; }
+.game-content { padding-top: 22px; }
+.player-strip { display: grid; grid-template-columns: 1fr minmax(180px, 330px); gap: 24px; align-items: center; padding-bottom: 18px; margin-bottom: 24px; border-bottom: 1px solid var(--border); }
+.player-rank { display: flex; gap: 12px; align-items: center; }
+.player-rank>svg { width: 40px; height: 40px; color: var(--primary); padding: 8px; border: 1px solid var(--primary); border-radius: 6px; }
+.player-rank strong { display: block; font-size: 14px; }.player-rank span { color: var(--chakra); font-size: 12px; }
+.player-xp>div { display: flex; justify-content: space-between; gap: 10px; font-size: 10px; margin-bottom: 8px; color: var(--muted-foreground); }.player-xp strong { color: var(--foreground); font-variant-numeric: tabular-nums; }
+.player-xp progress { width: 100%; height: 5px; display: block; appearance: none; border: 0; background: var(--secondary); }
+.player-xp progress::-webkit-progress-bar { background: var(--secondary); }.player-xp progress::-webkit-progress-value { background: var(--chakra); }.player-xp progress::-moz-progress-bar { background: var(--chakra); }
+.page-heading { font-size: 36px; line-height: 1.12; margin: 8px 0; }
+.battle { height: 470px; border: 1px solid var(--border); }
+.battle-title { font-size: 30px; }.battle-top { top: 26px; }
+.battle-struck .battle-art { animation: strike-impact .25s ease-out; }
+@keyframes strike-impact { 50% { transform: scale(1.015); filter: brightness(1.12); } }
+.battle-controls { display: grid; grid-template-columns: 110px minmax(0,1fr) 48px 48px; }
+.manual-strike { height: 44px; background: var(--chakra); color: var(--primary-foreground); font-weight: 700; }.manual-strike:hover { background: var(--chakra); opacity: .9; }
+.battle-action, .speed-button { height: 44px; }.battle-action { min-width: 0; }
+.individual-portrait img { width: 100%; height: 100%; min-height: 0; max-width: 100%; object-fit: cover; object-position: 50% 25%; transform: none; }
+.portrait { height: 190px; }.portrait::after { inset: 75% 0 0; }
+.ninja-info { padding: 12px; }.ninja-name { font-size: 14px; gap: 6px; }.ninja-role { font-size: 11px; }.ninja-power { font-size: 12px; }
+.ninja-card { transition: border-color .2s, transform .2s; }.ninja-card:hover { transform: translateY(-3px); }
+.collection-grid { max-width: none; }.collection-grid .portrait { height: 300px; }
+.reward-card { background: transparent; border-width: 0 0 1px; border-radius: 0; padding: 12px 0 24px; }
+.panel-sub, .mission-info strong { font-size: 12px; }.mission-info small { font-size: 11px; }.loot-item { font-size: 14px; }
+.summon-banner { border-radius: 0; border-width: 1px 0; min-height: 130px; }
+.rpg-overview { background: transparent; border-width: 0 0 1px; border-radius: 0; padding-inline: 0; }.rank-insignia { background: var(--secondary); animation: none; }
+.training-item, .equipment-item, .npc-quest, .training-active, .equipped-slots>div, .village-map, .building-detail, .admin-panel, .admin-item { border-radius: 6px; }
+.building-detail, .customizer { background: transparent; border-width: 0 0 1px; border-radius: 0; }
+.map-label { letter-spacing: 0; }.rarity-rare .item-symbol { color: var(--chakra); }.rarity-epic .item-symbol { color: var(--epic); box-shadow: var(--shadow-panel); }
+.summon-shrines { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 22px; }
+.summon-shrine { min-height: 560px; position: relative; overflow: hidden; border-bottom: 2px solid var(--primary); display: flex; align-items: flex-end; isolation: isolate; }
+.shrine-sand { border-color: var(--success); }.shrine-shadow { border-color: var(--chakra); }
+.shrine-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; z-index: -2; }
+.summon-shrine::after { content: ''; position: absolute; inset: 0; background: var(--shrine-shade); z-index: -1; }
+.shrine-content { padding: 24px; width: 100%; }.shrine-content h2 { font-family: var(--font-display); font-size: 30px; line-height: 1.1; margin: 10px 0; }.shrine-content p { font-size: 12px; color: var(--muted-foreground); }.shrine-content button { width: 100%; margin-top: 18px; }.shrine-content>small { display: block; color: var(--muted-foreground); font-size: 10px; text-align: center; margin-top: 10px; }
+.summon-candidates { display: flex; gap: 6px; margin-top: 18px; }.summon-candidates img { width: 34px; height: 44px; object-fit: cover; border: 1px solid var(--border); border-radius: 3px; }
+@media (max-width: 1150px) { .desktop-nav .nav-button { padding-inline: 7px; font-size: 10px; }.summon-shrines { gap: 12px; }.shrine-content { padding: 16px; }.summon-candidates { gap: 4px; }.summon-candidates img { width: 28px; } }
+@media (max-width: 900px) { .mobile-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); background: var(--background); border-top: 1px solid var(--border); padding: 8px 2px; }.mobile-nav .nav-button { flex-direction: column; height: 48px; font-size: 9px; padding: 4px; }.mobile-nav .nav-button::after { display: none; }.game-content { padding-bottom: 95px; }.summon-shrines { grid-template-columns: 1fr; }.summon-shrine { min-height: 480px; }.shrine-art { object-position: 50% 30%; }.shrine-content { max-width: 420px; padding: 24px; } }
+@media (max-width: 600px) {
+  .topbar { height: auto; min-height: 95px; padding: 14px 16px 10px; flex-wrap: wrap; }.brand-title { font-size: 27px; }.wallet { width: 100%; justify-content: space-between; font-size: 11px; }.wallet-unit svg { width: 15px; height: 15px; }
+  .game-content { padding-top: 16px; }.player-strip { grid-template-columns: 1fr; gap: 14px; margin-bottom: 20px; }.player-rank { gap: 10px; }.player-xp { width: 100%; }
+  .welcome-row { align-items: start; }.welcome-row>div:first-child { min-width: 0; flex: 1; }.page-heading { font-size: 30px; }.power-chip { flex-shrink: 0; max-width: 84px; font-size: 9px; }.power-chip strong { font-size: 16px; }.power-chip>svg { display: none; }.welcome-sub { font-size: 12px; line-height: 1.5; }
+  .battle { height: 420px; }.battle-top { left: 16px; right: 16px; top: 20px; }.battle-title { font-size: 26px; }.battle-location { font-size: 10px; }.battle-bottom { bottom: 16px; }.battle-progress>span:first-child { display: none; }.stage-dots { flex: 1; }.stage-dot { flex: 1; }.battle-controls { grid-template-columns: minmax(0,1fr) 44px 44px; gap: 7px; }.manual-strike { grid-column: 1/-1; height: 44px; }.battle-action { font-size: 11px; padding-inline: 8px; }.speed-button { min-width: 0; width: 44px; }.enemy-status { top: 44%; }.damage-number { top: 35%; }
+  .team-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }.portrait { height: 190px; }.ninja-info { padding: 10px 12px 14px; }.ninja-name { display: flex; font-size: 14px; flex-wrap: wrap; }.ninja-name small { font-size: 10px; }.ninja-role { font-size: 10px; }.ninja-power { font-size: 12px; }.rarity { font-size: 9px; top: 8px; left: 8px; }.element-icon { width: 23px; height: 23px; top: 8px; right: 8px; }.collection-grid .portrait { height: 220px; }
+  .summon-shrine { min-height: 520px; }.shrine-content h2 { font-size: 32px; }.summon-candidates img { width: 38px; height: 48px; }.summon-candidates { gap: 6px; }
+  .footer { flex-wrap: wrap; }.footer .legal-links { font-size: 11px; gap: 10px; }.identity-banner { background: var(--secondary); }.identity-banner::after { display: none; }
+}

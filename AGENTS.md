@@ -23,3 +23,4 @@
 - App emails use the scaffolded server-only managed sender and registry; keep /lovable/* self-authenticating routes outside app guards and pin the entities deep-path aliases so email previews render without a local delivery queue.
 - Cloud saving deduplicates exact state snapshots per account (excluding timestamp-only changes), retries transport errors, and sends every changed state through save_progress; this reduces redundant writes without changing recovery cadence or server validation.
 - The save validation trigger applies initial caps only to genuinely new rows; existing-player upserts must reach the UPDATE trigger's elapsed-time checks, because PostgreSQL also runs BEFORE INSERT on conflicts.
+- Invocation pools and manual-attack cooldowns live in game.ts; portrait indices are stable catalog keys and the shared portrait component resolves individual images, preserving older saved ninjas.

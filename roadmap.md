@@ -1,4 +1,11 @@
 # Shinobi - Idle Chronicles
+## Refonte du jeu et nouveaux shinobis
+- [x] Moderniser les vues du jeu et afficher les portraits individuels.
+- [x] Ajouter une attaque manuelle complémentaire avec recharge.
+- [x] Ajouter quatre ninjas, trois familles d’invocation et les rangs/niveaux visibles.
+- [x] Tester les règles, les sauvegardes locales et les parcours sur mobile et ordinateur (18 tests ; attaque Cloud vérifiée).
+- [ ] Vérifier une nouvelle invocation sur le compte connecté : solde réel de 110 gemmes, inférieur aux 150 nécessaires ; aucune monnaie ajoutée pour les tests.
+
 ## Database performance and running usage
 - [x] Measure running usage, database health, queries, indexes, storage, and scheduled work.
 - [x] Deduplicate unchanged Cloud snapshots without weakening validation or changing save frequency.

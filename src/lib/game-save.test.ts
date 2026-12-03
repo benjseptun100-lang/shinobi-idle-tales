@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { createGameState } from './game';
 import { chooseSave, parseSave } from './game-save';
+import { summonFromPool } from './game';
 describe('persistent progress', () => {
+  it('restores new portraits and still accepts legacy saves', () => {
+    const state = summonFromPool(createGameState(), 'shadow', .99);
+    expect(parseSave({ version: 1, savedAt: 100, state })?.state.ninjas.at(-1)?.portrait).toBe(7);
+    expect(parseSave({ version: 1, savedAt: 100, state: createGameState() })?.state.ninjas).toHaveLength(4);
+  });
   it('restores ninjas and resources from a valid save', () => {
     const state = { ...createGameState(), gold: 22222, gems: 333, stage: 9 };
     const save = parseSave({ version: 1, savedAt: 100, state });

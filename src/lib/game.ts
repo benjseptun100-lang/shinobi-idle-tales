@@ -6,6 +6,30 @@ export const initialNinjas: Ninja[] = [
   { id: 3, name: 'Sakura', role: 'Soutien', element: 'Terre', rarity: 'SR', level: 10, power: 860, portrait: 2 },
   { id: 4, name: 'Kakashi', role: 'Tacticien', element: 'Foudre', rarity: 'SSR', level: 14, power: 1560, portrait: 3 },
 ];
+export const ninjaCatalog: Ninja[] = [...initialNinjas,
+  { id: 5, name: 'Hinata', role: 'Protectrice', element: 'Vent', rarity: 'SR', level: 1, power: 200, portrait: 4 },
+  { id: 6, name: 'Gaara', role: 'Gardien', element: 'Terre', rarity: 'SSR', level: 1, power: 200, portrait: 5 },
+  { id: 7, name: 'Itachi', role: 'Illusionniste', element: 'Feu', rarity: 'SSR', level: 1, power: 200, portrait: 6 },
+  { id: 8, name: 'Rock Lee', role: 'Combattant', element: 'Taijutsu', rarity: 'SR', level: 1, power: 200, portrait: 7 },
+];
+export const summonPools = [
+  { id: 'leaf', name: 'Volonté de la Feuille', subtitle: 'Les liens de Konoha', portraits: [0, 1, 2, 3, 4, 7], featured: 4 },
+  { id: 'sand', name: 'Gardiens du Sable', subtitle: 'Terre, défense et détermination', portraits: [2, 4, 5, 7], featured: 5 },
+  { id: 'shadow', name: 'Ombres légendaires', subtitle: 'Illusions et maîtres de la foudre', portraits: [1, 3, 6, 7], featured: 6 },
+] as const;
+export type SummonPoolId = typeof summonPools[number]['id'];
+export function summonFromPool(s: GameState, poolId: SummonPoolId, roll: number): GameState {
+  const pool = summonPools.find(p => p.id === poolId);
+  if (!pool || !Number.isFinite(roll) || roll < 0 || roll >= 1 || s.ninjas.length >= 10000) return s;
+  const portrait = pool.portraits[Math.floor(roll * pool.portraits.length)];
+  const template = ninjaCatalog.find(n => n.portrait === portrait);
+  return template ? recruitNinja(s, template, Math.max(0, ...s.ninjas.map(n => n.id)) + 1) : s;
+}
+export const MANUAL_ATTACK_COOLDOWN = 1000;
+export function manualAttack(s: GameState, now: number, lastAttack: number) {
+  if (!Number.isFinite(now) || now - lastAttack < MANUAL_ATTACK_COOLDOWN) return { state: s, lastAttack };
+  return { state: resolveAttack(s), lastAttack: now };
+}
 export const upgradeCost = (level: number) => level * 40;
 export const battleDamage = (power: number, ultimate = false) => Math.round(power / 95) * (ultimate ? 4 : 1);
 export const enemyHealth = (stage: number) => 300 + stage * 60;

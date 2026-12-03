@@ -1,7 +1,36 @@
 import { describe, it, expect } from 'vitest';
-import { upgradeNinja, battleDamage, stageReward, claimLoot, createGameState, recruitNinja, resolveAttack, type Ninja } from './game';
+import { upgradeNinja, battleDamage, stageReward, claimLoot, createGameState, recruitNinja, resolveAttack, manualAttack, summonFromPool, ninjaCatalog, type Ninja } from './game';
+import { playerLevel, rankName } from './rpg';
 const ninja: Ninja = { id: 1, name: 'Naruto', role: 'Attaquant', element: 'Vent', rarity: 'SSR', level: 12, power: 1240, portrait: 0 };
 describe('idle gameplay', () => {
+  it('manual attacks damage enemies and require one second between strikes', () => {
+    const initial = createGameState();
+    const first = manualAttack(initial, 1000, 0);
+    expect(first.state.health).toBeLessThan(initial.health);
+    expect(manualAttack(first.state, 1999, first.lastAttack).state).toBe(first.state);
+    expect(manualAttack(first.state, 2000, first.lastAttack).state.health).toBeLessThan(first.state.health);
+  });
+  it('adds Hinata, Gaara, Itachi and Rock Lee to invocation pools', () => {
+    expect(ninjaCatalog.slice(4).map(n => n.name)).toEqual(['Hinata', 'Gaara', 'Itachi', 'Rock Lee']);
+    expect(summonFromPool(createGameState(), 'leaf', 4 / 6).ninjas.at(-1)?.name).toBe('Hinata');
+    expect(summonFromPool(createGameState(), 'sand', .5).ninjas.at(-1)?.name).toBe('Gaara');
+    expect(summonFromPool(createGameState(), 'shadow', .5).ninjas.at(-1)?.name).toBe('Itachi');
+    expect(summonFromPool(createGameState(), 'shadow', .99).ninjas.at(-1)?.name).toBe('Rock Lee');
+  });
+  it('each pool costs 150 gems and cannot summon without them', () => {
+    for (const pool of ['leaf', 'sand', 'shadow'] as const) {
+      expect(summonFromPool(createGameState(), pool, .5).gems).toBe(700);
+      const poor = { ...createGameState(), gems: 149 };
+      expect(summonFromPool(poor, pool, .5)).toBe(poor);
+    }
+  });
+  it('ranks progress with RPG levels without replacing existing XP rules', () => {
+    expect(playerLevel(1600)).toBe(5);
+    expect(rankName(1)).toBe('Genin');
+    expect(rankName(5)).toBe('Chūnin');
+    expect(rankName(10)).toBe('Jōnin');
+    expect(rankName(15)).toBe('Kage');
+  });
   it('deducts upgrade cost and increases power', () => {
     const result = upgradeNinja(ninja, 1000);
     expect(result.gold).toBe(520);
