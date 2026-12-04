@@ -28,13 +28,13 @@ export function NinjaHub({ state, act, busy, userId, notify }: GamePanelProps & 
     if (!userId || guildName.trim().length < 3) { notify('Connectez-vous et choisissez un nom de 3 lettres minimum.'); return; }
     const { data, error } = await supabase.from('guilds').insert({ owner_id: userId, name: guildName.trim(), motto: 'Ensemble, notre volonté ne faiblit jamais.', emblem: state.profile.emblem }).select('id').single();
     if (error || !data) { notify('Cette guilde ne peut pas être créée pour le moment.'); return; }
-    await supabase.from('guild_members').insert({ guild_id: data.id, user_id: userId });
+    await supabase.rpc('join_guild', { target_guild: data.id });
     setGuildId(data.id); setGuildName(''); notify('Votre guilde est née !'); await loadGuilds();
   }
   async function join(id: string) {
     if (!userId) { notify('Connectez-vous pour rejoindre une guilde.'); return; }
     if (guildId) { notify('Vous faites déjà partie d’une guilde.'); return; }
-    const { error } = await supabase.from('guild_members').insert({ guild_id: id, user_id: userId });
+    const { error } = await supabase.rpc('join_guild', { target_guild: id });
     if (error) { notify('Impossible de rejoindre cette guilde.'); return; }
     setGuildId(id); notify('Bienvenue dans votre nouvelle guilde !');
   }

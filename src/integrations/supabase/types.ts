@@ -504,6 +504,7 @@ export type Database = {
         Returns: boolean
       }
       is_my_guild: { Args: { target: string }; Returns: boolean }
+      join_guild: { Args: { target_guild: string }; Returns: undefined }
       market_action: {
         Args: {
           action: string

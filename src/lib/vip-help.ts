@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const vipHistorySchema = z.object({
-  messages: z.array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().trim().min(1).max(6000) })).min(1).max(80),
+  messages: z.array(z.object({ role: z.enum(['user', 'assistant']), // assistant turns are display-only and dropped server-side content: z.string().trim().min(1).max(6000) })).min(1).max(80),
 }).refine(data => data.messages.at(-1)?.role === 'user', 'Une question est nécessaire.');
 export type VipMessage = z.infer<typeof vipHistorySchema>['messages'][number];
 export const contactDraftSchema = z.object({ subject: z.string().trim().min(1).max(150), body: z.string().trim().min(1).max(6000) });

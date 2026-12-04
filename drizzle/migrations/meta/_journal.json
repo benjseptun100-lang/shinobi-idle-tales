@@ -113,6 +113,13 @@
       "when": 1796289521874,
       "tag": "0015_server_owned_progress_and_private_guild_rosters",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796356962829,
+      "tag": "0016_server_guild_join_and_contribution",
+      "breakpoints": true
     }
   ]
 }
