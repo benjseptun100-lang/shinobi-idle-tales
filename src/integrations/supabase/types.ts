@@ -492,6 +492,10 @@ export type Database = {
         Returns: boolean
       }
       contribute_guild: { Args: { target_guild: string }; Returns: number }
+      create_guild: {
+        Args: { guild_emblem?: string; guild_name: string }
+        Returns: string
+      }
       equip_market_item: {
         Args: { check_env: string; item: string }
         Returns: undefined

@@ -32,4 +32,4 @@
 - Role lookups are caller-bound security-invoker functions over the protected role table; this preserves administrator checks without bypassing the caller's row permissions or exposing other accounts' roles.
 
 - Keep practice duels in the pure duel engine, isolated from idle progression and monetary rewards; this preserves existing saves and server-owned economy while allowing separate turn-based play.
-- Guild membership is created only via join_guild RPC (one guild, capacity check); VIP help forwards only user turns to the AI so clients cannot forge assistant turns.
+- Guilds are created only via create_guild RPC (guild + founder membership atomically) and joined only via join_guild (one guild, capacity check); VIP help forwards only user turns to the AI so clients cannot forge assistant turns.

@@ -120,6 +120,13 @@
       "when": 1796356962829,
       "tag": "0016_server_guild_join_and_contribution",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796487577405,
+      "tag": "0017_atomic_create_guild",
+      "breakpoints": true
     }
   ]
 }

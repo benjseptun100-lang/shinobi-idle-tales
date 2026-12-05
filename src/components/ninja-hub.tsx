@@ -28,10 +28,10 @@ export function NinjaHub({ state, act, busy, userId, notify }: GamePanelProps & 
   }
   async function createGuild() {
     if (!userId || guildName.trim().length < 3) { notify('Connectez-vous et choisissez un nom de 3 lettres minimum.'); return; }
-    const { data, error } = await supabase.from('guilds').insert({ owner_id: userId, name: guildName.trim(), motto: 'Ensemble, notre volonté ne faiblit jamais.', emblem: state.profile.emblem }).select('id').single();
-    if (error || !data) { notify('Cette guilde ne peut pas être créée pour le moment.'); return; }
-    await supabase.rpc('join_guild', { target_guild: data.id });
-    setGuildId(data.id); setGuildName(''); notify('Votre guilde est née !'); await loadGuilds();
+    if (guildId) { notify('Quittez votre guilde actuelle avant d’en créer une.'); return; }
+    const { data, error } = await supabase.rpc('create_guild', { guild_name: guildName.trim(), guild_emblem: state.profile.emblem });
+    if (error || !data) { notify(error?.message.includes('Already') ? 'Vous faites déjà partie d’une guilde.' : 'Cette guilde ne peut pas être créée pour le moment.'); return; }
+    setGuildId(data); setGuildName(''); notify('Votre guilde est née !'); await loadGuilds();
   }
   async function join(id: string) {
     if (!userId) { notify('Connectez-vous pour rejoindre une guilde.'); return; }
@@ -43,7 +43,7 @@ export function NinjaHub({ state, act, busy, userId, notify }: GamePanelProps & 
   async function contribute() {
     if (!userId || !guildId || state.gold < 500) { notify('Il faut 500 ryō et une guilde pour contribuer.'); return; }
     const { error } = await supabase.rpc('contribute_guild', { target_guild: guildId });
-    if (error) { notify('Contribution impossible pour le moment.'); return; }
+    if (error) { notify(error.message.includes('Too fast') ? 'Patientez quelques secondes avant de contribuer à nouveau.' : 'Contribution impossible pour le moment.'); return; }
     await act({ type: 'sync' }); notify('+20 gemmes · Quête de guilde accomplie !');
   }
   async function hitReflex() {
