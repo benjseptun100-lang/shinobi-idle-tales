@@ -1,3 +1,62 @@
+import { createRpgState, playerPower, type RpgState } from './rpg';
+export type Ninja = { id: number; name: string; role: string; element: string; rarity: string; level: number; power: number; portrait: number; grade?: number };
+export const initialNinjas: Ninja[] = [
+  { id: 1, name: 'Naruto', role: 'Attaquant', element: 'Vent', rarity: 'SSR', level: 12, power: 1240, portrait: 0 },
+  { id: 2, name: 'Sasuke', role: 'Assassin', element: 'Foudre', rarity: 'SSR', level: 10, power: 1180, portrait: 1 },
+  { id: 3, name: 'Sakura', role: 'Soutien', element: 'Terre', rarity: 'SR', level: 10, power: 860, portrait: 2 },
+  { id: 4, name: 'Kakashi', role: 'Tacticien', element: 'Foudre', rarity: 'SSR', level: 14, power: 1560, portrait: 3 },
+];
+export const ninjaCatalog: Ninja[] = [...initialNinjas,
+  { id: 5, name: 'Hinata', role: 'Protectrice', element: 'Vent', rarity: 'SR', level: 1, power: 200, portrait: 4 },
+  { id: 6, name: 'Gaara', role: 'Gardien', element: 'Terre', rarity: 'SSR', level: 1, power: 200, portrait: 5 },
+  { id: 7, name: 'Itachi', role: 'Illusionniste', element: 'Feu', rarity: 'SSR', level: 1, power: 200, portrait: 6 },
+  { id: 8, name: 'Rock Lee', role: 'Combattant', element: 'Taijutsu', rarity: 'SR', level: 1, power: 200, portrait: 7 },
+  { id: 9, name: 'Kagaribi', role: 'Ermite', element: 'Feu', rarity: 'SSR', level: 1, power: 200, portrait: 8 },
+  { id: 10, name: 'Iyori', role: 'Guérisseuse', element: 'Terre', rarity: 'SSR', level: 1, power: 200, portrait: 9 },
+  { id: 11, name: 'Jafū', role: 'Renégat', element: 'Vent', rarity: 'SSR', level: 1, power: 200, portrait: 10 },
+  { id: 12, name: 'Shiden', role: 'Éclaireur', element: 'Foudre', rarity: 'UR', level: 1, power: 200, portrait: 11 },
+];
+export const summonPools = [
+  { id: 'leaf', name: 'Volonté de la Feuille', subtitle: 'Les liens de Konoha', portraits: [0, 1, 2, 3, 4, 7], featured: 4 },
+  { id: 'sand', name: 'Gardiens du Sable', subtitle: 'Terre, défense et détermination', portraits: [2, 4, 5, 7], featured: 5 },
+  { id: 'shadow', name: 'Ombres légendaires', subtitle: 'Illusions et maîtres de la foudre', portraits: [1, 3, 6, 7, 8, 9, 10, 11], featured: 6 },
+] as const;
+export type SummonPoolId = typeof summonPools[number]['id'];
+export const PITY_THRESHOLD = 40;
+export function summonFromPool(s: GameState, poolId: SummonPoolId, roll: number): GameState {
+  const pool = summonPools.find(p => p.id === poolId);
+  if (!pool || !Number.isFinite(roll) || roll < 0 || roll >= 1 || s.ninjas.length >= 10000) return s;
+  const pity = s.pity ?? 0;
+  const guaranteed = pity + 1 >= PITY_THRESHOLD;
+  const portrait = guaranteed ? pool.featured : pool.portraits[Math.floor(roll * pool.portraits.length)];
+  const template = ninjaCatalog.find(n => n.portrait === portrait);
+  if (!template) return s;
+  const recruited = recruitNinja(s, template, Math.max(0, ...s.ninjas.map(n => n.id)) + 1);
+  return recruited === s ? s : { ...recruited, pity: portrait === pool.featured ? 0 : pity + 1 };
+}
+export const MANUAL_ATTACK_COOLDOWN = 300;
+export function manualAttack(s: GameState, now: number, lastAttack: number, marketPower = 0) {
+  if (!Number.isFinite(now) || now - lastAttack < MANUAL_ATTACK_COOLDOWN) return { state: s, lastAttack };
+  return { state: resolveAttack(s, false, marketPower), lastAttack: now };
+}
+export const upgradeCost = (level: number) => level * 40;
+export const battleDamage = (power: number, ultimate = false, mult = 1) => Math.round(power / 95) * (ultimate ? 4 : 1) * mult;
+export const enemyHealth = (stage: number) => 300 + stage * 60;
+export const stageReward = (stage: number) => 180 + stage * 20;
+export type CampaignChallenge = { type: 'element'; element: string } | { type: 'level'; level: number } | { type: 'rarity'; rarity: string };
+export type CampaignNode = { id: number; name: string; chapter: number; need: number; gold: number; gems: number; items?: { medal?: number; potion?: number; scroll?: number }; boss?: boolean; challenge?: CampaignChallenge };
+export function challengeText(node: CampaignNode): string {
+  const c = node.challenge;
+  if (!c) return '';
+  if (c.type === 'element') return `un ninja ${c.element} doit figurer dans l’équipe`;
+  if (c.type === 'level') return `toute l’équipe doit atteindre le niveau ${c.level}`;
+  return `un ninja ${c.rarity} ou plus doit figurer dans l’équipe`;
+}
+export function challengeMet(team: Ninja[], c: CampaignChallenge): boolean {
+  if (c.type === 'element') return team.some(n => n.element === c.element);
+  if (c.type === 'level') return team.every(n => n.level >= c.level);
+  return team.some(n => n.rarity === c.rarity || n.rarity === 'UR');
+}
 export const CAMPAIGN: CampaignNode[] = [
   { id: 1, name: 'Sentier des Feuilles', chapter: 1, need: 1500, gold: 600, gems: 20, items: { potion: 1 } },
   { id: 2, name: 'Le Ruisseau Murmure', chapter: 1, need: 2500, gold: 800, gems: 25 },
