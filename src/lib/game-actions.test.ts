@@ -99,7 +99,7 @@ describe('Verified connected game actions', () => {
   expect(again.state.ninjas[0]?.rarity).toBe('SSR');
   expect(again.state.items?.medal).toBe(30);
  });
- it('completes campaign nodes once, repeats for gold and gold and seals later missions', () => {
+ it('completes campaign nodes once, repeats for gold and seals later missions', () => {
   const first=executeGameAction(createGameState(),runtime(),{type:'campaign-node',id:1},now);
   expect(first.state.campaign?.progress).toBe(1);
   expect(first.state.gold).toBe(12480+CAMPAIGN[0].gold);
