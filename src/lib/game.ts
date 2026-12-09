@@ -152,5 +152,7 @@ export function claimLoot(s: GameState): GameState {
 }
 export function recruitNinja(s: GameState, template: Ninja, id: number): GameState {
   if (s.gems < 150) return s;
+  const twin = s.ninjas.find(n => n.portrait === template.portrait);
+  if (twin) return { ...s, gems: s.gems - 150, summons: s.summons + 1, ninjas: s.ninjas.map(n => n.id === twin.id ? { ...n, grade: (n.grade ?? 0) + 1, power: Math.round(n.power * 1.08) } : n) };
   return { ...s, gems: s.gems - 150, summons: s.summons + 1, ninjas: [...s.ninjas, { ...template, id, level: 1, power: 200 }] };
 }

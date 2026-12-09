@@ -156,4 +156,11 @@ describe('Verified connected game actions', () => {
   expect(blockedLevel.state.campaign?.progress).toBe(3);
   expect(blockedLevel.message).toContain('niveau 8');
  });
+ it('reports soul awakening when a summon lands on an owned ninja', () => {
+  const s=createGameState();
+  const done=executeGameAction(s,runtime(),{type:'summon',pool:'leaf'},now,()=>0);
+  expect(done.state.ninjas).toHaveLength(4);
+  expect(done.state.ninjas.find(n=>n.name==='Naruto')?.grade).toBe(1);
+  expect(done.message).toContain('Éveil d’âme');
+ });
 });

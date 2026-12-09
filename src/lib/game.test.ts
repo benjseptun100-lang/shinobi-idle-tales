@@ -93,4 +93,16 @@ describe('idle gameplay', () => {
     expect(restored.gems).toBe(base.gems + 80);
     expect(restored.rpg.dailyKey).toBe('2026-12-03');
   });
+  it('merges duplicate summons into soul awakening instead of clones', () => {
+    const s = createGameState();
+    const merged = summonFromPool(s, 'leaf', 0);
+    expect(merged.ninjas).toHaveLength(4);
+    const naruto = merged.ninjas.find(n => n.name === 'Naruto');
+    expect(naruto?.grade).toBe(1);
+    expect(naruto?.power).toBe(Math.round(1240 * 1.08));
+    expect(merged.pity).toBe(1);
+    const hinata = summonFromPool(merged, 'leaf', 4 / 6);
+    expect(hinata.ninjas).toHaveLength(5);
+    expect(hinata.ninjas.at(-1)?.name).toBe('Hinata');
+  });
 });

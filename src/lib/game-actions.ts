@@ -64,9 +64,14 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
     case 'loot': state = claimLoot(state); break;
     case 'daily': state = claimDaily(state); break;
     case 'summon': {
+      const before = state;
       const pityBefore = state.pity ?? 0;
       state = summonFromPool(state, action.pool, random());
       if ((state.pity ?? 0) === 0 && pityBefore + 1 >= PITY_THRESHOLD) message = 'Pitié du destin · le ninja vedette vous rejoint !';
+      else if (state.ninjas.length === before.ninjas.length && state.summons > before.summons) {
+        const twin = state.ninjas.find(n => { const o = before.ninjas.find(b => b.id === n.id); return o ? (n.grade ?? 0) > (o.grade ?? 0) : false; });
+        if (twin) message = `Éveil d’âme · ${twin.name} monte au palier d’éveil ${twin.grade ?? 1} !`;
+      }
       break;
     }
     case 'upgrade': {
