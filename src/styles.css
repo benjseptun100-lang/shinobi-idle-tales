@@ -200,7 +200,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .enemy-status strong { display: block; margin-bottom: 6px; }
 .health-track { height: 4px; width: 100%; background: var(--secondary); border-radius: 5px; overflow: hidden; }
 .health-value { height: 100%; background: var(--destructive); transition: width .18s cubic-bezier(.4, 0, .2, 1); }
-.damage-number { position: absolute; z-index: 3; right: 24%; top: 38%; color: var(--primary); font-family: var(--font-display); font-size: 28px; font-weight: 700; text-shadow: 0 2px 6px var(--background); animation: damage-rise 1.4s infinite; will-change: transform, opacity; }
+.damage-number { position: absolute; z-index: 3; right: 24%; top: 38%; color: var(--primary); font-family: var(--font-display); font-size: 28px; font-weight: 700; text-shadow: 0 2px 6px var(--background); animation: damage-bob 2.2s ease-in-out infinite; will-change: transform; }
 .battle-bottom { position: absolute; z-index: 2; bottom: 19px; left: 24px; right: 24px; }
 .battle-progress { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 10px; margin-bottom: 10px; color: var(--foreground); }
 .stage-dots { display: flex; align-items: center; gap: 5px; }
@@ -514,3 +514,21 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .skill-button { height: 44px; min-width: 52px; font-size: 11px; font-weight: 700; }
 .grade-chip { display: inline-block; margin-left: 6px; padding: 1px 5px; border-radius: 3px; font-size: 8px; font-style: normal; font-weight: 700; letter-spacing: .08em; color: var(--primary); background: color-mix(in oklch, var(--primary) 18%, transparent); }
 @media (max-width: 600px) { .skill-button { min-width: 44px; padding: 0 6px; font-size: 10px; } .campaign-node { padding: 12px; } .campaign-node-rewards { gap: 4px; font-size: 9px; } }
+
+/* Fluidité : dégâts stables, barre de combat souple, images sur couche GPU */
+@keyframes damage-bob { 0%, 100% { transform: translate3d(0, -2px, 0); } 50% { transform: translate3d(0, -9px, 0); } }
+.battle-controls { display: flex; align-items: center; gap: 8px; }
+.battle-controls .manual-strike { flex: 0 0 110px; min-width: 110px; }
+.battle-controls .skill-button { flex: 0 0 auto; min-width: 72px; }
+.battle-controls .battle-action { flex: 1 1 130px; min-width: 120px; }
+.battle-controls .speed-button { flex: 0 0 48px; width: 48px; }
+.battle-art { transform: translateZ(0); backface-visibility: hidden; }
+.individual-portrait img { transform: translateZ(0); backface-visibility: hidden; }
+.wallet-unit { font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) {
+  .battle-controls { display: flex; flex-wrap: wrap; gap: 7px; }
+  .battle-controls .manual-strike { flex: 1 1 100%; min-width: 0; }
+  .battle-controls .skill-button { flex: 1 1 24%; min-width: 48px; }
+  .battle-controls .battle-action { flex: 1 1 auto; min-width: 130px; font-size: 11px; padding-inline: 8px; }
+  .battle-controls .speed-button { flex: 0 0 44px; width: 44px; min-width: 0; }
+}
