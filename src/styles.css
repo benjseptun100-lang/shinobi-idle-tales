@@ -167,8 +167,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .topbar { height: 88px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 0 38px; gap: 22px; }
 .brand { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
 .brand-mark { width: 40px; height: 40px; color: var(--primary); transform: rotate(-15deg); }
-.brand-mark.brand-portrait { width: 48px; height: 48px; flex-shrink: 0; object-fit: cover; image-rendering: pixelated; transform: none; border: 2px solid var(--primary); border-radius: 4px; }
-@media (min-width: 1151px) and (max-width: 1350px) { .topbar { padding-inline: 24px; gap: 12px; } .desktop-nav { gap: 4px; } .desktop-nav .nav-button { padding-inline: 9px; } }
 .brand-title { font-family: var(--font-display); font-size: 32px; font-weight: 700; line-height: 1; }
 .brand-subtitle { font-size: 9px; text-transform: uppercase; margin-top: 5px; color: var(--muted-foreground); }
 .desktop-nav { display: flex; height: 100%; gap: 9px; align-items: center; }
@@ -496,70 +494,3 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .manual-damage { animation: none; }
   .summon-reveal .modal-portrait { animation: none; }
 }
-
-/* Handheld pixel-RPG theme. */
-:root, .dark {
- --background: oklch(0.9 0.035 190); --foreground: oklch(0.28 0.045 190);
- --card: oklch(0.98 0.012 120); --card-foreground: var(--foreground);
- --popover: var(--card); --popover-foreground: var(--foreground);
- --primary: oklch(0.48 0.11 175); --primary-foreground: oklch(0.99 0.008 100);
- --secondary: oklch(0.85 0.065 155); --secondary-foreground: var(--foreground);
- --muted: oklch(0.89 0.025 170); --muted-foreground: oklch(0.45 0.04 180);
- --accent: oklch(0.86 0.075 85); --accent-foreground: var(--foreground);
- --border: oklch(0.36 0.05 190); --input: var(--border); --ring: var(--primary);
- --chakra: oklch(0.49 0.13 235); --success: oklch(0.51 0.13 150); --epic: oklch(0.52 0.17 325);
- --destructive: oklch(0.57 0.19 28); --destructive-foreground: var(--primary-foreground);
- --font-display: 'VT323', monospace; --font-body: 'VT323', monospace;
- --radius: 0.15rem; --shadow-panel: 4px 4px 0 var(--border);
- --scene-shade: none; --banner-shade: linear-gradient(90deg,var(--card),transparent);
- --sprite-ink: oklch(0.26 0.035 245); --sprite-skin: oklch(0.8 0.075 65); --sprite-metal: oklch(0.86 0.025 230); --sprite-hero: oklch(0.68 0.17 60); --sprite-rival: oklch(0.49 0.15 25);
-}
-html { color-scheme: light; }
-body { font-size: 19px; }
-.game-shell { max-width: 1380px; }
-.topbar { background: var(--card); border-bottom: 3px solid var(--border); }
-.brand-title { font-size: 38px; }.brand-subtitle { font-size: 13px; }
-.page-heading { font-size: 38px; }.welcome-sub { font-size: 17px; }.eyebrow { font-size: 14px; }
-.nav-button { font-size: 17px; }.wallet { font-size: 18px; }
-.player-strip { border-bottom: 2px dashed var(--border); }.player-rank strong { font-size: 21px; }.player-rank span { font-size: 18px; }.player-xp>div { font-size: 16px; }
-.game-shell button { border-radius: 2px; font-family: var(--font-body); font-size: 18px; }
-.game-shell button:not(.nav-button):not(.ninja-card) { min-height: 40px; }
-.combat-mode { display: flex; gap: 8px; margin-bottom: 14px; }.combat-mode button { flex: 1; max-width: 260px; border: 2px solid var(--border); }
-.battle { height: 440px; border: 3px solid var(--border); border-radius: 3px; box-shadow: 4px 4px 0 var(--border); }
-.battle-art { image-rendering: pixelated; object-position: center; }
-.battle-top { top: 12px; left: 12px; right: 12px; }.battle-top>div:first-child { background: var(--card); padding: 8px 12px; border: 2px solid var(--border); }
-.battle-title { font-size: 25px; margin: 0; }.chapter-label { font-size: 13px; }.battle-location { font-size: 14px; }
-.auto-badge { background: var(--card); font-size: 12px; border: 2px solid var(--border); color: var(--primary); }
-.battle-bottom { bottom: 0; left: 0; right: 0; padding: 12px; background: var(--card); border-top: 3px solid var(--border); }.battle-progress { font-size: 15px; }
-.enemy-status { top: 30%; right: 8%; width: 160px; background: var(--card); padding: 8px; border: 2px solid var(--border); font-size: 16px; text-shadow: none; }
-.health-track { border-radius: 0; height: 7px; }.health-value { background: var(--success); }
-.damage-number { top: 41%; right: 22%; font-size: 29px; color: var(--destructive); text-shadow: 2px 2px var(--card); }
-.pixel-shinobi { width: 100%; height: 100%; filter: drop-shadow(4px 5px 0 var(--border)); }
-.sprite-outline,.sprite-hair { fill: var(--sprite-ink); }.sprite-skin { fill: var(--sprite-skin); }.sprite-metal { fill: var(--sprite-metal); }.sprite-band { fill: var(--chakra); }.sprite-outfit { fill: var(--sprite-hero); }.pixel-rival .sprite-outfit { fill: var(--sprite-rival); }
-.idle-fighter,.duel-fighter { position: absolute; width: 96px; height: 120px; z-index: 1; }
-.hero-fighter { left: 16%; bottom: 26%; }.rival-fighter { right: 16%; top: 32%; transform: scaleX(-1); }
-.idle-fighter[data-hit=true], .duel-arena[data-effect=attack] .hero-fighter { animation: pixel-lunge .35s steps(3) both; }
-@keyframes pixel-lunge { 50% { translate: 30px -8px; } }
-.duel-arena[data-effect=chakra] .hero-fighter { animation: pixel-chakra .4s steps(3); }@keyframes pixel-chakra { 50% { transform: translateY(-8px); opacity: .6; } }
-.duel-arena[data-effect=guard] .hero-fighter { animation: pixel-guard .4s steps(2); }@keyframes pixel-guard { 50% { transform: translateX(-7px); } }
-.dojo-duel { border: 3px solid var(--border); box-shadow: 4px 4px var(--border); margin-bottom: 24px; }
-.duel-arena { position: relative; height: 350px; overflow: hidden; }.duel-arena>img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
-.duel-status { position: absolute; z-index: 2; width: 215px; background: var(--card); border: 3px solid var(--border); padding: 8px 12px; box-shadow: 3px 3px var(--border); }.duel-status strong { display: flex; justify-content: space-between; font-size: 21px; gap: 8px; }.duel-status small { display: block; font-size: 17px; }.duel-status progress { width: 100%; height: 10px; accent-color: var(--success); }
-.rival-status { left: 5%; top: 8%; }.hero-status { right: 5%; bottom: 8%; }.duel-arena .hero-fighter { bottom: 6%; }.duel-arena .rival-fighter { top: 19%; }
-.duel-console { display: grid; grid-template-columns: 1fr 280px; gap: 12px; background: var(--card); border-top: 3px solid var(--border); padding: 15px; min-height: 156px; }.duel-dialogue small { color: var(--primary); font-size: 17px; }.duel-dialogue p { font-size: 23px; margin: 5px 0; }.duel-dialogue>span { font-size: 17px; color: var(--muted-foreground); }.duel-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }.duel-menu button:last-child { grid-column: 1/-1; }
-.idle-background .battle { display: none; }
-.ninja-card { border: 2px solid var(--border); border-radius: 2px; box-shadow: 3px 3px var(--border); }.ninja-name { font-size: 22px; }.ninja-role,.ninja-power { font-size: 17px; }.ninja-name small { font-size: 17px; }.rarity { font-size: 13px; }
-.portrait img,.shrine-art,.summon-candidates img,.village-map img { image-rendering: pixelated; }
-.section-heading h2,.panel-heading { font-size: 28px; }.section-heading span,.panel-sub,.mission-info small { font-size: 16px; }.mission-info strong { font-size: 19px; }.loot-item { font-size: 24px; }.loot-item small { font-size: 14px; }
-.summon-shrine { background: var(--card); border: 3px solid var(--border); min-height: 390px; }.summon-shrine::after { background: var(--shrine-shade); }.shrine-content h2 { font-size: 34px; }.shrine-content p { font-size: 18px; }.shrine-content>small { font-size: 15px; }
-.footer,.footer .legal-links { font-size: 15px; }.mobile-nav { background: var(--card); border-top: 3px solid var(--border); backdrop-filter: none; }
-@media(max-width:600px) {
- .game-content { padding: 14px 12px 95px; }.topbar { padding: 10px 12px; }.wallet { font-size: 16px; }.brand-title { font-size: 32px; }.brand-subtitle { font-size: 12px; }
- .page-heading { font-size: 31px; }.welcome-sub { font-size: 16px; }.player-strip { gap: 8px; margin-bottom: 14px; }.power-chip { font-size: 13px; }.power-chip strong { font-size: 21px; }
- .battle { height: 375px; }.battle-top>div:first-child { padding: 5px 8px; }.battle-title { font-size: 22px; }.battle-location { font-size: 12px; }.chapter-label { font-size: 11px; }.auto-badge { font-size: 10px; padding: 4px; }.enemy-status { top: 34%; right: 5%; width: 143px; font-size: 14px; }
- .idle-fighter { width: 72px; height: 90px; }.idle-fighter.hero-fighter { left: 13%; bottom: 33%; }.idle-fighter.rival-fighter { right: 15%; top: 47%; }.battle-bottom { padding: 8px; }.battle-controls { gap: 6px; }.game-shell .battle-action { font-size: 16px; }.battle-progress { font-size: 14px; }
- .duel-arena { height: 290px; }.duel-status { width: 180px; padding: 5px 9px; }.duel-status strong { font-size: 18px; }.duel-status small { font-size: 15px; }.duel-fighter { width: 80px; height: 100px; }.duel-arena .hero-fighter { left: 9%; bottom: 8%; }.duel-arena .rival-fighter { right: 9%; top: 22%; }
- .duel-console { grid-template-columns: 1fr; padding: 12px; }.duel-dialogue { min-height: 105px; }.duel-dialogue p { font-size: 21px; }.duel-menu button { min-height: 44px; }
- .mobile-nav .nav-button { font-size: 13px; gap: 3px; padding: 3px 1px; }.mobile-nav .nav-button svg { width: 18px; height: 18px; }.portrait { height: 150px; }.collection-grid .portrait { height: 180px; }.team-grid { gap: 10px; }.ninja-name { font-size: 21px; }.ninja-name small { font-size: 16px; }
-}
-@media(prefers-reduced-motion:reduce) { .idle-fighter,.duel-fighter { animation: none !important; } }
