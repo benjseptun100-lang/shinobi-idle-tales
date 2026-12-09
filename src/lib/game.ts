@@ -1,75 +1,29 @@
-import { createRpgState, playerPower, type RpgState } from './rpg';
-export type Ninja = { id: number; name: string; role: string; element: string; rarity: string; level: number; power: number; portrait: number; grade?: number };
-export const initialNinjas: Ninja[] = [
-  { id: 1, name: 'Naruto', role: 'Attaquant', element: 'Vent', rarity: 'SSR', level: 12, power: 1240, portrait: 0 },
-  { id: 2, name: 'Sasuke', role: 'Assassin', element: 'Foudre', rarity: 'SSR', level: 10, power: 1180, portrait: 1 },
-  { id: 3, name: 'Sakura', role: 'Soutien', element: 'Terre', rarity: 'SR', level: 10, power: 860, portrait: 2 },
-  { id: 4, name: 'Kakashi', role: 'Tacticien', element: 'Foudre', rarity: 'SSR', level: 14, power: 1560, portrait: 3 },
-];
-export const ninjaCatalog: Ninja[] = [...initialNinjas,
-  { id: 5, name: 'Hinata', role: 'Protectrice', element: 'Vent', rarity: 'SR', level: 1, power: 200, portrait: 4 },
-  { id: 6, name: 'Gaara', role: 'Gardien', element: 'Terre', rarity: 'SSR', level: 1, power: 200, portrait: 5 },
-  { id: 7, name: 'Itachi', role: 'Illusionniste', element: 'Feu', rarity: 'SSR', level: 1, power: 200, portrait: 6 },
-  { id: 8, name: 'Rock Lee', role: 'Combattant', element: 'Taijutsu', rarity: 'SR', level: 1, power: 200, portrait: 7 },
-  { id: 9, name: 'Kagaribi', role: 'Ermite', element: 'Feu', rarity: 'SSR', level: 1, power: 200, portrait: 8 },
-  { id: 10, name: 'Iyori', role: 'Guérisseuse', element: 'Terre', rarity: 'SSR', level: 1, power: 200, portrait: 9 },
-  { id: 11, name: 'Jafū', role: 'Renégat', element: 'Vent', rarity: 'SSR', level: 1, power: 200, portrait: 10 },
-  { id: 12, name: 'Shiden', role: 'Éclaireur', element: 'Foudre', rarity: 'UR', level: 1, power: 200, portrait: 11 },
-];
-export const summonPools = [
-  { id: 'leaf', name: 'Volonté de la Feuille', subtitle: 'Les liens de Konoha', portraits: [0, 1, 2, 3, 4, 7], featured: 4 },
-  { id: 'sand', name: 'Gardiens du Sable', subtitle: 'Terre, défense et détermination', portraits: [2, 4, 5, 7], featured: 5 },
-  { id: 'shadow', name: 'Ombres légendaires', subtitle: 'Illusions et maîtres de la foudre', portraits: [1, 3, 6, 7, 8, 9, 10, 11], featured: 6 },
-] as const;
-export type SummonPoolId = typeof summonPools[number]['id'];
-export const PITY_THRESHOLD = 40;
-export function summonFromPool(s: GameState, poolId: SummonPoolId, roll: number): GameState {
-  const pool = summonPools.find(p => p.id === poolId);
-  if (!pool || !Number.isFinite(roll) || roll < 0 || roll >= 1 || s.ninjas.length >= 10000) return s;
-  const pity = s.pity ?? 0;
-  const guaranteed = pity + 1 >= PITY_THRESHOLD;
-  const portrait = guaranteed ? pool.featured : pool.portraits[Math.floor(roll * pool.portraits.length)];
-  const template = ninjaCatalog.find(n => n.portrait === portrait);
-  if (!template) return s;
-  const recruited = recruitNinja(s, template, Math.max(0, ...s.ninjas.map(n => n.id)) + 1);
-  return recruited === s ? s : { ...recruited, pity: portrait === pool.featured ? 0 : pity + 1 };
-}
-export const MANUAL_ATTACK_COOLDOWN = 300;
-export function manualAttack(s: GameState, now: number, lastAttack: number, marketPower = 0) {
-  if (!Number.isFinite(now) || now - lastAttack < MANUAL_ATTACK_COOLDOWN) return { state: s, lastAttack };
-  return { state: resolveAttack(s, false, marketPower), lastAttack: now };
-}
-export const upgradeCost = (level: number) => level * 40;
-export const battleDamage = (power: number, ultimate = false, mult = 1) => Math.round(power / 95) * (ultimate ? 4 : 1) * mult;
-export const enemyHealth = (stage: number) => 300 + stage * 60;
-export const stageReward = (stage: number) => 180 + stage * 20;
-export type CampaignNode = { id: number; name: string; chapter: number; need: number; gold: number; gems: number; items?: { medal?: number; potion?: number; scroll?: number }; boss?: boolean };
 export const CAMPAIGN: CampaignNode[] = [
   { id: 1, name: 'Sentier des Feuilles', chapter: 1, need: 1500, gold: 600, gems: 20, items: { potion: 1 } },
   { id: 2, name: 'Le Ruisseau Murmure', chapter: 1, need: 2500, gold: 800, gems: 25 },
-  { id: 3, name: 'Bosquet des Ombres', chapter: 1, need: 4000, gold: 1000, gems: 25, items: { scroll: 1 } },
-  { id: 4, name: 'Autel de Mousse', chapter: 1, need: 6000, gold: 1200, gems: 30, items: { potion: 1 } },
-  { id: 5, name: 'Le Sanglier de Fer', chapter: 1, need: 8000, gold: 2000, gems: 50, items: { medal: 3 }, boss: true },
-  { id: 6, name: 'Gué des Lanternes', chapter: 2, need: 10000, gold: 1600, gems: 30 },
-  { id: 7, name: 'La Brace du Milieu', chapter: 2, need: 13000, gold: 2000, gems: 35, items: { scroll: 1 } },
-  { id: 8, name: 'Le Miroir de Brume', chapter: 2, need: 16000, gold: 2400, gems: 35, items: { potion: 1 } },
-  { id: 9, name: 'Chemin des Échos', chapter: 2, need: 20000, gold: 2800, gems: 40 },
-  { id: 10, name: 'Le Serpent-Garde', chapter: 2, need: 24000, gold: 4000, gems: 70, items: { medal: 5 }, boss: true },
-  { id: 11, name: 'Porte des Sceaux', chapter: 3, need: 29000, gold: 3600, gems: 45, items: { potion: 1 } },
-  { id: 12, name: 'Galerie des Lames', chapter: 3, need: 34000, gold: 4200, gems: 50, items: { scroll: 2 } },
-  { id: 13, name: 'Le Puits de Chakra', chapter: 3, need: 40000, gold: 4800, gems: 55 },
-  { id: 14, name: 'Salle du Trône Brisé', chapter: 3, need: 47000, gold: 5400, gems: 60, items: { potion: 1 } },
-  { id: 15, name: 'Le Renégat Masqué', chapter: 3, need: 55000, gold: 8000, gems: 120, items: { medal: 8, scroll: 2 }, boss: true },
-  { id: 16, name: 'Vallée des Cendres', chapter: 4, need: 63000, gold: 6000, gems: 65, items: { potion: 1 } },
-  { id: 17, name: 'Pont des Corbeaux', chapter: 4, need: 72000, gold: 6800, gems: 70 },
-  { id: 18, name: 'La Forge Silencieuse', chapter: 4, need: 82000, gold: 7600, gems: 75, items: { scroll: 2 } },
-  { id: 19, name: 'Escalier des Étoiles', chapter: 4, need: 95000, gold: 8800, gems: 85, items: { potion: 1 } },
-  { id: 20, name: 'La Guêpe Écarlate', chapter: 4, need: 110000, gold: 12000, gems: 150, items: { medal: 12 }, boss: true },
-  { id: 21, name: 'Dune de Sel Blanc', chapter: 5, need: 128000, gold: 9600, gems: 90 },
-  { id: 22, name: 'Le Temple Englouti', chapter: 5, need: 148000, gold: 10800, gems: 100, items: { scroll: 2 } },
-  { id: 23, name: 'Cratère de Minuit', chapter: 5, need: 170000, gold: 12000, gems: 110, items: { potion: 1 } },
-  { id: 24, name: 'Chambre des Mirages', chapter: 5, need: 195000, gold: 13500, gems: 120 },
-  { id: 25, name: 'Le Shōgun d’Argile', chapter: 5, need: 225000, gold: 20000, gems: 300, items: { medal: 15, scroll: 3 }, boss: true },
+  { id: 3, name: 'Bosquet des Ombres', chapter: 1, need: 4000, gold: 1000, gems: 25, items: { scroll: 1 } , challenge: { type: 'element', element: 'Vent' } },
+  { id: 4, name: 'Autel de Mousse', chapter: 1, need: 6000, gold: 1200, gems: 30, items: { potion: 1 } , challenge: { type: 'level', level: 8 } },
+  { id: 5, name: 'Le Sanglier de Fer', chapter: 1, need: 8000, gold: 2000, gems: 50, items: { medal: 3 }, boss: true , challenge: { type: 'element', element: 'Terre' } },
+  { id: 6, name: 'Gué des Lanternes', chapter: 2, need: 10000, gold: 1600, gems: 30 , challenge: { type: 'level', level: 10 } },
+  { id: 7, name: 'La Brace du Milieu', chapter: 2, need: 13000, gold: 2000, gems: 35, items: { scroll: 1 } , challenge: { type: 'element', element: 'Foudre' } },
+  { id: 8, name: 'Le Miroir de Brume', chapter: 2, need: 16000, gold: 2400, gems: 35, items: { potion: 1 } , challenge: { type: 'rarity', rarity: 'SSR' } },
+  { id: 9, name: 'Chemin des Échos', chapter: 2, need: 20000, gold: 2800, gems: 40 , challenge: { type: 'level', level: 12 } },
+  { id: 10, name: 'Le Serpent-Garde', chapter: 2, need: 24000, gold: 4000, gems: 70, items: { medal: 5 }, boss: true , challenge: { type: 'element', element: 'Vent' } },
+  { id: 11, name: 'Porte des Sceaux', chapter: 3, need: 29000, gold: 3600, gems: 45, items: { potion: 1 } , challenge: { type: 'element', element: 'Feu' } },
+  { id: 12, name: 'Galerie des Lames', chapter: 3, need: 34000, gold: 4200, gems: 50, items: { scroll: 2 } , challenge: { type: 'level', level: 16 } },
+  { id: 13, name: 'Le Puits de Chakra', chapter: 3, need: 40000, gold: 4800, gems: 55 , challenge: { type: 'element', element: 'Terre' } },
+  { id: 14, name: 'Salle du Trône Brisé', chapter: 3, need: 47000, gold: 5400, gems: 60, items: { potion: 1 } , challenge: { type: 'level', level: 17 } },
+  { id: 15, name: 'Le Renégat Masqué', chapter: 3, need: 55000, gold: 8000, gems: 120, items: { medal: 8, scroll: 2 }, boss: true , challenge: { type: 'level', level: 18 } },
+  { id: 16, name: 'Vallée des Cendres', chapter: 4, need: 63000, gold: 6000, gems: 65, items: { potion: 1 } , challenge: { type: 'element', element: 'Feu' } },
+  { id: 17, name: 'Pont des Corbeaux', chapter: 4, need: 72000, gold: 6800, gems: 70 , challenge: { type: 'level', level: 20 } },
+  { id: 18, name: 'La Forge Silencieuse', chapter: 4, need: 82000, gold: 7600, gems: 75, items: { scroll: 2 } , challenge: { type: 'element', element: 'Taijutsu' } },
+  { id: 19, name: 'Escalier des Étoiles', chapter: 4, need: 95000, gold: 8800, gems: 85, items: { potion: 1 } , challenge: { type: 'rarity', rarity: 'SSR' } },
+  { id: 20, name: 'La Guêpe Écarlate', chapter: 4, need: 110000, gold: 12000, gems: 150, items: { medal: 12 }, boss: true , challenge: { type: 'element', element: 'Foudre' } },
+  { id: 21, name: 'Dune de Sel Blanc', chapter: 5, need: 128000, gold: 9600, gems: 90 , challenge: { type: 'level', level: 22 } },
+  { id: 22, name: 'Le Temple Englouti', chapter: 5, need: 148000, gold: 10800, gems: 100, items: { scroll: 2 } , challenge: { type: 'element', element: 'Vent' } },
+  { id: 23, name: 'Cratère de Minuit', chapter: 5, need: 170000, gold: 12000, gems: 110, items: { potion: 1 } , challenge: { type: 'rarity', rarity: 'SSR' } },
+  { id: 24, name: 'Chambre des Mirages', chapter: 5, need: 195000, gold: 13500, gems: 120 , challenge: { type: 'level', level: 25 } },
+  { id: 25, name: 'Le Shōgun d’Argile', chapter: 5, need: 225000, gold: 20000, gems: 300, items: { medal: 15, scroll: 3 }, boss: true , challenge: { type: 'level', level: 30 } },
 ];
 export type SkillDef = { name: string; kanji: string; cost: number; mult: number; cd: number; minLevel: number };
 export const SKILLS: Record<string, SkillDef> = {

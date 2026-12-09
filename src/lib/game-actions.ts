@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ACHIEVEMENTS, CAMPAIGN, PITY_THRESHOLD, SKILLS, achievementProgress, claimLoot, createGameState, evolutionPath, resolveAttack, stageReward, summonFromPool, upgradeNinja, type GameState } from './game';
+import { ACHIEVEMENTS, CAMPAIGN, PITY_THRESHOLD, SKILLS, achievementProgress, challengeMet, challengeText, claimLoot, createGameState, evolutionPath, resolveAttack, stageReward, summonFromPool, upgradeNinja, type GameState } from './game';
 import { claimDaily, claimNpcQuest, equipItem, idleTick, improveBuilding, playerPower, resetDaily, rewardGame, startTraining, tradeNpc } from './rpg';
 
 const empty = <T extends string>(type: T) => z.object({ type: z.literal(type) }).strict();
@@ -177,6 +177,7 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
       if (node.id > progress + 1) { message = 'Cette mission est encore scellée.'; break; }
       const teamPower = state.ninjas.slice(0, 4).reduce((sum, n) => sum + n.power, playerPower(state.rpg)) + Math.max(0, marketPower);
       if (teamPower < node.need) { message = `Puissance requise : ${node.need}.`; break; }
+      if (node.challenge && !challengeMet(state.ninjas.slice(0, 4), node.challenge)) { message = `Défi non rempli : ${challengeText(node)}.`; break; }
       if (node.id <= progress) {
         state = { ...state, gold: state.gold + Math.round(node.gold * 0.2) };
         message = `Mission rejouée · +${Math.round(node.gold * 0.2)} ryō.`;

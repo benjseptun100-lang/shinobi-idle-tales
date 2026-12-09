@@ -137,10 +137,23 @@ describe('Verified connected game actions', () => {
   expect(finale?.id).toBe(25);
   expect(finale?.boss).toBe(true);
   expect(finale?.items?.medal).toBe(15);
-  const strong={...createGameState(),ninjas:createGameState().ninjas.map(n=>({...n,power:400000}))};
+  const strong={...createGameState(),ninjas:createGameState().ninjas.map(n=>({...n,power:400000,element:'Feu'}))};
   const prior={...strong,campaign:{progress:15}};
   const done=executeGameAction(prior,runtime(),{type:'campaign-node',id:16},now);
   expect(done.state.campaign?.progress).toBe(16);
   expect(done.state.gold).toBe(prior.gold+node16?.gold);
+ });
+ it('enforces campaign combat conditions per mission', () => {
+  const strong={...createGameState(),ninjas:createGameState().ninjas.map(n=>({...n,power:400000}))};
+  const sealedVent={...strong,campaign:{progress:2},ninjas:strong.ninjas.map(n=>({...n,element:'Foudre'}))};
+  const blocked=executeGameAction(sealedVent,runtime(),{type:'campaign-node',id:3},now);
+  expect(blocked.state.campaign?.progress).toBe(2);
+  expect(blocked.message).toContain('Défi');
+  const ventDone=executeGameAction(strong,runtime(),{type:'campaign-node',id:3},now+1);
+  expect(ventDone.state.campaign?.progress).toBe(3);
+  const lowLevel={...strong,campaign:{progress:3},ninjas:strong.ninjas.map(n=>({...n,level:5}))};
+  const blockedLevel=executeGameAction(lowLevel,runtime(),{type:'campaign-node',id:4},now+2);
+  expect(blockedLevel.state.campaign?.progress).toBe(3);
+  expect(blockedLevel.message).toContain('niveau 8');
  });
 });
