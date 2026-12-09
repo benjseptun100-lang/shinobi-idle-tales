@@ -120,4 +120,14 @@ describe('Verified connected game actions', () => {
   expect(scroll.state.rpg.xp).toBe(s.rpg.xp+250);
   expect(scroll.state.items?.scroll).toBe(0);
  });
+ it('claims gem rewards only for completed achievements', () => {
+  const s={...createGameState(),wins:10};
+  const done=executeGameAction(s,runtime(),{type:'achievement',id:'wins-10'},now);
+  expect(done.state.gems).toBe(s.gems+50);
+  expect(done.state.achievements).toContain('wins-10');
+  const repeat=executeGameAction(done.state,done.runtime,{type:'achievement',id:'wins-10'},now+1);
+  expect(repeat.state.gems).toBe(done.state.gems);
+  const locked=executeGameAction(s,runtime(),{type:'achievement',id:'wins-100'},now);
+  expect(locked.state.gems).toBe(s.gems);
+ });
 });

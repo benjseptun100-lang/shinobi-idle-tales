@@ -10,7 +10,7 @@ import { ClickImpact, SoundToggle } from '@/components/combat-effects';
 import { useGameSound } from '@/hooks/use-game-sound';
 import intro from '@/assets/shinobi-intro.webm.asset.json';
 import introPoster from '@/assets/shinobi-intro.jpg.asset.json';
-import { CAMPAIGN, MANUAL_ATTACK_COOLDOWN, SKILLS, battleDamage, enemyHealth, evolutionPath, upgradeCost, type Ninja, type SummonPoolId } from '@/lib/game';
+import { ACHIEVEMENTS, CAMPAIGN, MANUAL_ATTACK_COOLDOWN, SKILLS, achievementProgress, battleDamage, enemyHealth, evolutionPath, upgradeCost, type Ninja, type SummonPoolId } from '@/lib/game';
 import { useGameProgress } from '@/hooks/use-game-progress';
 import { GameAccount } from '@/components/game-account';
 import { VipPanel } from '@/components/vip-panel';
@@ -138,6 +138,10 @@ function Index() {
     const result = await act({ type: 'evolve', id: ninja.id });
     setNotice(result?.message || (result ? `${ninja.name} s’éveille !` : 'Action non confirmée. Réessayez.'));
   }
+  async function claimAchievement(id: string) {
+    const result = await act({ type: 'achievement', id });
+    if (result?.message) setNotice(result.message);
+  }
   async function upgrade() {
     if (!ninja) return;
     const result = await act({ type: 'upgrade', id: ninja.id });
@@ -169,7 +173,7 @@ function Index() {
       {view === 'ninjas' && <div className="collection-grid">{state.ninjas.map(item => <NinjaCard key={item.id} item={item} />)}</div>}
       {view === 'campagne' && <div className="max-w-3xl w-full"><div className="section-heading"><h2>La route du shinobi</h2><span>{state.campaign?.progress ?? 0}/{CAMPAIGN.length} missions accomplies</span></div><div className="campaign-list">{CAMPAIGN.map(node => { const progress = state.campaign?.progress ?? 0; const cleared = node.id <= progress; const current = node.id === progress + 1; return <div key={node.id} className={`campaign-node ${cleared ? 'cleared' : current ? 'current' : 'locked'}`}><div className="campaign-node-main"><strong>{node.boss ? 'BOSS · ' : ''}{node.name}</strong><small>Chapitre {node.chapter} · Puissance requise {fmt(node.need)}</small></div><div className="campaign-node-rewards"><span>{fmt(node.gold)} ryō</span><span>+{node.gems} gemmes</span>{node.items?.medal ? <span>+{node.items.medal} médailles</span> : null}{node.items?.potion ? <span>+{node.items.potion} potions</span> : null}{node.items?.scroll ? <span>+{node.items.scroll} parchemins</span> : null}</div>{current ? <Button onClick={() => void fightNode(node.id)}>Tenter</Button> : cleared ? <Check /> : <Lock />}</div>; })}</div><div className="section-heading"><h2>Votre sac</h2></div><div className="inv-grid"><div className="inv-item"><strong>Médailles d’éveil</strong><span>{state.items?.medal ?? 0}</span></div><div className="inv-item"><strong>Potion de chakra</strong><span>{state.items?.potion ?? 0}</span><Button variant="secondary" disabled={(state.items?.potion ?? 0) < 1} onClick={() => void useItem('potion')}>Utiliser</Button></div><div className="inv-item"><strong>Parchemin de sagesse</strong><span>{state.items?.scroll ?? 0}</span><Button variant="secondary" disabled={(state.items?.scroll ?? 0) < 1} onClick={() => void useItem('scroll')}>Utiliser</Button></div></div></div>}
       {view === 'summons' && <SummonShrines gems={state.gems} onSummon={summon} />}
-      {view === 'missions' && <div className="max-w-xl"><MissionList /><div className="stat-row"><span>Combats remportés</span><strong>{state.wins}</strong></div><div className="stat-row"><span>Invocations réalisées</span><strong>{state.summons}</strong></div></div>}
+      {view === 'missions' && <div className="max-w-xl"><MissionList /><div className="stat-row"><span>Combats remportés</span><strong>{state.wins}</strong></div><div className="stat-row"><span>Invocations réalisées</span><strong>{state.summons}</strong></div><div className="section-heading"><h2>Exploits</h2><span>{state.achievements?.length ?? 0}/{ACHIEVEMENTS.length} réclamés</span></div>{ACHIEVEMENTS.map(a => { const progress = Math.min(achievementProgress(state, a), a.target); const claimed = state.achievements?.includes(a.id) ?? false; return <div className="mission-item" key={a.id}><div className="mission-icon"><Gift /></div><div className="mission-info"><strong>{a.name}</strong><small>{progress}/{a.target} · {a.gems} gemmes</small></div>{claimed ? <Check className="mission-check" /> : <Button variant="secondary" disabled={progress < a.target} onClick={() => void claimAchievement(a.id)}>Réclamer</Button>}</div>; })}</div>}
       {view === 'village' && <><VillagePanel state={state} act={act} busy={busy} notify={setNotice} onMarket={() => document.getElementById('player-market')?.scrollIntoView({ behavior: 'smooth' })} /><div id="player-market"><VipPanel market /></div></>}
       {view === 'hero' && <><CharacterPanel state={state} act={act} busy={busy} notify={setNotice} /><div className="section-heading"><h2>Défis du dojo</h2></div><div className="minigame-grid"><ExtraMinigames state={state} act={act} busy={busy} notify={setNotice} /></div></>}
       {view === 'hub' && <NinjaHub state={state} act={act} busy={busy} userId={userId} notify={setNotice} />}

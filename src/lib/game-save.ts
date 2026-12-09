@@ -13,6 +13,10 @@ const stateSchema = z.object({
   minigames: z.object({ reflexBest: counter, scrollScore: counter }).default({ reflexBest: 0, scrollScore: 0 }),
   campaign: z.object({ progress: counter }).default({ progress: 0 }),
   items: z.object({ medal: counter.optional(), potion: counter.optional(), scroll: counter.optional() }).default({}),
+  pity: counter.optional(),
+  achievements: z.array(z.string().max(24)).max(100).default([]),
+  loginStreak: counter.optional(),
+  lastLoginKey: z.string().optional(),
   rpg: z.object({ xp: counter, stats: z.object({ strength: counter, agility: counter, spirit: counter }), training: z.enum(['strength', 'agility', 'spirit']).nullable(), trainingSeconds: counter, inventory: z.array(z.string()).max(10000), weapon: z.string().nullable(), artifact: z.string().nullable(), buildings: z.object({ dojo: counter.min(1).max(5), forge: counter.min(1).max(5), tower: counter.min(1).max(5) }), quests: z.array(z.string()), gamesWon: counter, dailyKey: z.string(), dailyWins: counter, dailyUpgrades: counter, dailyLoot: z.boolean() }).default(createRpgState),
 });
 export type GameSave = { version: 1; savedAt: number; state: GameState };

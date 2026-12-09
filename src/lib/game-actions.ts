@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CAMPAIGN, SKILLS, claimLoot, createGameState, evolutionPath, resolveAttack, stageReward, summonFromPool, upgradeNinja, type GameState } from './game';
+import { ACHIEVEMENTS, CAMPAIGN, PITY_THRESHOLD, SKILLS, achievementProgress, claimLoot, createGameState, evolutionPath, resolveAttack, stageReward, summonFromPool, upgradeNinja, type GameState } from './game';
 import { claimDaily, claimNpcQuest, equipItem, idleTick, improveBuilding, playerPower, resetDaily, rewardGame, startTraining, tradeNpc } from './rpg';
 
 const empty = <T extends string>(type: T) => z.object({ type: z.literal(type) }).strict();
@@ -10,6 +10,7 @@ export const gameActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('skill'), element: z.enum(['Feu', 'Foudre', 'Terre', 'Vent', 'Taijutsu']) }).strict(),
   z.object({ type: z.literal('evolve'), id: z.number().int().positive() }).strict(),
   z.object({ type: z.literal('use-item'), item: z.enum(['potion', 'scroll']) }).strict(),
+  z.object({ type: z.literal('achievement'), id: z.string().max(24) }).strict(),
   z.object({ type: z.literal('campaign-node'), id: z.number().int().positive() }).strict(),
   z.object({ type: z.literal('upgrade'), id: z.number().int().positive() }).strict(),
   z.object({ type: z.literal('team'), id: z.number().int().positive() }).strict(),
@@ -62,7 +63,12 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
       runtime.ultimateAt = now; state = resolveAttack(state, true, marketPower); break;
     case 'loot': state = claimLoot(state); break;
     case 'daily': state = claimDaily(state); break;
-    case 'summon': state = summonFromPool(state, action.pool, random()); break;
+    case 'summon': {
+      const pityBefore = state.pity ?? 0;
+      state = summonFromPool(state, action.pool, random());
+      if ((state.pity ?? 0) === 0 && pityBefore + 1 >= PITY_THRESHOLD) message = 'Pitié du destin · le ninja vedette vous rejoint !';
+      break;
+    }
     case 'upgrade': {
       const ninja = state.ninjas.find(n => n.id === action.id);
       if (!ninja) break;
@@ -145,6 +151,15 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
       if (medals < path.medals) { message = 'Médailles d’éveil insuffisantes.'; break; }
       state = { ...state, items: { ...state.items, medal: medals - path.medals }, ninjas: state.ninjas.map(n => n.id === action.id ? { ...n, rarity: path.rarity, grade: (n.grade ?? 0) + 1, power: Math.round(n.power * 1.5) } : n) };
       message = `${ninja.name} s’éveille en ${path.rarity} !`;
+      break;
+    }
+    case 'achievement': {
+      const a = ACHIEVEMENTS.find(x => x.id === action.id);
+      if (!a) break;
+      if (state.achievements?.includes(a.id)) { message = 'Exploit déjà réclamé.'; break; }
+      if (achievementProgress(state, a) < a.target) { message = 'Objectif pas encore atteint.'; break; }
+      state = { ...state, gems: state.gems + a.gems, achievements: [...(state.achievements ?? []), a.id] };
+      message = `${a.name} · +${a.gems} gemmes !`;
       break;
     }
     case 'use-item': {

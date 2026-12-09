@@ -22,12 +22,17 @@ export const summonPools = [
   { id: 'shadow', name: 'Ombres légendaires', subtitle: 'Illusions et maîtres de la foudre', portraits: [1, 3, 6, 7, 8, 9, 10, 11], featured: 6 },
 ] as const;
 export type SummonPoolId = typeof summonPools[number]['id'];
+export const PITY_THRESHOLD = 40;
 export function summonFromPool(s: GameState, poolId: SummonPoolId, roll: number): GameState {
   const pool = summonPools.find(p => p.id === poolId);
   if (!pool || !Number.isFinite(roll) || roll < 0 || roll >= 1 || s.ninjas.length >= 10000) return s;
-  const portrait = pool.portraits[Math.floor(roll * pool.portraits.length)];
+  const pity = s.pity ?? 0;
+  const guaranteed = pity + 1 >= PITY_THRESHOLD;
+  const portrait = guaranteed ? pool.featured : pool.portraits[Math.floor(roll * pool.portraits.length)];
   const template = ninjaCatalog.find(n => n.portrait === portrait);
-  return template ? recruitNinja(s, template, Math.max(0, ...s.ninjas.map(n => n.id)) + 1) : s;
+  if (!template) return s;
+  const recruited = recruitNinja(s, template, Math.max(0, ...s.ninjas.map(n => n.id)) + 1);
+  return recruited === s ? s : { ...recruited, pity: portrait === pool.featured ? 0 : pity + 1 };
 }
 export const MANUAL_ATTACK_COOLDOWN = 300;
 export function manualAttack(s: GameState, now: number, lastAttack: number, marketPower = 0) {
@@ -69,6 +74,27 @@ export function evolutionPath(ninja: Ninja): { rarity: string; medals: number; l
   if (ninja.rarity === 'SSR') return { rarity: 'UR', medals: 30, level: 30 };
   return null;
 }
+export type Achievement = { id: string; name: string; target: number; metric: 'wins' | 'stage' | 'summons' | 'upgrades' | 'campaign' | 'games'; gems: number };
+export const ACHIEVEMENTS: Achievement[] = [
+  { id: 'wins-10', name: 'Premier sang', target: 10, metric: 'wins', gems: 50 },
+  { id: 'wins-100', name: 'Cent victoires', target: 100, metric: 'wins', gems: 150 },
+  { id: 'stage-10', name: 'Au-delà du premier chapitre', target: 10, metric: 'stage', gems: 60 },
+  { id: 'stage-25', name: 'Étapes profondes', target: 25, metric: 'stage', gems: 120 },
+  { id: 'summon-5', name: 'Cinq liens', target: 5, metric: 'summons', gems: 60 },
+  { id: 'summon-20', name: 'Collectionneur', target: 20, metric: 'summons', gems: 150 },
+  { id: 'upgrades-25', name: 'Maître du dojo', target: 25, metric: 'upgrades', gems: 80 },
+  { id: 'campaign-5', name: 'Le Sanglier de Fer vaincu', target: 5, metric: 'campaign', gems: 100 },
+  { id: 'campaign-15', name: 'Le Renégat Masqué vaincu', target: 15, metric: 'campaign', gems: 250 },
+  { id: 'games-10', name: 'Dix défis du dojo', target: 10, metric: 'games', gems: 80 },
+];
+export function achievementProgress(s: GameState, a: Achievement): number {
+  if (a.metric === 'wins') return s.wins;
+  if (a.metric === 'stage') return s.stage;
+  if (a.metric === 'summons') return s.summons;
+  if (a.metric === 'upgrades') return s.upgrades;
+  if (a.metric === 'campaign') return s.campaign?.progress ?? 0;
+  return s.rpg.gamesWon;
+}
 export function upgradeNinja(ninja: Ninja, gold: number) {
   const cost = upgradeCost(ninja.level);
   if (gold < cost) return { ninja, gold, success: false };
@@ -83,10 +109,14 @@ export type GameState = {
   minigames: { reflexBest: number; scrollScore: number };
   campaign?: { progress: number };
   items?: Record<string, number>;
+  pity?: number;
+  achievements?: string[];
+  loginStreak?: number;
+  lastLoginKey?: string;
   rpg: RpgState;
 };
 export function createGameState(): GameState {
-  return { ninjas: initialNinjas.map(n => ({ ...n })), gold: 12480, gems: 850, chakra: 0, stage: 1, health: enemyHealth(1), wins: 0, upgrades: 0, summons: 0, seconds: 0, idleGold: 240, idleChakra: 120, claimed: false, missionClaimed: false, profile: { codename: 'Shinobi', title: 'Genin prometteur', emblem: 'leaf', accent: 'gold' }, minigames: { reflexBest: 0, scrollScore: 0 }, campaign: { progress: 0 }, items: {}, rpg: createRpgState() };
+  return { ninjas: initialNinjas.map(n => ({ ...n })), gold: 12480, gems: 850, chakra: 0, stage: 1, health: enemyHealth(1), wins: 0, upgrades: 0, summons: 0, seconds: 0, idleGold: 240, idleChakra: 120, claimed: false, missionClaimed: false, profile: { codename: 'Shinobi', title: 'Genin prometteur', emblem: 'leaf', accent: 'gold' }, minigames: { reflexBest: 0, scrollScore: 0 }, campaign: { progress: 0 }, items: {}, pity: 0, achievements: [], loginStreak: 0, lastLoginKey: '', rpg: createRpgState() };
 }
 export function resolveAttack(s: GameState, ultimate = false, marketPower = 0, mult = 1): GameState {
   const power = s.ninjas.slice(0, 4).reduce((sum, n) => sum + n.power, playerPower(s.rpg)) + Math.max(0, marketPower);

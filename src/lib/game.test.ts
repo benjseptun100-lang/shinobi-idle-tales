@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { upgradeNinja, battleDamage, stageReward, claimLoot, createGameState, recruitNinja, resolveAttack, manualAttack, summonFromPool, ninjaCatalog, evolutionPath, type Ninja } from './game';
-import { playerLevel, rankName } from './rpg';
+import { playerLevel, rankName, restoreIdle } from './rpg';
 const ninja: Ninja = { id: 1, name: 'Naruto', role: 'Attaquant', element: 'Vent', rarity: 'SSR', level: 12, power: 1240, portrait: 0 };
 describe('idle gameplay', () => {
   it('adds the market mirror’s 300 power to both manual and automatic attacks', () => {
@@ -75,5 +75,22 @@ describe('idle gameplay', () => {
     expect(evolutionPath({ ...ninja, rarity: 'SR' })).toEqual({ rarity: 'SSR', medals: 12, level: 15 });
     expect(evolutionPath({ ...ninja, rarity: 'SSR' })).toEqual({ rarity: 'UR', medals: 30, level: 30 });
     expect(evolutionPath({ ...ninja, rarity: 'UR' })).toBeNull();
+  });
+  it('guarantees the featured ninja after forty summons', () => {
+    let s = createGameState();
+    for (let i = 0; i < 39; i++) s = summonFromPool({ ...s, gems: s.gems + 150 }, 'shadow', 0);
+    expect(s.pity).toBe(39);
+    const guaranteed = summonFromPool({ ...s, gems: 150 }, 'shadow', 0);
+    expect(guaranteed.ninjas.at(-1)?.name).toBe('Itachi');
+    expect(guaranteed.pity).toBe(0);
+  });
+  it('grants a daily login bonus on the first load of a new day', () => {
+    const base = createGameState();
+    const day = Date.parse('2026-12-03T09:00:00Z');
+    const previous = { ...base, lastLoginKey: '2026-12-02', loginStreak: 2, rpg: { ...base.rpg, dailyKey: '2026-12-02' } };
+    const restored = restoreIdle(previous, day, day);
+    expect(restored.loginStreak).toBe(3);
+    expect(restored.gems).toBe(base.gems + 80);
+    expect(restored.rpg.dailyKey).toBe('2026-12-03');
   });
 });

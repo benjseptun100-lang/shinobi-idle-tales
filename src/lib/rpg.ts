@@ -37,6 +37,19 @@ export function claimNpcQuest(s: GameState, id: string): GameState { const quest
 export function resetDaily(s: GameState, now: number): GameState { const key = new Date(now).toISOString().slice(0, 10); if (s.rpg.dailyKey === key) return s; return { ...s, missionClaimed: false, rpg: { ...s.rpg, dailyKey: key, dailyWins: 0, dailyUpgrades: 0, dailyLoot: false } }; }
 export function claimDaily(s: GameState): GameState { if (s.missionClaimed || s.rpg.dailyWins < 3 || s.rpg.dailyUpgrades < 1 || !s.rpg.dailyLoot) return s; return { ...s, gems: s.gems + 150, missionClaimed: true }; }
 export function idleTick(s: GameState, seconds = 1): GameState { const elapsed = Math.max(0, Math.min(28800, Math.floor(seconds))); return tickRpg({ ...s, seconds: s.seconds + elapsed, idleGold: s.idleGold + elapsed * (1 + s.rpg.buildings.forge), idleChakra: s.idleChakra + elapsed * s.rpg.buildings.tower }, elapsed); }
-export function restoreIdle(s: GameState, savedAt: number, now: number): GameState { return resetDaily(idleTick(s, Math.max(0, Math.floor((now - savedAt) / 1000))), now); }
+export function restoreIdle(s: GameState, savedAt: number, now: number): GameState {
+  const ticked = idleTick(s, Math.max(0, Math.floor((now - savedAt) / 1000)));
+  const key = new Date(now).toISOString().slice(0, 10);
+  if (s.rpg.dailyKey === key) return resetDaily(ticked, now);
+  const yesterday = new Date(now - 86400000).toISOString().slice(0, 10);
+  const streak = (s.lastLoginKey ?? '') === yesterday ? (s.loginStreak ?? 0) + 1 : 1;
+  const bonuses: { gems?: number; potion?: number; scroll?: number; medal?: number }[] = [{ gems: 60 }, { potion: 1 }, { gems: 80 }, { scroll: 1 }, { gems: 100 }, { medal: 2 }, { gems: 150 }];
+  const bonus = bonuses[(streak - 1) % 7];
+  const items = { ...s.items };
+  if (bonus.potion) items.potion = (items.potion ?? 0) + bonus.potion;
+  if (bonus.scroll) items.scroll = (items.scroll ?? 0) + bonus.scroll;
+  if (bonus.medal) items.medal = (items.medal ?? 0) + bonus.medal;
+  return resetDaily({ ...ticked, gems: s.gems + (bonus.gems ?? 0), items, loginStreak: streak, lastLoginKey: key }, now);
+}
 export function rewardGame(s: GameState, gold: number, xp: number): GameState { return { ...s, gold: s.gold + gold, rpg: { ...s.rpg, xp: s.rpg.xp + xp, gamesWon: s.rpg.gamesWon + 1 } }; }
 export const VIP_PRICE_CENTS = 699;
