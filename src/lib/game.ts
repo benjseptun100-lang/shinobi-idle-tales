@@ -1,5 +1,5 @@
 import { createRpgState, playerPower, type RpgState } from './rpg';
-export type Ninja = { id: number; name: string; role: string; element: string; rarity: string; level: number; power: number; portrait: number };
+export type Ninja = { id: number; name: string; role: string; element: string; rarity: string; level: number; power: number; portrait: number; grade?: number };
 export const initialNinjas: Ninja[] = [
   { id: 1, name: 'Naruto', role: 'Attaquant', element: 'Vent', rarity: 'SSR', level: 12, power: 1240, portrait: 0 },
   { id: 2, name: 'Sasuke', role: 'Assassin', element: 'Foudre', rarity: 'SSR', level: 10, power: 1180, portrait: 1 },
@@ -35,9 +35,40 @@ export function manualAttack(s: GameState, now: number, lastAttack: number, mark
   return { state: resolveAttack(s, false, marketPower), lastAttack: now };
 }
 export const upgradeCost = (level: number) => level * 40;
-export const battleDamage = (power: number, ultimate = false) => Math.round(power / 95) * (ultimate ? 4 : 1);
+export const battleDamage = (power: number, ultimate = false, mult = 1) => Math.round(power / 95) * (ultimate ? 4 : 1) * mult;
 export const enemyHealth = (stage: number) => 300 + stage * 60;
 export const stageReward = (stage: number) => 180 + stage * 20;
+export type CampaignNode = { id: number; name: string; chapter: number; need: number; gold: number; gems: number; items?: { medal?: number; potion?: number; scroll?: number }; boss?: boolean };
+export const CAMPAIGN: CampaignNode[] = [
+  { id: 1, name: 'Sentier des Feuilles', chapter: 1, need: 1500, gold: 600, gems: 20, items: { potion: 1 } },
+  { id: 2, name: 'Le Ruisseau Murmure', chapter: 1, need: 2500, gold: 800, gems: 25 },
+  { id: 3, name: 'Bosquet des Ombres', chapter: 1, need: 4000, gold: 1000, gems: 25, items: { scroll: 1 } },
+  { id: 4, name: 'Autel de Mousse', chapter: 1, need: 6000, gold: 1200, gems: 30, items: { potion: 1 } },
+  { id: 5, name: 'Le Sanglier de Fer', chapter: 1, need: 8000, gold: 2000, gems: 50, items: { medal: 3 }, boss: true },
+  { id: 6, name: 'Gué des Lanternes', chapter: 2, need: 10000, gold: 1600, gems: 30 },
+  { id: 7, name: 'La Brace du Milieu', chapter: 2, need: 13000, gold: 2000, gems: 35, items: { scroll: 1 } },
+  { id: 8, name: 'Le Miroir de Brume', chapter: 2, need: 16000, gold: 2400, gems: 35, items: { potion: 1 } },
+  { id: 9, name: 'Chemin des Échos', chapter: 2, need: 20000, gold: 2800, gems: 40 },
+  { id: 10, name: 'Le Serpent-Garde', chapter: 2, need: 24000, gold: 4000, gems: 70, items: { medal: 5 }, boss: true },
+  { id: 11, name: 'Porte des Sceaux', chapter: 3, need: 29000, gold: 3600, gems: 45, items: { potion: 1 } },
+  { id: 12, name: 'Galerie des Lames', chapter: 3, need: 34000, gold: 4200, gems: 50, items: { scroll: 2 } },
+  { id: 13, name: 'Le Puits de Chakra', chapter: 3, need: 40000, gold: 4800, gems: 55 },
+  { id: 14, name: 'Salle du Trône Brisé', chapter: 3, need: 47000, gold: 5400, gems: 60, items: { potion: 1 } },
+  { id: 15, name: 'Le Renégat Masqué', chapter: 3, need: 55000, gold: 8000, gems: 120, items: { medal: 8, scroll: 2 }, boss: true },
+];
+export type SkillDef = { name: string; kanji: string; cost: number; mult: number; cd: number; minLevel: number };
+export const SKILLS: Record<string, SkillDef> = {
+  Feu: { name: 'Braise Éternelle', kanji: '炎', cost: 45, mult: 3, cd: 12000, minLevel: 10 },
+  Foudre: { name: 'Éclair Traçant', kanji: '雷', cost: 35, mult: 2, cd: 8000, minLevel: 5 },
+  Terre: { name: 'Poing Sismique', kanji: '岩', cost: 40, mult: 2.5, cd: 10000, minLevel: 8 },
+  Vent: { name: 'Lame Cyclone', kanji: '風', cost: 40, mult: 2.2, cd: 9000, minLevel: 6 },
+  Taijutsu: { name: 'Danse des Cent Poings', kanji: '拳', cost: 30, mult: 1.8, cd: 7000, minLevel: 4 },
+};
+export function evolutionPath(ninja: Ninja): { rarity: string; medals: number; level: number } | null {
+  if (ninja.rarity === 'SR') return { rarity: 'SSR', medals: 12, level: 15 };
+  if (ninja.rarity === 'SSR') return { rarity: 'UR', medals: 30, level: 30 };
+  return null;
+}
 export function upgradeNinja(ninja: Ninja, gold: number) {
   const cost = upgradeCost(ninja.level);
   if (gold < cost) return { ninja, gold, success: false };
@@ -50,15 +81,17 @@ export type GameState = {
   idleChakra: number; claimed: boolean; missionClaimed: boolean;
   profile: { codename: string; title: string; emblem: 'leaf' | 'flame' | 'moon'; accent: 'gold' | 'cyan' | 'green' };
   minigames: { reflexBest: number; scrollScore: number };
+  campaign?: { progress: number };
+  items?: Record<string, number>;
   rpg: RpgState;
 };
 export function createGameState(): GameState {
-  return { ninjas: initialNinjas.map(n => ({ ...n })), gold: 12480, gems: 850, chakra: 0, stage: 1, health: enemyHealth(1), wins: 0, upgrades: 0, summons: 0, seconds: 0, idleGold: 240, idleChakra: 120, claimed: false, missionClaimed: false, profile: { codename: 'Shinobi', title: 'Genin prometteur', emblem: 'leaf', accent: 'gold' }, minigames: { reflexBest: 0, scrollScore: 0 }, rpg: createRpgState() };
+  return { ninjas: initialNinjas.map(n => ({ ...n })), gold: 12480, gems: 850, chakra: 0, stage: 1, health: enemyHealth(1), wins: 0, upgrades: 0, summons: 0, seconds: 0, idleGold: 240, idleChakra: 120, claimed: false, missionClaimed: false, profile: { codename: 'Shinobi', title: 'Genin prometteur', emblem: 'leaf', accent: 'gold' }, minigames: { reflexBest: 0, scrollScore: 0 }, campaign: { progress: 0 }, items: {}, rpg: createRpgState() };
 }
-export function resolveAttack(s: GameState, ultimate = false, marketPower = 0): GameState {
+export function resolveAttack(s: GameState, ultimate = false, marketPower = 0, mult = 1): GameState {
   const power = s.ninjas.slice(0, 4).reduce((sum, n) => sum + n.power, playerPower(s.rpg)) + Math.max(0, marketPower);
-  const health = s.health - battleDamage(power, ultimate);
-  return health <= 0 ? { ...s, stage: s.stage + 1, health: enemyHealth(s.stage + 1), gold: s.gold + stageReward(s.stage), wins: s.wins + 1, rpg: { ...s.rpg, xp: s.rpg.xp + 40, dailyWins: s.rpg.dailyWins + 1 } } : { ...s, health };
+  const health = s.health - battleDamage(power, ultimate, mult);
+  return health <= 0 ? { ...s, stage: s.stage + 1, health: enemyHealth(s.stage + 1), gold: s.gold + stageReward(s.stage), chakra: s.chakra + 8, wins: s.wins + 1, rpg: { ...s.rpg, xp: s.rpg.xp + 40, dailyWins: s.rpg.dailyWins + 1 } } : { ...s, health };
 }
 export function claimLoot(s: GameState): GameState {
   return { ...s, gold: s.gold + s.idleGold, chakra: s.chakra + s.idleChakra, idleGold: 0, idleChakra: 0, seconds: 0, claimed: true, rpg: { ...s.rpg, dailyLoot: true } };

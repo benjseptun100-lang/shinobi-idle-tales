@@ -5,7 +5,7 @@ import { summonFromPool } from './game';
 describe('persistent progress', () => {
   it('restores new portraits and still accepts legacy saves', () => {
     const state = summonFromPool(createGameState(), 'shadow', .99);
-    expect(parseSave({ version: 1, savedAt: 100, state })?.state.ninjas.at(-1)?.portrait).toBe(7);
+    expect(parseSave({ version: 1, savedAt: 100, state })?.state.ninjas.at(-1)?.portrait).toBe(11);
     expect(parseSave({ version: 1, savedAt: 100, state: createGameState() })?.state.ninjas).toHaveLength(4);
   });
   it('restores ninjas and resources from a valid save', () => {
@@ -20,5 +20,13 @@ describe('persistent progress', () => {
     const oldSave = { version: 1 as const, savedAt: 100, state: createGameState() };
     const recentSave = { ...oldSave, savedAt: 200, state: { ...oldSave.state, stage: 7 } };
     expect(chooseSave(oldSave, recentSave)?.state.stage).toBe(7);
+  });
+  it('keeps campaign progress, medals and grades across saves', () => {
+    const base = createGameState();
+    const state = { ...base, campaign: { progress: 3 }, items: { medal: 5, potion: 1 }, ninjas: [{ ...base.ninjas[0]!, grade: 1 }, ...base.ninjas.slice(1)] };
+    const save = parseSave({ version: 1, savedAt: 100, state });
+    expect(save?.state.campaign?.progress).toBe(3);
+    expect(save?.state.items?.medal).toBe(5);
+    expect(save?.state.ninjas[0]?.grade).toBe(1);
   });
 });

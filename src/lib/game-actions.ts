@@ -1,12 +1,16 @@
 import { z } from 'zod';
-import { claimLoot, createGameState, resolveAttack, stageReward, summonFromPool, upgradeNinja, type GameState } from './game';
-import { claimDaily, claimNpcQuest, equipItem, idleTick, improveBuilding, resetDaily, rewardGame, startTraining, tradeNpc } from './rpg';
+import { CAMPAIGN, SKILLS, claimLoot, createGameState, evolutionPath, resolveAttack, stageReward, summonFromPool, upgradeNinja, type GameState } from './game';
+import { claimDaily, claimNpcQuest, equipItem, idleTick, improveBuilding, playerPower, resetDaily, rewardGame, startTraining, tradeNpc } from './rpg';
 
 const empty = <T extends string>(type: T) => z.object({ type: z.literal(type) }).strict();
 export const gameActionSchema = z.discriminatedUnion('type', [
   empty('sync'), empty('attack'), empty('ultimate'), empty('loot'), empty('daily'), empty('orb'),
   z.object({ type: z.literal('auto'), enabled: z.boolean(), speed: z.union([z.literal(1), z.literal(2), z.literal(3)]) }).strict(),
   z.object({ type: z.literal('summon'), pool: z.enum(['leaf', 'sand', 'shadow']) }).strict(),
+  z.object({ type: z.literal('skill'), element: z.enum(['Feu', 'Foudre', 'Terre', 'Vent', 'Taijutsu']) }).strict(),
+  z.object({ type: z.literal('evolve'), id: z.number().int().positive() }).strict(),
+  z.object({ type: z.literal('use-item'), item: z.enum(['potion', 'scroll']) }).strict(),
+  z.object({ type: z.literal('campaign-node'), id: z.number().int().positive() }).strict(),
   z.object({ type: z.literal('upgrade'), id: z.number().int().positive() }).strict(),
   z.object({ type: z.literal('team'), id: z.number().int().positive() }).strict(),
   z.object({ type: z.literal('training'), key: z.enum(['strength', 'agility', 'spirit']) }).strict(),
@@ -20,13 +24,13 @@ export const gameActionSchema = z.discriminatedUnion('type', [
 ]);
 export type GameAction = z.infer<typeof gameActionSchema>;
 export type ActionRuntime = {
-  tickAt: number; battleAt: number; seenAt: number; attackAt: number; ultimateAt: number; orbReadyAt: number;
+  tickAt: number; battleAt: number; seenAt: number; attackAt: number; ultimateAt: number; orbReadyAt: number; skillAt: number;
   auto: boolean; speed: 1 | 2 | 3; requests: string[]; lastGestureAt: number;
   reflexAt: number | null; seal: number;
   memory: { sequence: number[]; round: number; cursor: number; readyAt: number } | null;
   aim: { startedAt: number; shotAt: number; hits: number; shots: number } | null;
 };
-export const createActionRuntime = (now: number): ActionRuntime => ({ tickAt: now, battleAt: now, seenAt: now, attackAt: -1000, ultimateAt: -8000, orbReadyAt: now + 20000, auto: true, speed: 1, requests: [], lastGestureAt: 0, reflexAt: null, seal: 0, memory: null, aim: null });
+export const createActionRuntime = (now: number): ActionRuntime => ({ tickAt: now, battleAt: now, seenAt: now, attackAt: -1000, ultimateAt: -8000, orbReadyAt: now + 20000, skillAt: -20000, auto: true, speed: 1, requests: [], lastGestureAt: 0, reflexAt: null, seal: 0, memory: null, aim: null });
 export type ActionResult = { state: GameState; runtime: ActionRuntime; message: string; serverNow: number };
 // Only the server provides time, randomness, previous state and owned equipment.
 // Guest callers use the same rules locally; their results are never imported.
@@ -119,6 +123,54 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
       aim.hits += success ? 1 : 0; aim.shots++;
       message = success ? 'Dans le mille !' : 'À côté…';
       if (aim.shots === 5) { if (aim.hits >= 3) state = rewardGame(state, 100, 50); message = `${aim.hits}/5 cibles${aim.hits >= 3 ? ' · +100 ryō et +50 XP !' : '.'}`; runtime.aim = null; }
+      break;
+    }
+    case 'skill': {
+      const def = SKILLS[action.element];
+      if (!def) break;
+      if (!state.ninjas.slice(0, 4).some(n => n.element === action.element && n.level >= def.minLevel)) { message = 'Aucun shinobi ne maîtrise ce jutsu.'; break; }
+      if (now - runtime.skillAt < def.cd) { message = 'Jutsu en recharge.'; break; }
+      if (state.chakra < def.cost) { message = 'Chakra insuffisant.'; break; }
+      runtime.skillAt = now;
+      state = resolveAttack({ ...state, chakra: state.chakra - def.cost }, false, marketPower, def.mult);
+      message = `${def.kanji} ${def.name} !`;
+      break;
+    }
+    case 'evolve': {
+      const ninja = state.ninjas.find(n => n.id === action.id);
+      const path = ninja ? evolutionPath(ninja) : null;
+      if (!ninja || !path) { message = 'Éveil impossible pour ce shinobi.'; break; }
+      const medals = state.items?.medal ?? 0;
+      if (ninja.level < path.level) { message = `Niveau ${path.level} requis pour l’éveil.`; break; }
+      if (medals < path.medals) { message = 'Médailles d’éveil insuffisantes.'; break; }
+      state = { ...state, items: { ...state.items, medal: medals - path.medals }, ninjas: state.ninjas.map(n => n.id === action.id ? { ...n, rarity: path.rarity, grade: (n.grade ?? 0) + 1, power: Math.round(n.power * 1.5) } : n) };
+      message = `${ninja.name} s’éveille en ${path.rarity} !`;
+      break;
+    }
+    case 'use-item': {
+      const owned = state.items?.[action.item] ?? 0;
+      if (owned < 1) { message = 'Objet indisponible.'; break; }
+      const items = { ...state.items, [action.item]: owned - 1 };
+      if (action.item === 'potion') { state = { ...state, items, chakra: state.chakra + 100 }; message = 'Potion de chakra · +100 chakra !'; }
+      else { state = { ...state, items, rpg: { ...state.rpg, xp: state.rpg.xp + 250 } }; message = 'Parchemin de sagesse · +250 XP !'; }
+      break;
+    }
+    case 'campaign-node': {
+      const node = CAMPAIGN.find(n => n.id === action.id);
+      if (!node) break;
+      const progress = state.campaign?.progress ?? 0;
+      if (node.id > progress + 1) { message = 'Cette mission est encore scellée.'; break; }
+      const teamPower = state.ninjas.slice(0, 4).reduce((sum, n) => sum + n.power, playerPower(state.rpg)) + Math.max(0, marketPower);
+      if (teamPower < node.need) { message = `Puissance requise : ${node.need}.`; break; }
+      if (node.id <= progress) {
+        state = { ...state, gold: state.gold + Math.round(node.gold * 0.2) };
+        message = `Mission rejouée · +${Math.round(node.gold * 0.2)} ryō.`;
+        break;
+      }
+      const items = { ...state.items };
+      if (node.items) for (const [key, count] of Object.entries(node.items)) items[key] = (items[key] ?? 0) + count;
+      state = { ...state, gold: state.gold + node.gold, gems: state.gems + node.gems, items, campaign: { progress: node.id }, rpg: { ...state.rpg, xp: state.rpg.xp + (node.boss ? 200 : 80) } };
+      message = `Mission accomplie : ${node.name} !`;
       break;
     }
     case 'orb': {

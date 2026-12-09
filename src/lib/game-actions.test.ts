@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createGameState, stageReward } from './game';
+import { CAMPAIGN, SKILLS, createGameState, stageReward } from './game';
 import { createActionRuntime, executeGameAction, gameActionSchema } from './game-actions';
 const now = Date.parse('2026-12-03T09:00:00Z');
 const runtime = () => ({ ...createActionRuntime(now), auto: false });
@@ -79,5 +79,45 @@ describe('Verified connected game actions', () => {
  it('does not reward an aim win without a server-started challenge', () => {
   const s=createGameState();const result=executeGameAction(s,runtime(),{type:'aim-shot'},now);
   expect(result.state.gold).toBe(s.gold);expect(result.state.rpg.gamesWon).toBe(0);
+ });
+ it('casts element jutsu with chakra and a shared cooldown', () => {
+  const s={...createGameState(),chakra:100};
+  const cast=executeGameAction(s,runtime(),{type:'skill',element:'Foudre'},now);
+  expect(cast.state.chakra).toBe(100-SKILLS.Foudre.cost);
+  expect(cast.state.health).toBeLessThan(s.health);
+  const rapid=executeGameAction(cast.state,cast.runtime,{type:'skill',element:'Foudre'},now+1000);
+  expect(rapid.state.health).toBe(cast.state.health);
+ });
+ it('evolves shinobis with medals and level thresholds', () => {
+  const base=createGameState();
+  const s={...base,items:{medal:42},ninjas:base.ninjas.map(n=>({...n,rarity:'SR',level:15}))};
+  const evolved=executeGameAction(s,runtime(),{type:'evolve',id:1},now);
+  expect(evolved.state.ninjas[0]?.rarity).toBe('SSR');
+  expect(evolved.state.ninjas[0]?.power).toBe(Math.round(1240*1.5));
+  expect(evolved.state.items?.medal).toBe(30);
+  const again=executeGameAction(evolved.state,evolved.runtime,{type:'evolve',id:1},now+1);
+  expect(again.state.ninjas[0]?.rarity).toBe('SSR');
+  expect(again.state.items?.medal).toBe(30);
+ });
+ it('completes campaign nodes once, repeats for gold and gold and seals later missions', () => {
+  const first=executeGameAction(createGameState(),runtime(),{type:'campaign-node',id:1},now);
+  expect(first.state.campaign?.progress).toBe(1);
+  expect(first.state.gold).toBe(12480+CAMPAIGN[0].gold);
+  expect(first.state.items?.potion).toBe(1);
+  const repeat=executeGameAction(first.state,first.runtime,{type:'campaign-node',id:1},now+1000);
+  expect(repeat.state.campaign?.progress).toBe(1);
+  expect(repeat.state.gold).toBe(first.state.gold+Math.round(CAMPAIGN[0].gold*0.2));
+  const sealed=executeGameAction(repeat.state,repeat.runtime,{type:'campaign-node',id:3},now+2000);
+  expect(sealed.state.campaign?.progress).toBe(1);
+  expect(sealed.state.gold).toBe(repeat.state.gold);
+ });
+ it('uses bag items with server-tracked ownership', () => {
+  const s={...createGameState(),chakra:0,items:{potion:2,scroll:1}};
+  const potion=executeGameAction(s,runtime(),{type:'use-item',item:'potion'},now);
+  expect(potion.state.chakra).toBe(100);
+  expect(potion.state.items?.potion).toBe(1);
+  const scroll=executeGameAction(potion.state,potion.runtime,{type:'use-item',item:'scroll'},now);
+  expect(scroll.state.rpg.xp).toBe(s.rpg.xp+250);
+  expect(scroll.state.items?.scroll).toBe(0);
  });
 });

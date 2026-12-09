@@ -3,7 +3,7 @@ import type { GameState } from './game';
 import { createRpgState } from './rpg';
 
 const counter = z.number().finite().int().nonnegative();
-const ninjaSchema = z.object({ id: counter, name: z.string(), role: z.string(), element: z.string(), rarity: z.string(), level: counter.min(1), power: counter, portrait: counter.max(7) });
+const ninjaSchema = z.object({ id: counter, name: z.string(), role: z.string(), element: z.string(), rarity: z.string(), level: counter.min(1), power: counter, portrait: counter.max(11), grade: counter.optional() });
 const stateSchema = z.object({
   ninjas: z.array(ninjaSchema).min(4).max(10000), gold: counter, gems: counter,
   chakra: counter.default(0), stage: counter.min(1), health: z.number().finite().positive(), wins: counter,
@@ -11,6 +11,8 @@ const stateSchema = z.object({
   claimed: z.boolean(), missionClaimed: z.boolean(),
   profile: z.object({ codename: z.string().max(24), title: z.string().max(40), emblem: z.enum(['leaf', 'flame', 'moon']), accent: z.enum(['gold', 'cyan', 'green']) }).default({ codename: 'Shinobi', title: 'Genin prometteur', emblem: 'leaf', accent: 'gold' }),
   minigames: z.object({ reflexBest: counter, scrollScore: counter }).default({ reflexBest: 0, scrollScore: 0 }),
+  campaign: z.object({ progress: counter }).default({ progress: 0 }),
+  items: z.object({ medal: counter.optional(), potion: counter.optional(), scroll: counter.optional() }).default({}),
   rpg: z.object({ xp: counter, stats: z.object({ strength: counter, agility: counter, spirit: counter }), training: z.enum(['strength', 'agility', 'spirit']).nullable(), trainingSeconds: counter, inventory: z.array(z.string()).max(10000), weapon: z.string().nullable(), artifact: z.string().nullable(), buildings: z.object({ dojo: counter.min(1).max(5), forge: counter.min(1).max(5), tower: counter.min(1).max(5) }), quests: z.array(z.string()), gamesWon: counter, dailyKey: z.string(), dailyWins: counter, dailyUpgrades: counter, dailyLoot: z.boolean() }).default(createRpgState),
 });
 export type GameSave = { version: 1; savedAt: number; state: GameState };

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { upgradeNinja, battleDamage, stageReward, claimLoot, createGameState, recruitNinja, resolveAttack, manualAttack, summonFromPool, ninjaCatalog, type Ninja } from './game';
+import { upgradeNinja, battleDamage, stageReward, claimLoot, createGameState, recruitNinja, resolveAttack, manualAttack, summonFromPool, ninjaCatalog, evolutionPath, type Ninja } from './game';
 import { playerLevel, rankName } from './rpg';
 const ninja: Ninja = { id: 1, name: 'Naruto', role: 'Attaquant', element: 'Vent', rarity: 'SSR', level: 12, power: 1240, portrait: 0 };
 describe('idle gameplay', () => {
@@ -70,5 +70,10 @@ describe('idle gameplay', () => {
     expect(result.stage).toBe(2);
     expect(result.gold).toBe(12680);
     expect(result.wins).toBe(1);
+  });
+  it('defines evolution paths from rarity and level thresholds', () => {
+    expect(evolutionPath({ ...ninja, rarity: 'SR' })).toEqual({ rarity: 'SSR', medals: 12, level: 15 });
+    expect(evolutionPath({ ...ninja, rarity: 'SSR' })).toEqual({ rarity: 'UR', medals: 30, level: 30 });
+    expect(evolutionPath({ ...ninja, rarity: 'UR' })).toBeNull();
   });
 });

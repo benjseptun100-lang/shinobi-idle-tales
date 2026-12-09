@@ -347,7 +347,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .section-heading { margin-top: 20px; } .section-heading h2 { font-size: 20px; } .section-heading span { font-size: 9px; }
   .sidebar { display: flex; gap: 22px; } .reward-card { padding: 18px; } .panel-sub { margin-bottom: 14px; }
   .summon-banner { padding: 16px; margin-top: 18px; } .summon-banner h3 { font-size: 20px; } .summon-banner p { font-size: 9px; } .summon-banner button { font-size: 10px; padding: 0 12px; }
-  .mobile-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; display: grid; grid-template-columns: repeat(7,1fr); padding: 7px 2px calc(9px + env(safe-area-inset-bottom)); background: color-mix(in oklch, var(--background) 96%, transparent); border-top: 1px solid var(--border); backdrop-filter: blur(16px); }
+  .mobile-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; display: grid; grid-template-columns: repeat(8,1fr); padding: 7px 2px calc(9px + env(safe-area-inset-bottom)); background: color-mix(in oklch, var(--background) 96%, transparent); border-top: 1px solid var(--border); backdrop-filter: blur(16px); }
   .mobile-nav .nav-button { flex-direction: column; gap: 5px; font-size: 8px; padding: 5px 0; height: 48px; } .mobile-nav .nav-button svg { width: 20px; height: 20px; } .mobile-nav .nav-button::after { display: none; }
   .footer { font-size: 8px; gap: 15px; } .footer span:last-child { display: none; }
   .collection-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; } .collection-grid .portrait { height: 180px; } .collection-grid .ninja-name { font-size: 14px; display: flex; } .collection-grid .ninja-info { padding: 0 12px 14px; } .summon-art { height: 270px; } .summon-view { padding-top: 10px; }
@@ -498,3 +498,19 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .manual-damage { animation: none; }
   .summon-reveal .modal-portrait { animation: none; }
 }
+
+/* Campagne, sac et jutsu */
+.campaign-list { display: grid; gap: 10px; margin-bottom: 26px; }
+.campaign-node { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: 16px; align-items: center; padding: 14px 16px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); }
+.campaign-node.current { border-color: var(--primary); }
+.campaign-node.locked { opacity: .55; }
+.campaign-node-main strong { display: block; font-size: 13px; }
+.campaign-node-main small { color: var(--muted-foreground); font-size: 10px; }
+.campaign-node-rewards { display: grid; gap: 2px; justify-items: end; font-size: 10px; color: var(--muted-foreground); }
+.campaign-node > svg { color: var(--primary); }
+.inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 14px; }
+.inv-item { display: grid; gap: 8px; padding: 16px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); font-size: 12px; }
+.inv-item span { font-size: 22px; font-weight: 700; color: var(--primary); }
+.skill-button { height: 44px; min-width: 52px; font-size: 11px; font-weight: 700; }
+.grade-chip { display: inline-block; margin-left: 6px; padding: 1px 5px; border-radius: 3px; font-size: 8px; font-style: normal; font-weight: 700; letter-spacing: .08em; color: var(--primary); background: color-mix(in oklch, var(--primary) 18%, transparent); }
+@media (max-width: 600px) { .skill-button { min-width: 44px; padding: 0 6px; font-size: 10px; } .campaign-node { padding: 12px; } .campaign-node-rewards { gap: 4px; font-size: 9px; } }
