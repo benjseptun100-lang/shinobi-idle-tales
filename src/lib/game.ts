@@ -11,11 +11,15 @@ export const ninjaCatalog: Ninja[] = [...initialNinjas,
   { id: 6, name: 'Gaara', role: 'Gardien', element: 'Terre', rarity: 'SSR', level: 1, power: 200, portrait: 5 },
   { id: 7, name: 'Itachi', role: 'Illusionniste', element: 'Feu', rarity: 'SSR', level: 1, power: 200, portrait: 6 },
   { id: 8, name: 'Rock Lee', role: 'Combattant', element: 'Taijutsu', rarity: 'SR', level: 1, power: 200, portrait: 7 },
+  { id: 9, name: 'Kagaribi', role: 'Ermite', element: 'Feu', rarity: 'SSR', level: 1, power: 200, portrait: 8 },
+  { id: 10, name: 'Iyori', role: 'Guérisseuse', element: 'Terre', rarity: 'SSR', level: 1, power: 200, portrait: 9 },
+  { id: 11, name: 'Jafū', role: 'Renégat', element: 'Vent', rarity: 'SSR', level: 1, power: 200, portrait: 10 },
+  { id: 12, name: 'Shiden', role: 'Éclaireur', element: 'Foudre', rarity: 'UR', level: 1, power: 200, portrait: 11 },
 ];
 export const summonPools = [
   { id: 'leaf', name: 'Volonté de la Feuille', subtitle: 'Les liens de Konoha', portraits: [0, 1, 2, 3, 4, 7], featured: 4 },
   { id: 'sand', name: 'Gardiens du Sable', subtitle: 'Terre, défense et détermination', portraits: [2, 4, 5, 7], featured: 5 },
-  { id: 'shadow', name: 'Ombres légendaires', subtitle: 'Illusions et maîtres de la foudre', portraits: [1, 3, 6, 7], featured: 6 },
+  { id: 'shadow', name: 'Ombres légendaires', subtitle: 'Illusions et maîtres de la foudre', portraits: [1, 3, 6, 7, 8, 9, 10, 11], featured: 6 },
 ] as const;
 export type SummonPoolId = typeof summonPools[number]['id'];
 export function summonFromPool(s: GameState, poolId: SummonPoolId, roll: number): GameState {
@@ -25,7 +29,7 @@ export function summonFromPool(s: GameState, poolId: SummonPoolId, roll: number)
   const template = ninjaCatalog.find(n => n.portrait === portrait);
   return template ? recruitNinja(s, template, Math.max(0, ...s.ninjas.map(n => n.id)) + 1) : s;
 }
-export const MANUAL_ATTACK_COOLDOWN = 1000;
+export const MANUAL_ATTACK_COOLDOWN = 300;
 export function manualAttack(s: GameState, now: number, lastAttack: number, marketPower = 0) {
   if (!Number.isFinite(now) || now - lastAttack < MANUAL_ATTACK_COOLDOWN) return { state: s, lastAttack };
   return { state: resolveAttack(s, false, marketPower), lastAttack: now };

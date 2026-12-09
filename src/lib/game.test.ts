@@ -9,19 +9,21 @@ describe('idle gameplay', () => {
     expect(manualAttack(initial, 1000, 0, 300).state.health).toBe(304);
     expect(resolveAttack(initial).health).toBe(307);
   });
-  it('manual attacks damage enemies and require one second between strikes', () => {
+  it('manual attacks damage enemies and require 300 milliseconds between strikes', () => {
     const initial = createGameState();
     const first = manualAttack(initial, 1000, 0);
     expect(first.state.health).toBeLessThan(initial.health);
-    expect(manualAttack(first.state, 1999, first.lastAttack).state).toBe(first.state);
-    expect(manualAttack(first.state, 2000, first.lastAttack).state.health).toBeLessThan(first.state.health);
+    expect(manualAttack(first.state, 1299, first.lastAttack).state).toBe(first.state);
+    expect(manualAttack(first.state, 1300, first.lastAttack).state.health).toBeLessThan(first.state.health);
   });
-  it('adds Hinata, Gaara, Itachi and Rock Lee to invocation pools', () => {
-    expect(ninjaCatalog.slice(4).map(n => n.name)).toEqual(['Hinata', 'Gaara', 'Itachi', 'Rock Lee']);
+  it('adds the four original legendaries to the catalog and invocation pools', () => {
+    expect(ninjaCatalog.slice(4).map(n => n.name)).toEqual(['Hinata', 'Gaara', 'Itachi', 'Rock Lee', 'Kagaribi', 'Iyori', 'Jafū', 'Shiden']);
     expect(summonFromPool(createGameState(), 'leaf', 4 / 6).ninjas.at(-1)?.name).toBe('Hinata');
     expect(summonFromPool(createGameState(), 'sand', .5).ninjas.at(-1)?.name).toBe('Gaara');
-    expect(summonFromPool(createGameState(), 'shadow', .5).ninjas.at(-1)?.name).toBe('Itachi');
-    expect(summonFromPool(createGameState(), 'shadow', .99).ninjas.at(-1)?.name).toBe('Rock Lee');
+    expect(summonFromPool(createGameState(), 'shadow', .25).ninjas.at(-1)?.name).toBe('Itachi');
+    expect(summonFromPool(createGameState(), 'shadow', .45).ninjas.at(-1)?.name).toBe('Rock Lee');
+    expect(summonFromPool(createGameState(), 'shadow', .5).ninjas.at(-1)?.name).toBe('Kagaribi');
+    expect(summonFromPool(createGameState(), 'shadow', .99).ninjas.at(-1)?.name).toBe('Shiden');
   });
   it('each pool costs 150 gems and cannot summon without them', () => {
     for (const pool of ['leaf', 'sand', 'shadow'] as const) {

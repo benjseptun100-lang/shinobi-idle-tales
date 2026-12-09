@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createGameState } from './game';
+import { createGameState, stageReward } from './game';
 import { createActionRuntime, executeGameAction, gameActionSchema } from './game-actions';
 const now = Date.parse('2026-12-03T09:00:00Z');
 const runtime = () => ({ ...createActionRuntime(now), auto: false });
@@ -7,11 +7,22 @@ describe('Verified connected game actions', () => {
  it('rejects supplied balances, timestamps, damage and random rolls', () => {
   for (const input of [{type:'sync',gold:200000},{type:'attack',now:now+10000},{type:'attack',damage:999999},{type:'summon',pool:'leaf',roll:0}]) expect(gameActionSchema.safeParse(input).success).toBe(false);
  });
- it('enforces the one-second manual cooldown using server time', () => {
+ it('enforces the 300 ms manual cooldown using server time', () => {
   const first=executeGameAction(createGameState(),runtime(),{type:'attack'},now);
-  const rapid=executeGameAction(first.state,first.runtime,{type:'attack'},now+999);
+  const rapid=executeGameAction(first.state,first.runtime,{type:'attack'},now+299);
   expect(rapid.state.health).toBe(first.state.health);
-  expect(executeGameAction(rapid.state,rapid.runtime,{type:'attack'},now+1000).state.health).toBeLessThan(first.state.health);
+  expect(executeGameAction(rapid.state,rapid.runtime,{type:'attack'},now+300).state.health).toBeLessThan(first.state.health);
+ });
+ it('grants chakra orbs only after the 20-30 s window and resets the ultimate', () => {
+  const s=createGameState(); const early=executeGameAction(s,runtime(),{type:'orb'},now);
+  expect(early.state.gold).toBe(s.gold); expect(early.message).toBe('Aucun orbe disponible pour le moment.');
+  const ready={...createActionRuntime(now),auto:false,orbReadyAt:now};
+  const goldOrb=executeGameAction(s,ready,{type:'orb'},now+1,()=>0.2);
+  expect(goldOrb.state.gold).toBe(s.gold+stageReward(1)*3);
+  expect(goldOrb.runtime.orbReadyAt).toBeGreaterThanOrEqual(now+20001);
+  const ultimateOrb=executeGameAction(s,{...ready,ultimateAt:now},{type:'orb'},now+1,()=>0.9);
+  expect(ultimateOrb.message).toBe('Orbe de chakra · ultime rechargé !');
+  expect(ultimateOrb.runtime.ultimateAt).toBeLessThan(now);
  });
  it('enforces the eight-second ultimate cooldown', () => {
   const first=executeGameAction(createGameState(),runtime(),{type:'ultimate'},now);

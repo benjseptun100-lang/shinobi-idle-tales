@@ -199,8 +199,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .enemy-status { position: absolute; z-index: 2; width: 126px; top: 46%; right: 17%; text-align: center; font-size: 10px; text-shadow: 0 2px 5px var(--background); }
 .enemy-status strong { display: block; margin-bottom: 6px; }
 .health-track { height: 4px; width: 100%; background: var(--secondary); border-radius: 5px; overflow: hidden; }
-.health-value { height: 100%; background: var(--destructive); transition: width .4s; }
-.damage-number { position: absolute; z-index: 3; right: 24%; top: 38%; color: var(--primary); font-family: var(--font-display); font-size: 28px; font-weight: 700; text-shadow: 0 2px 6px var(--background); animation: damage-rise 1.4s infinite; }
+.health-value { height: 100%; background: var(--destructive); transition: width .18s cubic-bezier(.4, 0, .2, 1); }
+.damage-number { position: absolute; z-index: 3; right: 24%; top: 38%; color: var(--primary); font-family: var(--font-display); font-size: 28px; font-weight: 700; text-shadow: 0 2px 6px var(--background); animation: damage-rise 1.4s infinite; will-change: transform, opacity; }
 .battle-bottom { position: absolute; z-index: 2; bottom: 19px; left: 24px; right: 24px; }
 .battle-progress { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 10px; margin-bottom: 10px; color: var(--foreground); }
 .stage-dots { display: flex; align-items: center; gap: 5px; }
@@ -325,7 +325,11 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .summon-art { width: 100%; height: 350px; object-fit: cover; border-radius: 6px; margin-bottom: 25px; }
 .notice { position: fixed; z-index: 70; bottom: 25px; left: 50%; transform: translateX(-50%); padding: 13px 22px; background: var(--popover); border: 1px solid var(--primary); border-radius: 6px; box-shadow: var(--shadow-panel); font-size: 12px; max-width: calc(100% - 24px); text-align: center; }
 @keyframes pulse-dot { 50% { opacity: .4; } }
-@keyframes damage-rise { 0% { opacity: 0; transform: translateY(15px); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-25px); } }
+@keyframes damage-rise { 0% { opacity: 0; transform: translate3d(0, 15px, 0); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate3d(0, -25px, 0); } }
+.chakra-orb { position: absolute; z-index: 4; width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; border: 1px solid color-mix(in oklch, var(--primary) 60%, transparent); background: radial-gradient(circle, color-mix(in oklch, var(--primary) 50%, transparent), color-mix(in oklch, var(--background) 75%, transparent) 72%); color: var(--primary); cursor: pointer; box-shadow: 0 0 22px color-mix(in oklch, var(--primary) 45%, transparent); animation: orb-float 2.4s ease-in-out infinite; will-change: transform; }
+.chakra-orb svg { width: 20px; height: 20px; }
+@keyframes orb-float { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -9px, 0); } }
+.portrait-kanji { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-display); font-size: 56px; font-weight: 700; color: var(--primary); background: linear-gradient(155deg, color-mix(in oklch, var(--primary) 30%, var(--background)), color-mix(in oklch, var(--background) 85%, transparent)); text-shadow: 0 2px 8px var(--background); }
 @media (min-width: 1500px) { .battle { height: 470px; } .portrait { height: 150px; } }
 @media (max-width: 1150px) { .topbar { padding: 0 24px; } .nav-button { padding: 0 10px; } .game-content { padding: 24px; } .game-grid { grid-template-columns: minmax(0,1fr) 260px; gap: 18px; } .wallet { gap: 12px; } .portrait { height: 110px; } }
 @media (max-width: 900px) { .desktop-nav { display: none; } .game-grid { grid-template-columns: 1fr; } .sidebar { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; } .portrait { height: 175px; } .collection-grid .portrait { height: 175px; } }

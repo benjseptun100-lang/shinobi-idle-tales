@@ -1,11 +1,11 @@
 import { z } from 'zod';
-import { claimLoot, createGameState, resolveAttack, summonFromPool, upgradeNinja, type GameState } from './game';
+import { claimLoot, createGameState, resolveAttack, stageReward, summonFromPool, upgradeNinja, type GameState } from './game';
 import { claimDaily, claimNpcQuest, equipItem, idleTick, improveBuilding, resetDaily, rewardGame, startTraining, tradeNpc } from './rpg';
 
 const empty = <T extends string>(type: T) => z.object({ type: z.literal(type) }).strict();
 export const gameActionSchema = z.discriminatedUnion('type', [
-  empty('sync'), empty('attack'), empty('ultimate'), empty('loot'), empty('daily'),
-  z.object({ type: z.literal('auto'), enabled: z.boolean(), speed: z.union([z.literal(1), z.literal(2)]) }).strict(),
+  empty('sync'), empty('attack'), empty('ultimate'), empty('loot'), empty('daily'), empty('orb'),
+  z.object({ type: z.literal('auto'), enabled: z.boolean(), speed: z.union([z.literal(1), z.literal(2), z.literal(3)]) }).strict(),
   z.object({ type: z.literal('summon'), pool: z.enum(['leaf', 'sand', 'shadow']) }).strict(),
   z.object({ type: z.literal('upgrade'), id: z.number().int().positive() }).strict(),
   z.object({ type: z.literal('team'), id: z.number().int().positive() }).strict(),
@@ -20,13 +20,13 @@ export const gameActionSchema = z.discriminatedUnion('type', [
 ]);
 export type GameAction = z.infer<typeof gameActionSchema>;
 export type ActionRuntime = {
-  tickAt: number; battleAt: number; seenAt: number; attackAt: number; ultimateAt: number;
-  auto: boolean; speed: 1 | 2; requests: string[]; lastGestureAt: number;
+  tickAt: number; battleAt: number; seenAt: number; attackAt: number; ultimateAt: number; orbReadyAt: number;
+  auto: boolean; speed: 1 | 2 | 3; requests: string[]; lastGestureAt: number;
   reflexAt: number | null; seal: number;
   memory: { sequence: number[]; round: number; cursor: number; readyAt: number } | null;
   aim: { startedAt: number; shotAt: number; hits: number; shots: number } | null;
 };
-export const createActionRuntime = (now: number): ActionRuntime => ({ tickAt: now, battleAt: now, seenAt: now, attackAt: -1000, ultimateAt: -8000, auto: true, speed: 1, requests: [], lastGestureAt: 0, reflexAt: null, seal: 0, memory: null, aim: null });
+export const createActionRuntime = (now: number): ActionRuntime => ({ tickAt: now, battleAt: now, seenAt: now, attackAt: -1000, ultimateAt: -8000, orbReadyAt: now + 20000, auto: true, speed: 1, requests: [], lastGestureAt: 0, reflexAt: null, seal: 0, memory: null, aim: null });
 export type ActionResult = { state: GameState; runtime: ActionRuntime; message: string; serverNow: number };
 // Only the server provides time, randomness, previous state and owned equipment.
 // Guest callers use the same rules locally; their results are never imported.
@@ -38,7 +38,7 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
   if (elapsed) { state = idleTick(state, elapsed); runtime.tickAt += elapsed * 1000; }
   // Auto combat is active-session only, not a client-supplied elapsed duration.
   const through = Math.min(now, runtime.seenAt + 5000);
-  const interval = 1500 / runtime.speed;
+  const interval = 800 / runtime.speed;
   if (runtime.auto) {
     const attacks = Math.max(0, Math.floor((through - runtime.battleAt) / interval));
     for (let i = 0; i < Math.min(attacks, 7); i++) state = resolveAttack(state, false, marketPower);
@@ -51,7 +51,7 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
     case 'sync': break;
     case 'auto': runtime.auto = action.enabled; runtime.speed = action.speed; runtime.battleAt = now; break;
     case 'attack':
-      if (now - runtime.attackAt < 1000) { message = 'Attaque en recharge.'; break; }
+      if (now - runtime.attackAt < 300) { message = 'Attaque en recharge.'; break; }
       runtime.attackAt = now; state = resolveAttack(state, false, marketPower); break;
     case 'ultimate':
       if (now - runtime.ultimateAt < 8000) { message = 'Chakra en recharge.'; break; }
@@ -119,6 +119,19 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
       aim.hits += success ? 1 : 0; aim.shots++;
       message = success ? 'Dans le mille !' : 'À côté…';
       if (aim.shots === 5) { if (aim.hits >= 3) state = rewardGame(state, 100, 50); message = `${aim.hits}/5 cibles${aim.hits >= 3 ? ' · +100 ryō et +50 XP !' : '.'}`; runtime.aim = null; }
+      break;
+    }
+    case 'orb': {
+      if (now < runtime.orbReadyAt) { message = 'Aucun orbe disponible pour le moment.'; break; }
+      runtime.orbReadyAt = now + 20000 + Math.floor(random() * 10001);
+      if (random() < 0.5) {
+        const bonus = stageReward(state.stage) * 3;
+        state = { ...state, gold: state.gold + bonus };
+        message = `Orbe de chakra · +${bonus} ryō !`;
+      } else {
+        runtime.ultimateAt = Math.min(runtime.ultimateAt, now - 8000);
+        message = 'Orbe de chakra · ultime rechargé !';
+      }
       break;
     }
   }
