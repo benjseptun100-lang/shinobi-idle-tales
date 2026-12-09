@@ -163,4 +163,27 @@ describe('Verified connected game actions', () => {
   expect(done.state.ninjas.find(n=>n.name==='Naruto')?.grade).toBe(1);
   expect(done.message).toContain('Éveil d’âme');
  });
+ it('assigns a bench ninja to any selected team slot', () => {
+  let s=createGameState();
+  s=executeGameAction(s,runtime(),{type:'summon',pool:'leaf'},now,()=>4/6).state;
+  s=executeGameAction(s,runtime(),{type:'summon',pool:'sand'},now+1,()=>0.5).state;
+  expect(s.ninjas).toHaveLength(6);
+  const gaara=s.ninjas[5]!;
+  const sakuraId=s.ninjas[2]!.id;
+  const done=executeGameAction(s,runtime(),{type:'team',id:gaara.id,slot:2},now+2);
+  expect(done.state.ninjas[2]?.id).toBe(gaara.id);
+  expect(done.state.ninjas[5]?.id).toBe(sakuraId);
+  expect(done.state.ninjas).toHaveLength(6);
+ });
+ it('evolves rarity through soul grades when medals are missing', () => {
+  const base={...createGameState(),items:{medal:0}};
+  const sakuraId=base.ninjas.find(n=>n.name==='Sakura')!.id;
+  const s={...base,ninjas:base.ninjas.map(n=>n.id===sakuraId?{...n,level:15,grade:12}:n)};
+  const done=executeGameAction(s,runtime(),{type:'evolve',id:sakuraId},now);
+  const sakura=done.state.ninjas.find(n=>n.id===sakuraId)!;
+  expect(sakura.rarity).toBe('SSR');
+  expect(sakura.grade).toBe(0);
+  expect(done.state.items?.medal).toBe(0);
+  expect(done.message).toContain('voie des âmes');
+ });
 });

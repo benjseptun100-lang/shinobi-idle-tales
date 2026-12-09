@@ -13,7 +13,7 @@ export const gameActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('achievement'), id: z.string().max(24) }).strict(),
   z.object({ type: z.literal('campaign-node'), id: z.number().int().positive() }).strict(),
   z.object({ type: z.literal('upgrade'), id: z.number().int().positive() }).strict(),
-  z.object({ type: z.literal('team'), id: z.number().int().positive() }).strict(),
+  z.object({ type: z.literal('team'), id: z.number().int().positive(), slot: z.number().int().min(0).max(3).optional() }).strict(),
   z.object({ type: z.literal('training'), key: z.enum(['strength', 'agility', 'spirit']) }).strict(),
   z.object({ type: z.literal('building'), key: z.enum(['dojo', 'forge', 'tower']) }).strict(),
   z.object({ type: z.literal('equip'), id: z.string().max(24) }).strict(),
@@ -83,9 +83,10 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
     }
     case 'team': {
       const index = state.ninjas.findIndex(n => n.id === action.id);
-      const first = state.ninjas[0]; const selected = state.ninjas[index];
-      if (index < 4 || !first || !selected) break;
-      const ninjas = [...state.ninjas]; ninjas[0] = selected; ninjas[index] = first; state = { ...state, ninjas }; break;
+      const slot = Math.max(0, Math.min(3, action.slot ?? 0));
+      const current = state.ninjas[slot]; const selected = state.ninjas[index];
+      if (index < 4 || !current || !selected || index === slot) break;
+      const ninjas = [...state.ninjas]; ninjas[slot] = selected; ninjas[index] = current; state = { ...state, ninjas }; break;
     }
     case 'training': state = startTraining(state, action.key); break;
     case 'building': state = improveBuilding(state, action.key); break;
@@ -152,8 +153,14 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
       const path = ninja ? evolutionPath(ninja) : null;
       if (!ninja || !path) { message = 'Éveil impossible pour ce shinobi.'; break; }
       const medals = state.items?.medal ?? 0;
+      const grade = ninja.grade ?? 0;
       if (ninja.level < path.level) { message = `Niveau ${path.level} requis pour l’éveil.`; break; }
-      if (medals < path.medals) { message = 'Médailles d’éveil insuffisantes.'; break; }
+      if (grade >= path.medals) {
+        state = { ...state, ninjas: state.ninjas.map(n => n.id === action.id ? { ...n, rarity: path.rarity, grade: grade - path.medals, power: Math.round(n.power * 1.5) } : n) };
+        message = `${ninja.name} s’éveille en ${path.rarity} par la voie des âmes !`;
+        break;
+      }
+      if (medals < path.medals) { message = 'Médailles ou paliers d’éveil insuffisants.'; break; }
       state = { ...state, items: { ...state.items, medal: medals - path.medals }, ninjas: state.ninjas.map(n => n.id === action.id ? { ...n, rarity: path.rarity, grade: (n.grade ?? 0) + 1, power: Math.round(n.power * 1.5) } : n) };
       message = `${ninja.name} s’éveille en ${path.rarity} !`;
       break;
