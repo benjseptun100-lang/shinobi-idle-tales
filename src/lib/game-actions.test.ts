@@ -130,4 +130,17 @@ describe('Verified connected game actions', () => {
   const locked=executeGameAction(s,runtime(),{type:'achievement',id:'wins-100'},now);
   expect(locked.state.gems).toBe(s.gems);
  });
+ it('serves chapter 4 and 5 finale data through the campaign', () => {
+  const node16=CAMPAIGN.find(n=>n.id===16);
+  expect(node16?.chapter).toBe(4);
+  const finale=CAMPAIGN.at(-1);
+  expect(finale?.id).toBe(25);
+  expect(finale?.boss).toBe(true);
+  expect(finale?.items?.medal).toBe(15);
+  const strong={...createGameState(),ninjas:createGameState().ninjas.map(n=>({...n,power:400000}))};
+  const prior={...strong,campaign:{progress:15}};
+  const done=executeGameAction(prior,runtime(),{type:'campaign-node',id:16},now);
+  expect(done.state.campaign?.progress).toBe(16);
+  expect(done.state.gold).toBe(prior.gold+node16?.gold);
+ });
 });

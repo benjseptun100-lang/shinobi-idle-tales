@@ -60,6 +60,16 @@ export const CAMPAIGN: CampaignNode[] = [
   { id: 13, name: 'Le Puits de Chakra', chapter: 3, need: 40000, gold: 4800, gems: 55 },
   { id: 14, name: 'Salle du Trône Brisé', chapter: 3, need: 47000, gold: 5400, gems: 60, items: { potion: 1 } },
   { id: 15, name: 'Le Renégat Masqué', chapter: 3, need: 55000, gold: 8000, gems: 120, items: { medal: 8, scroll: 2 }, boss: true },
+  { id: 16, name: 'Vallée des Cendres', chapter: 4, need: 63000, gold: 6000, gems: 65, items: { potion: 1 } },
+  { id: 17, name: 'Pont des Corbeaux', chapter: 4, need: 72000, gold: 6800, gems: 70 },
+  { id: 18, name: 'La Forge Silencieuse', chapter: 4, need: 82000, gold: 7600, gems: 75, items: { scroll: 2 } },
+  { id: 19, name: 'Escalier des Étoiles', chapter: 4, need: 95000, gold: 8800, gems: 85, items: { potion: 1 } },
+  { id: 20, name: 'La Guêpe Écarlate', chapter: 4, need: 110000, gold: 12000, gems: 150, items: { medal: 12 }, boss: true },
+  { id: 21, name: 'Dune de Sel Blanc', chapter: 5, need: 128000, gold: 9600, gems: 90 },
+  { id: 22, name: 'Le Temple Englouti', chapter: 5, need: 148000, gold: 10800, gems: 100, items: { scroll: 2 } },
+  { id: 23, name: 'Cratère de Minuit', chapter: 5, need: 170000, gold: 12000, gems: 110, items: { potion: 1 } },
+  { id: 24, name: 'Chambre des Mirages', chapter: 5, need: 195000, gold: 13500, gems: 120 },
+  { id: 25, name: 'Le Shōgun d’Argile', chapter: 5, need: 225000, gold: 20000, gems: 300, items: { medal: 15, scroll: 3 }, boss: true },
 ];
 export type SkillDef = { name: string; kanji: string; cost: number; mult: number; cd: number; minLevel: number };
 export const SKILLS: Record<string, SkillDef> = {
@@ -85,6 +95,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'upgrades-25', name: 'Maître du dojo', target: 25, metric: 'upgrades', gems: 80 },
   { id: 'campaign-5', name: 'Le Sanglier de Fer vaincu', target: 5, metric: 'campaign', gems: 100 },
   { id: 'campaign-15', name: 'Le Renégat Masqué vaincu', target: 15, metric: 'campaign', gems: 250 },
+  { id: 'campaign-25', name: 'Le Shōgun d’Argile vaincu', target: 25, metric: 'campaign', gems: 400 },
   { id: 'games-10', name: 'Dix défis du dojo', target: 10, metric: 'games', gems: 80 },
 ];
 export function achievementProgress(s: GameState, a: Achievement): number {
