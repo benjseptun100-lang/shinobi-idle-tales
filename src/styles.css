@@ -860,3 +860,368 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .ninja-card,
   .battle-controls button { transition: none !important; }
 }
+/* V7 — Direction artistique de référence : Shinobi Idle Chronicles
+   Palette forêt / obsidienne / bleu nuit / vermillon / chakra / or ancien.
+   Couche visuelle uniquement : aucune règle de jeu ni donnée de sauvegarde modifiée. */
+:root {
+  --background: oklch(0.135 0.018 248);
+  --foreground: oklch(0.955 0.012 88);
+  --card: oklch(0.19 0.018 245);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.17 0.02 248);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.79 0.145 78);
+  --primary-foreground: oklch(0.16 0.025 75);
+  --secondary: oklch(0.235 0.025 248);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.22 0.018 245);
+  --muted-foreground: oklch(0.69 0.022 225);
+  --accent: oklch(0.25 0.035 165);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.62 0.22 27);
+  --border: oklch(0.52 0.075 78 / 34%);
+  --input: oklch(0.52 0.075 78 / 28%);
+  --success: oklch(0.68 0.14 155);
+  --chakra: oklch(0.76 0.14 215);
+  --epic: oklch(0.68 0.19 300);
+  --hybrid-forest: oklch(0.28 0.065 158);
+  --hybrid-night: oklch(0.12 0.025 250);
+  --hybrid-gold-soft: oklch(0.84 0.12 82);
+  --hybrid-edge: oklch(0.72 0.105 78 / 42%);
+  --hybrid-panel: linear-gradient(145deg, oklch(0.205 0.025 245 / 97%), oklch(0.145 0.025 250 / 98%));
+  --hybrid-glow: 0 0 28px oklch(0.78 0.13 78 / 9%);
+  --hybrid-ember: oklch(0.66 0.21 28);
+  --scene-shade: linear-gradient(180deg, oklch(0.08 0.02 250 / 46%) 0%, transparent 30%, transparent 58%, oklch(0.09 0.025 250 / 96%) 100%);
+  --banner-shade: linear-gradient(90deg, oklch(0.10 0.025 250 / 97%), oklch(0.10 0.025 250 / 28%));
+}
+.dark {
+  --background: oklch(0.135 0.018 248);
+  --foreground: oklch(0.955 0.012 88);
+  --card: oklch(0.19 0.018 245);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.17 0.02 248);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.79 0.145 78);
+  --primary-foreground: oklch(0.16 0.025 75);
+  --secondary: oklch(0.235 0.025 248);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.22 0.018 245);
+  --muted-foreground: oklch(0.69 0.022 225);
+  --accent: oklch(0.25 0.035 165);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.62 0.22 27);
+  --border: oklch(0.52 0.075 78 / 34%);
+  --input: oklch(0.52 0.075 78 / 28%);
+  --success: oklch(0.68 0.14 155);
+  --chakra: oklch(0.76 0.14 215);
+  --epic: oklch(0.68 0.19 300);
+}
+
+/* Cadre général et atmosphère nocturne */
+html { background: var(--background); }
+body {
+  background:
+    radial-gradient(ellipse at 14% 0%, oklch(0.26 0.07 155 / 24%), transparent 34rem),
+    radial-gradient(ellipse at 92% 18%, oklch(0.27 0.08 250 / 24%), transparent 38rem),
+    linear-gradient(160deg, oklch(0.12 0.02 250), oklch(0.15 0.025 160) 55%, oklch(0.105 0.02 250));
+  background-attachment: fixed;
+}
+.game-shell { max-width: 1560px; padding-inline: clamp(12px, 2.4vw, 34px); }
+.game-content { padding-bottom: max(34px, env(safe-area-inset-bottom)); }
+.topbar {
+  min-height: 82px;
+  height: auto;
+  padding: 12px clamp(10px, 2vw, 28px);
+  background: linear-gradient(100deg, oklch(0.11 0.025 250 / 94%), oklch(0.16 0.035 160 / 91%), oklch(0.11 0.025 250 / 94%));
+  border: 1px solid oklch(0.7 0.11 78 / 24%);
+  border-top: 0;
+  border-radius: 0 0 15px 15px;
+}
+.brand { gap: 14px; }
+.brand-mark { width: 43px; height: 43px; color: var(--primary); }
+.brand-title {
+  font-size: clamp(27px, 3vw, 36px);
+  font-weight: 800;
+  letter-spacing: .075em;
+  background: linear-gradient(180deg, #fff4d5, #d6a94f 65%, #9d6c28);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 8px oklch(0.75 0.13 78 / 22%));
+}
+.brand-subtitle { color: oklch(0.82 0.08 78); letter-spacing: .24em; }
+.wallet { gap: 7px; }
+.wallet-unit {
+  border-color: oklch(0.72 0.11 78 / 35%);
+  background: linear-gradient(145deg, oklch(0.20 0.025 245 / 96%), oklch(0.12 0.02 250 / 96%));
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 5%);
+}
+.desktop-nav { gap: 3px; }
+.nav-button {
+  padding-inline: clamp(8px, 1vw, 15px);
+  font-weight: 650;
+  letter-spacing: .015em;
+}
+.nav-button[data-active=true] {
+  color: var(--primary);
+  background: linear-gradient(180deg, oklch(0.76 0.13 78 / 14%), oklch(0.76 0.13 78 / 3%));
+  box-shadow: inset 0 -2px 0 var(--primary);
+}
+.nav-button[data-active=true] svg { filter: drop-shadow(0 0 5px oklch(0.8 0.13 78 / 42%)); }
+
+/* Bandeau joueur et hiérarchie éditoriale */
+.player-strip {
+  border: 1px solid oklch(0.72 0.1 78 / 24%);
+  border-radius: 13px;
+  background: linear-gradient(110deg, oklch(0.17 0.035 160 / 86%), oklch(0.13 0.025 250 / 96%));
+  box-shadow: 0 12px 30px oklch(0.02 0.02 250 / 25%), inset 0 1px 0 oklch(1 0 0 / 4%);
+}
+.player-rank svg { color: var(--primary); }
+.player-xp progress { accent-color: var(--primary); }
+.welcome-row {
+  padding: clamp(15px, 2.2vw, 26px) 0;
+  align-items: end;
+}
+.eyebrow {
+  color: var(--hybrid-gold-soft);
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .19em;
+}
+.page-heading {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 4vw, 48px);
+  font-weight: 800;
+  letter-spacing: .025em;
+  line-height: .98;
+}
+.welcome-sub { color: oklch(0.78 0.025 225); }
+.power-chip {
+  border: 1px solid oklch(0.75 0.12 78 / 38%);
+  border-radius: 12px;
+  background: linear-gradient(145deg, oklch(0.22 0.045 160), oklch(0.13 0.025 250));
+  box-shadow: var(--hybrid-glow);
+}
+.power-chip svg { color: var(--primary); }
+
+/* Panneaux : finition obsidienne et filets or */
+.reward-card, .missions, .campaign-list, .character-panel, .village-panel,
+.world-map, .minigame-grid, .collection-grid, .summon-reveal,
+.game-modal, .sidebar, .npc-quest, .training-item, .building-detail {
+  border-color: var(--hybrid-edge);
+}
+.reward-card, .missions, .campaign-list, .character-panel, .village-panel,
+.world-map, .training-item, .building-detail {
+  background: var(--hybrid-panel);
+  box-shadow: 0 14px 36px oklch(0.025 0.02 250 / 28%), inset 0 1px 0 oklch(1 0 0 / 4%);
+}
+.section-heading {
+  border-bottom-color: oklch(0.74 0.11 78 / 34%);
+}
+.section-heading h2, .missions-header h2, .panel-heading {
+  font-family: var(--font-display);
+  font-size: clamp(19px, 2vw, 24px);
+  font-weight: 750;
+  letter-spacing: .035em;
+}
+.mission-item { border-bottom-color: oklch(0.7 0.1 78 / 17%); }
+.mission-icon {
+  color: var(--primary);
+  background: oklch(0.72 0.12 78 / 9%);
+  border-color: oklch(0.72 0.12 78 / 32%);
+}
+.claim-button {
+  background: linear-gradient(135deg, oklch(0.34 0.075 155), oklch(0.22 0.045 160));
+  border: 1px solid oklch(0.75 0.12 78 / 45%);
+}
+.ninja-card {
+  background: linear-gradient(155deg, oklch(0.22 0.03 245), oklch(0.13 0.025 250));
+  border: 1px solid oklch(0.73 0.11 78 / 30%);
+  box-shadow: 0 12px 28px oklch(0.02 0.02 250 / 28%);
+}
+.ninja-card::after { border-color: oklch(0.75 0.12 78 / 19%); }
+.ninja-card[data-active=true], .ninja-card:focus-visible {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px oklch(0.78 0.13 78 / 35%), 0 12px 30px oklch(0.02 0.02 250 / 35%);
+}
+.ninja-name { color: var(--foreground); }
+.ninja-power { color: var(--hybrid-gold-soft); }
+.rarity { border-color: oklch(0.76 0.12 78 / 38%); }
+
+/* Combat : rouge vermillon pour l'action, cyan et violet pour le chakra */
+.battle {
+  overflow: hidden;
+  border: 1px solid oklch(0.76 0.12 78 / 56%);
+  border-radius: 16px;
+  box-shadow: 0 20px 55px oklch(0.02 0.02 250 / 48%), 0 0 28px oklch(0.75 0.12 78 / 10%);
+}
+.battle::before {
+  inset: 7px;
+  border: 1px solid oklch(0.82 0.13 80 / 26%);
+  border-radius: 10px;
+}
+.battle-art { filter: saturate(1.08) contrast(1.04); }
+.battle-top, .battle-bottom { z-index: 2; }
+.battle-title { font-family: var(--font-display); letter-spacing: .04em; }
+.chapter-label { color: oklch(0.87 0.12 80); }
+.enemy-status {
+  border-color: oklch(0.78 0.14 28 / 48%);
+  background: oklch(0.10 0.025 250 / 84%);
+}
+.health-track { height: 7px; }
+.health-value {
+  background: linear-gradient(90deg, oklch(0.58 0.21 28), oklch(0.69 0.20 25), oklch(0.78 0.16 75));
+}
+.battle-controls .manual-strike {
+  background: linear-gradient(135deg, oklch(0.62 0.22 28), oklch(0.48 0.19 26));
+  border: 1px solid oklch(0.82 0.14 65 / 65%);
+  color: white;
+}
+.battle-controls .battle-action {
+  background: linear-gradient(135deg, oklch(0.62 0.18 300), oklch(0.46 0.16 270));
+  border: 1px solid oklch(0.78 0.14 300 / 62%);
+  color: white;
+}
+.battle-controls .skill-button {
+  border-color: oklch(0.76 0.14 215 / 55%);
+  background: linear-gradient(145deg, oklch(0.24 0.06 220), oklch(0.15 0.03 245));
+  color: oklch(0.86 0.11 215);
+}
+.chakra-orb {
+  filter: drop-shadow(0 0 12px oklch(0.76 0.14 215 / 70%));
+}
+.text-chakra { color: oklch(0.82 0.13 215) !important; }
+.grade-chip { color: oklch(0.84 0.13 300); }
+
+/* Invocation : portail de chakra violet, accent cyan */
+.summon-banner {
+  border: 1px solid oklch(0.75 0.13 300 / 45%);
+  background: linear-gradient(135deg, oklch(0.18 0.045 285), oklch(0.12 0.025 250));
+}
+.summon-banner::after {
+  background: linear-gradient(90deg, oklch(0.10 0.025 250 / 97%) 0%, oklch(0.12 0.025 270 / 80%) 42%, transparent 100%);
+}
+.summon-banner h3 { color: oklch(0.92 0.07 300); }
+.summon-reveal {
+  border: 1px solid oklch(0.75 0.14 300 / 55%);
+  background: radial-gradient(ellipse at 50% 20%, oklch(0.36 0.14 300 / 28%), transparent 55%), var(--hybrid-panel);
+}
+
+/* Village et carte : conserver les illustrations originales */
+.village-map {
+  border: 1px solid oklch(0.74 0.11 78 / 46%);
+  border-radius: 14px;
+  box-shadow: 0 18px 42px oklch(0.02 0.02 250 / 40%);
+}
+.map-marker {
+  border: 1px solid oklch(0.83 0.13 78 / 68%);
+  background: linear-gradient(145deg, oklch(0.17 0.035 250 / 96%), oklch(0.12 0.025 250 / 96%));
+  color: var(--foreground);
+  box-shadow: 0 5px 16px oklch(0.02 0.02 250 / 45%), inset 0 1px 0 oklch(1 0 0 / 10%);
+}
+.map-marker[data-selected=true] {
+  border-color: var(--primary);
+  color: var(--primary);
+  box-shadow: 0 0 18px oklch(0.78 0.13 78 / 25%);
+}
+.building-detail { border: 1px solid var(--hybrid-edge); border-radius: 13px; }
+.world-map svg { filter: drop-shadow(0 10px 24px oklch(0.02 0.02 250 / 25%)); }
+.zone-trail { stroke: oklch(0.78 0.13 78 / 42%); }
+
+/* Boutons communs et accessibilité */
+button, [role="button"] { touch-action: manipulation; }
+button:not(:disabled) { transition: filter .16s ease, transform .16s ease, box-shadow .16s ease; }
+button:active:not(:disabled) { transform: scale(.985); }
+button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--chakra);
+  outline-offset: 3px;
+}
+button:disabled { filter: saturate(.55); }
+.footer { border-top-color: oklch(0.72 0.1 78 / 22%); }
+
+/* Responsive : navigation et zones tactiles confortables */
+@media (max-width: 1050px) {
+  .game-shell { padding-inline: 14px; }
+  .topbar { flex-wrap: wrap; gap: 8px 14px; }
+  .desktop-nav { order: 3; width: 100%; justify-content: center; overflow-x: auto; min-height: 48px; }
+  .nav-button { min-height: 44px; flex: 0 0 auto; }
+}
+@media (max-width: 700px) {
+  .game-shell { padding-inline: 10px; }
+  .topbar { padding: 10px 10px 7px; border-radius: 0 0 12px 12px; }
+  .brand-mark { width: 34px; height: 34px; }
+  .brand-title { font-size: 27px; }
+  .brand-subtitle { font-size: 8px; }
+  .wallet { gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+  .wallet-unit { padding: 5px 7px; font-size: 11px; }
+  .desktop-nav {
+    justify-content: flex-start;
+    gap: 2px;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .desktop-nav::-webkit-scrollbar { display: none; }
+  .nav-button { padding-inline: 10px; font-size: 11px; }
+  .player-strip { padding: 10px; }
+  .welcome-row { align-items: flex-start; gap: 12px; }
+  .page-heading { font-size: clamp(27px, 8vw, 36px); }
+  .power-chip { flex: 0 0 auto; padding: 8px 10px; }
+  .battle { min-height: 390px; }
+  .battle-controls { gap: 6px; }
+  .battle-controls button { min-height: 42px; }
+  .enemy-status { width: min(58%, 190px); }
+  .reward-card, .missions { padding: 14px; }
+  .ninja-card { min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* V7.1 — Finition mobile et interactions tactiles, sans toucher au gameplay. */
+:root {
+  --hybrid-focus: color-mix(in oklch, var(--chakra) 82%, var(--foreground));
+}
+
+.game-shell {
+  min-height: 100dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+button, a, [role="button"] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--hybrid-focus);
+  outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+  .game-content {
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+  .battle-controls button,
+  .mobile-nav .nav-button {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .battle-controls button,
+  .nav-button,
+  .ninja-card {
+    transition-duration: .01ms !important;
+  }
+}
+
