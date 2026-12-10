@@ -563,295 +563,249 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .map-village text { fill: var(--primary); font-size: 16px; font-weight: 700; text-anchor: middle; }
 .map-village .zone-sub { text-anchor: middle; }
 .hunt-chip rect { fill: color-mix(in oklch, var(--card) 92%, transparent); stroke: var(--border); }
-.hunt-chip text { font-size: 10px; fill: var(--muted-foreground); 
-                
---- a/src/styles.css
-+++ b/src/styles.css
-@@ -621,18 +621,18 @@
- @media (max-width: 600px) { .pwa-install-card { right: 10px; bottom: calc(78px + env(safe-area-inset-bottom)); width: calc(100vw - 20px); gap: 9px; padding: 11px 36px 11px 10px; } .pwa-install-icon { width: 35px; height: 35px; } .pwa-install-copy strong { font-size: 15px; } .pwa-install-copy span, .pwa-install-copy small { font-size: 9px; } .pwa-install-action { padding: 0 8px; font-size: 10px; } }
- 
- 
--/* V6 — finition premium hybride : forêt, or ancien et profondeur nocturne.
--   Cette couche ne remplace aucune illustration ni aucun composant fonctionnel. */
-+/* V6 — Finition hybride premium, adaptée aux tokens du dépôt actuel.
-+   Couche strictement visuelle : aucune règle de gameplay ou donnée modifiée. */
- :root {
-   --hybrid-gold-soft: color-mix(in oklch, var(--primary) 62%, var(--foreground));
-   --hybrid-edge: color-mix(in oklch, var(--primary) 34%, var(--border));
-   --hybrid-panel: linear-gradient(145deg,
--    color-mix(in oklch, var(--card) 94%, var(--night)),
--    color-mix(in oklch, var(--background) 96%, var(--night)));
-+    color-mix(in oklch, var(--card) 94%, var(--background)),
-+    color-mix(in oklch, var(--background) 96%, var(--card)));
-   --hybrid-glow: 0 0 26px color-mix(in oklch, var(--primary) 10%, transparent);
--}
--
--/* Fond discret : la scène reste prioritaire et les textes conservent leur contraste. */
-+  --hybrid-ember: color-mix(in oklch, var(--destructive) 76%, var(--primary));
-+}
-+
- .game-shell {
-   position: relative;
-   isolation: isolate;
-@@ -643,11 +643,10 @@
-   inset: 0;
-   z-index: -1;
-   pointer-events: none;
--  opacity: .42;
-+  opacity: .35;
-   background:
-     radial-gradient(ellipse at 12% 8%, color-mix(in oklch, var(--success) 10%, transparent), transparent 38%),
--    radial-gradient(ellipse at 88% 18%, color-mix(in oklch, var(--chakra) 8%, transparent), transparent 34%),
--    linear-gradient(135deg, transparent 0 48%, color-mix(in oklch, var(--primary) 2%, transparent) 48.1% 48.3%, transparent 48.4%);
-+    radial-gradient(ellipse at 88% 18%, color-mix(in oklch, var(--chakra) 8%, transparent), transparent 34%);
- }
- 
- .topbar {
-@@ -674,19 +673,15 @@
-   letter-spacing: .045em;
-   text-shadow: 0 2px 18px color-mix(in oklch, var(--primary) 13%, transparent);
- }
--.brand-subtitle {
--  letter-spacing: .2em;
--}
-+.brand-subtitle { letter-spacing: .2em; }
- .wallet-unit {
-   padding: 7px 10px;
-   border: 1px solid color-mix(in oklch, var(--primary) 16%, transparent);
-   border-radius: 999px;
--  background: color-mix(in oklch, var(--night) 44%, transparent);
--}
--
--.nav-button {
--  transition: color .18s ease, background-color .18s ease;
--}
-+  background: color-mix(in oklch, var(--background) 72%, transparent);
-+}
-+
-+.nav-button { transition: color .18s ease, background-color .18s ease; }
- .nav-button[data-active=true] {
-   background: linear-gradient(180deg, color-mix(in oklch, var(--primary) 8%, transparent), transparent);
- }
-@@ -696,16 +691,12 @@
-   outline: 2px solid var(--chakra);
-   outline-offset: 3px;
- }
--
- .page-heading {
-   letter-spacing: .012em;
--  text-shadow: 0 3px 22px color-mix(in oklch, var(--night) 65%, transparent);
--}
--.eyebrow {
--  letter-spacing: .18em;
--}
--
--/* Arène : cadre fin et vignette cinématique, sans flash ni animation permanente. */
-+  text-shadow: 0 3px 22px color-mix(in oklch, var(--background) 65%, transparent);
-+}
-+.eyebrow { letter-spacing: .18em; }
-+
- .battle {
-   border-radius: 15px;
-   border-color: color-mix(in oklch, var(--primary) 42%, var(--border));
-@@ -714,15 +705,6 @@
-     0 18px 46px oklch(0.03 0.02 255 / 28%),
-     var(--hybrid-glow);
- }
--.battle::before {
--  content: "";
--  position: absolute;
--  z-index: 1;
--  inset: 8px;
--  border: 1px solid color-mix(in oklch, var(--primary) 18%, transparent);
--  border-radius: 9px;
--  pointer-events: none;
--}
- .battle-top,
- .battle-bottom {
-   text-shadow: 0 2px 12px oklch(0.02 0.01 250 / 75%);
-@@ -731,47 +713,37 @@
-   padding: 9px 10px 10px;
-   border: 1px solid color-mix(in oklch, var(--primary) 30%, transparent);
-   border-radius: 9px;
--  background: color-mix(in oklch, var(--night) 72%, transparent);
-+  background: color-mix(in oklch, var(--background) 78%, transparent);
-   backdrop-filter: blur(8px);
- }
- .health-track {
-   height: 6px;
-   border: 1px solid color-mix(in oklch, var(--foreground) 12%, transparent);
--  background: oklch(0.12 0.02 260 / 85%);
-+  background: color-mix(in oklch, var(--background) 85%, var(--card));
- }
- .health-value {
--  background: linear-gradient(90deg, oklch(0.57 0.18 28), oklch(0.72 0.16 34));
--  box-shadow: 0 0 10px color-mix(in oklch, var(--ember) 34%, transparent);
--}
--.battle-progress {
--  text-shadow: 0 2px 8px oklch(0.02 0.01 250 / 70%);
--}
--.stage-dot {
--  height: 4px;
--  border-radius: 99px;
--}
--.stage-dot.done {
--  box-shadow: 0 0 8px color-mix(in oklch, var(--primary) 32%, transparent);
--}
-+  background: linear-gradient(90deg, color-mix(in oklch, var(--destructive) 80%, var(--primary)), var(--hybrid-ember));
-+  box-shadow: 0 0 10px color-mix(in oklch, var(--destructive) 34%, transparent);
-+}
-+.battle-progress { text-shadow: 0 2px 8px oklch(0.02 0.01 250 / 70%); }
-+.stage-dot { height: 4px; border-radius: 99px; }
-+.stage-dot.done { box-shadow: 0 0 8px color-mix(in oklch, var(--primary) 32%, transparent); }
- .battle-controls button {
-   border-radius: 9px;
-   transition: transform .16s ease, border-color .16s ease, filter .16s ease;
- }
--.battle-controls button:active {
--  transform: translateY(1px) scale(.985);
--}
-+.battle-controls button:active { transform: translateY(1px) scale(.985); }
- .battle-controls .battle-action {
--  border: 1px solid color-mix(in oklch, var(--primary) 58%, var(--ember));
--  background: linear-gradient(135deg, var(--primary), oklch(0.7 0.15 55));
-+  border: 1px solid color-mix(in oklch, var(--primary) 58%, var(--destructive));
-+  background: linear-gradient(135deg, var(--primary), color-mix(in oklch, var(--primary) 72%, var(--destructive)));
-   color: var(--primary-foreground);
--  box-shadow: 0 7px 20px color-mix(in oklch, var(--ember) 18%, transparent);
-+  box-shadow: 0 7px 20px color-mix(in oklch, var(--destructive) 18%, transparent);
- }
- .battle-controls .manual-strike {
-   border-color: color-mix(in oklch, var(--chakra) 35%, var(--border));
--  background: color-mix(in oklch, var(--night) 76%, var(--card));
--}
--
--/* Cartes de ninjas : portraits existants intacts, écrin plus travaillé. */
-+  background: color-mix(in oklch, var(--background) 76%, var(--card));
-+}
-+
- .ninja-card {
-   border-radius: 11px;
-   border-color: color-mix(in oklch, var(--primary) 24%, var(--border));
-@@ -779,27 +751,15 @@
-   box-shadow: 0 10px 28px oklch(0.025 0.02 255 / 25%);
-   transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
- }
--.ninja-card::after {
--  content: "";
--  position: absolute;
--  inset: 6px;
--  border: 1px solid color-mix(in oklch, var(--primary) 15%, transparent);
--  border-radius: 6px;
--  pointer-events: none;
--}
- .ninja-card:hover {
--  border-color: color-mix(in oklch, var(--primary) 72%, var(--ember));
-+  border-color: color-mix(in oklch, var(--primary) 72%, var(--destructive));
-   box-shadow: 0 14px 34px oklch(0.025 0.02 255 / 32%), 0 0 22px color-mix(in oklch, var(--primary) 9%, transparent);
- }
- .ninja-info {
--  background: linear-gradient(180deg, color-mix(in oklch, var(--card) 96%, var(--night)), var(--card));
--}
--.ninja-name {
--  letter-spacing: .015em;
--}
--.ninja-power {
--  color: var(--hybrid-gold-soft);
--}
-+  background: linear-gradient(180deg, color-mix(in oklch, var(--card) 96%, var(--background)), var(--card));
-+}
-+.ninja-name { letter-spacing: .015em; }
-+.ninja-power { color: var(--hybrid-gold-soft); }
- .rarity {
-   border: 1px solid color-mix(in oklch, var(--primary) 30%, transparent);
-   border-radius: 999px;
-@@ -817,42 +777,31 @@
-   background: var(--hybrid-panel);
-   box-shadow: 0 12px 30px oklch(0.025 0.02 255 / 22%);
- }
--.panel-heading {
--  letter-spacing: .015em;
--}
--.idle-clock {
--  padding: 12px 0 15px;
--}
--.loot-row {
--  gap: 7px;
--}
-+.panel-heading { letter-spacing: .015em; }
-+.idle-clock { padding: 12px 0 15px; }
-+.loot-row { gap: 7px; }
- .loot-item {
-   min-width: 0;
-   padding: 10px 7px;
-   border: 1px solid color-mix(in oklch, var(--primary) 14%, transparent);
-   border-radius: 9px;
--  background: color-mix(in oklch, var(--night) 45%, transparent);
-+  background: color-mix(in oklch, var(--background) 45%, transparent);
- }
- .claim-button {
-   border-radius: 9px;
-   box-shadow: 0 6px 18px color-mix(in oklch, var(--primary) 13%, transparent);
- }
--.mission-item {
--  border-bottom-color: color-mix(in oklch, var(--primary) 16%, var(--border));
--}
-+.mission-item { border-bottom-color: color-mix(in oklch, var(--primary) 16%, var(--border)); }
- .mission-icon {
-   border: 1px solid color-mix(in oklch, var(--primary) 26%, transparent);
-   border-radius: 9px;
--  background: color-mix(in oklch, var(--primary) 8%, var(--night));
--}
--
-+  background: color-mix(in oklch, var(--primary) 8%, var(--background));
-+}
- .section-heading {
-   padding-bottom: 9px;
-   border-bottom: 1px solid color-mix(in oklch, var(--primary) 22%, transparent);
- }
--.section-heading h2 {
--  letter-spacing: .015em;
--}
-+.section-heading h2 { letter-spacing: .015em; }
- .summon-banner {
-   border: 1px solid var(--hybrid-edge);
-   border-radius: 13px;
-@@ -860,23 +809,20 @@
- }
- .summon-banner::after {
-   background: linear-gradient(90deg,
--    oklch(0.1 0.02 164 / 98%) 0%,
--    oklch(0.1 0.02 164 / 84%) 38%,
--    oklch(0.1 0.02 258 / 25%) 100%);
--}
--.summon-banner h3 {
--  text-shadow: 0 2px 16px oklch(0.02 0.01 250 / 80%);
--}
-+    color-mix(in oklch, var(--background) 98%, var(--card)) 0%,
-+    color-mix(in oklch, var(--background) 84%, transparent) 38%,
-+    color-mix(in oklch, var(--background) 25%, transparent) 100%);
-+}
-+.summon-banner h3 { text-shadow: 0 2px 16px oklch(0.02 0.01 250 / 80%); }
- .footer {
-   padding-top: 15px;
-   border-top: 1px solid color-mix(in oklch, var(--primary) 18%, var(--border));
- }
- 
--/* Navigation mobile plus nette, avec zones tactiles confortables et safe-area. */
- @media (max-width: 900px) {
-   .mobile-nav {
-     border-top-color: color-mix(in oklch, var(--primary) 32%, var(--border));
--    background: color-mix(in oklch, var(--background) 93%, var(--night));
-+    background: color-mix(in oklch, var(--background) 93%, var(--card));
-     backdrop-filter: blur(18px);
-     box-shadow: 0 -10px 30px oklch(0.02 0.02 255 / 25%);
-     padding-bottom: calc(8px + env(safe-area-inset-bottom));
-@@ -891,7 +837,6 @@
-   .topbar::after { left: 16px; right: 16px; }
-   .wallet-unit { padding: 6px 8px; }
-   .battle { border-radius: 13px; }
--  .battle::before { inset: 6px; }
-   .enemy-status { width: min(42%, 150px); right: 8%; }
-   .reward-card { padding: 16px; }
-   .summon-banner { border-width: 1px; border-radius: 11px; }
+.hunt-chip text { font-size: 10px; fill: var(--muted-foreground); }
+
+/* V6 — Finition premium hybride : forêt, or ancien et profondeur nocturne */
+:root {
+  --hybrid-gold-soft: color-mix(in oklch, var(--primary) 62%, var(--foreground));
+  --hybrid-edge: color-mix(in oklch, var(--primary) 34%, var(--border));
+  --hybrid-panel: linear-gradient(145deg,
+    color-mix(in oklch, var(--card) 94%, var(--background)),
+    color-mix(in oklch, var(--background) 96%, var(--card)));
+  --hybrid-glow: 0 0 26px color-mix(in oklch, var(--primary) 10%, transparent);
+  --hybrid-ember: color-mix(in oklch, var(--destructive) 76%, var(--primary));
 }
+
+/* Fond discret avec profondeur cinématique */
+.game-shell {
+  position: relative;
+  isolation: isolate;
+}
+.game-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .35;
+  background:
+    radial-gradient(ellipse at 12% 8%, color-mix(in oklch, var(--success) 10%, transparent), transparent 38%),
+    radial-gradient(ellipse at 88% 18%, color-mix(in oklch, var(--chakra) 8%, transparent), transparent 34%);
+}
+
+.topbar {
+  position: relative;
+  border-bottom-color: var(--hybrid-edge);
+  box-shadow: 0 8px 28px oklch(0.03 0.02 255 / 18%);
+  backdrop-filter: blur(18px);
+}
+.topbar::after {
+  content: "";
+  position: absolute;
+  left: 38px;
+  right: 38px;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--hybrid-gold-soft), color-mix(in oklch, var(--chakra) 45%, transparent), transparent);
+  opacity: .7;
+  pointer-events: none;
+}
+.brand-mark {
+  filter: drop-shadow(0 0 8px color-mix(in oklch, var(--primary) 35%, transparent));
+}
+.brand-title {
+  letter-spacing: .045em;
+  text-shadow: 0 2px 18px color-mix(in oklch, var(--primary) 13%, transparent);
+}
+.brand-subtitle {
+  letter-spacing: .2em;
+}
+.wallet-unit {
+  padding: 7px 10px;
+  border: 1px solid color-mix(in oklch, var(--primary) 16%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--background) 72%, transparent);
+}
+
+.nav-button {
+  transition: color .18s ease, background-color .18s ease;
+}
+.nav-button[data-active=true] {
+  background: linear-gradient(180deg, color-mix(in oklch, var(--primary) 8%, transparent), transparent);
+}
+.nav-button:focus-visible,
+.ninja-card:focus-visible,
+.battle-controls button:focus-visible {
+  outline: 2px solid var(--chakra);
+  outline-offset: 3px;
+}
+
+.page-heading {
+  letter-spacing: .012em;
+  text-shadow: 0 3px 22px color-mix(in oklch, var(--background) 65%, transparent);
+}
+.eyebrow {
+  letter-spacing: .18em;
+}
+
+/* Arène de combat : cadre fin et vignette cinématique */
+.battle {
+  border-radius: 15px;
+  border-color: color-mix(in oklch, var(--primary) 42%, var(--border));
+  box-shadow:
+    inset 0 0 0 1px oklch(0.08 0.02 255 / 35%),
+    0 18px 46px oklch(0.03 0.02 255 / 28%),
+    var(--hybrid-glow);
+}
+.battle::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 8px;
+  border: 1px solid color-mix(in oklch, var(--primary) 18%, transparent);
+  border-radius: 9px;
+  pointer-events: none;
+}
+.battle-top,
+.battle-bottom {
+  text-shadow: 0 2px 12px oklch(0.02 0.01 250 / 75%);
+}
+.enemy-status {
+  padding: 9px 10px 10px;
+  border: 1px solid color-mix(in oklch, var(--primary) 30%, transparent);
+  border-radius: 9px;
+  background: color-mix(in oklch, var(--background) 78%, transparent);
+  backdrop-filter: blur(8px);
+}
+.health-track {
+  height: 6px;
+  border: 1px solid color-mix(in oklch, var(--foreground) 12%, transparent);
+  background: color-mix(in oklch, var(--background) 85%, var(--card));
+}
+.health-value {
+  background: linear-gradient(90deg, color-mix(in oklch, var(--destructive) 80%, var(--primary)), var(--hybrid-ember));
+  box-shadow: 0 0 10px color-mix(in oklch, var(--destructive) 34%, transparent);
+}
+.battle-progress {
+  text-shadow: 0 2px 8px oklch(0.02 0.01 250 / 70%);
+}
+.stage-dot {
+  height: 4px;
+  border-radius: 99px;
+}
+.stage-dot.done {
+  box-shadow: 0 0 8px color-mix(in oklch, var(--primary) 32%, transparent);
+}
+.battle-controls button {
+  border-radius: 9px;
+  transition: transform .16s ease, border-color .16s ease, filter .16s ease;
+}
+.battle-controls button:active {
+  transform: translateY(1px) scale(.985);
+}
+.battle-controls .battle-action {
+  border: 1px solid color-mix(in oklch, var(--primary) 58%, var(--destructive));
+  background: linear-gradient(135deg, var(--primary), color-mix(in oklch, var(--primary) 72%, var(--destructive)));
+  color: var(--primary-foreground);
+  box-shadow: 0 7px 20px color-mix(in oklch, var(--destructive) 18%, transparent);
+}
+.battle-controls .manual-strike {
+  border-color: color-mix(in oklch, var(--chakra) 35%, var(--border));
+  background: color-mix(in oklch, var(--background) 76%, var(--card));
+}
+
+/* Cartes de ninjas : conservation des portraits et cadre or ancien */
+.ninja-card {
+  border-radius: 11px;
+  border-color: color-mix(in oklch, var(--primary) 24%, var(--border));
+  background: var(--hybrid-panel);
+  box-shadow: 0 10px 28px oklch(0.025 0.02 255 / 25%);
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.ninja-card::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid color-mix(in oklch, var(--primary) 15%, transparent);
+  border-radius: 6px;
+  pointer-events: none;
+}
+.ninja-card:hover {
+  border-color: color-mix(in oklch, var(--primary) 72%, var(--destructive));
+  box-shadow: 0 14px 34px oklch(0.025 0.02 255 / 32%), 0 0 22px color-mix(in oklch, var(--primary) 9%, transparent);
+}
+.ninja-info {
+  background: linear-gradient(180deg, color-mix(in oklch, var(--card) 96%, var(--background)), var(--card));
+}
+.ninja-name {
+  letter-spacing: .015em;
+}
+.ninja-power {
+  color: var(--hybrid-gold-soft);
+}
+.rarity {
+  border: 1px solid color-mix(in oklch, var(--primary) 30%, transparent);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+}
+.element-icon {
+  border: 1px solid color-mix(in oklch, var(--chakra) 34%, transparent);
+  box-shadow: 0 3px 12px oklch(0.02 0.01 250 / 35%);
+}
+
+.reward-card {
+  border: 1px solid var(--hybrid-edge);
+  border-radius: 13px;
+  padding: 20px;
+  background: var(--hybrid-panel);
+  box-shadow: 0 12px 30px oklch(0.025 0.02 255 / 22%);
+}
+.panel-heading {
+  letter-spacing: .015em;
+}
+.idle-clock {
+  padding: 12px 0 15px;
+}
+.loot-row {
+  gap: 7px;
+}
+.loot-item {
+  min-width: 0;
+  padding: 10px 7px;
+  border: 1px solid color-mix(in oklch, var(--primary) 14%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--background) 45%, transparent);
+}
+.claim-button {
+  border-radius: 9px;
+  box-shadow: 0 6px 18px color-mix(in oklch, var(--primary) 13%, transparent);
+}
+.mission-item {
+  border-bottom-color: color-mix(in oklch, var(--primary) 16%, var(--border));
+}
+.mission-icon {
+  border: 1px solid color-mix(in oklch, var(--primary) 26%, transparent);
+  border-radius: 9px;
+  background: color-mix(in oklch, var(--primary) 8%, var(--background));
+}
+
+.section-heading {
+  padding-bottom: 9px;
+  border-bottom: 1px solid color-mix(in oklch, var(--primary) 22%, transparent);
+}
+.section-heading h2 {
+  letter-spacing: .015em;
+}
+.summon-banner {
+  border: 1px solid var(--hybrid-edge);
+  border-radius: 13px;
+  box-shadow: 0 12px 34px oklch(0.025 0.02 255 / 22%);
+}
+.summon-banner::after {
+  background: linear-gradient(90deg,
+    color-mix(in oklch, var(--background) 98%, var(--card)) 0%,
+    color-mix(in oklch, var(--background) 84%, transparent) 38%,
+    color-mix(in oklch, var(--background) 25%, transparent) 100%);
+}
+.summon-banner h3 {
+  text-shadow: 0 2px 16px oklch(0.
