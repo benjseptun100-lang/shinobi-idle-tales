@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CAMPAIGN, SKILLS, createGameState, stageReward } from './game';
 import { createActionRuntime, executeGameAction, gameActionSchema } from './game-actions';
+import { idleTick } from './rpg';
 const now = Date.parse('2026-12-03T09:00:00Z');
 const runtime = () => ({ ...createActionRuntime(now), auto: false });
 describe('Verified connected game actions', () => {
@@ -228,5 +229,19 @@ describe('Verified connected game actions', () => {
   const done=executeGameAction(s,runtime(),{type:'team',id:1,slot:2},now);
   expect(done.state.ninjas[0]?.name).toBe('Sakura');
   expect(done.state.ninjas[2]?.name).toBe('Naruto');
+ });
+ it('seals roaming spirits and captures rogue pupils through the hunt order', () => {
+  const s=createGameState();
+  const strong={...s,ninjas:s.ninjas.map(n=>({...n,power:200000}))};
+  const first=executeGameAction(strong,runtime(),{type:'hunt-spirit',id:'enka'},now);
+  expect(first.state.hunts?.spirits).toEqual(['enka']);
+  expect(first.state.gems).toBe(s.gems+80);
+  const skip=executeGameAction(strong,runtime(),{type:'hunt-spirit',id:'raika'},now);
+  expect(skip.message).toContain('précédent');
+  const rogue=executeGameAction(first.state,runtime(),{type:'hunt-rogue',id:'reiko'},now);
+  expect(rogue.state.hunts?.rogues).toEqual(['reiko']);
+  expect(rogue.message).toContain('Prunelle Panoptique');
+  const fed=idleTick(rogue.state,10);
+  expect(fed.idleChakra).toBe(12);
  });
 });

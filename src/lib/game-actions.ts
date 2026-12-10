@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ACHIEVEMENTS, CAMPAIGN, PITY_THRESHOLD, SKILLS, TRAIN_CHAKRA_COST, achievementProgress, challengeMet, challengeText, claimLoot, createGameState, evolutionPath, guildBossPower, resolveAttack, stageReward, summonFromPool, upgradeNinja, type GameState } from './game';
+import { ACHIEVEMENTS, CAMPAIGN, PITY_THRESHOLD, SKILLS, TRAIN_CHAKRA_COST, achievementProgress, challengeMet, challengeText, claimLoot, createGameState, evolutionPath, guildBossPower, resolveAttack, ROGUES, SPIRITS, stageReward, summonFromPool, upgradeNinja, type GameState } from './game';
 import { claimDaily, claimNpcQuest, equipItem, idleTick, improveBuilding, playerPower, resetDaily, rewardGame, startTraining, tradeNpc } from './rpg';
 
 const empty = <T extends string>(type: T) => z.object({ type: z.literal(type) }).strict();
@@ -16,13 +16,15 @@ export const gameActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('upgrade'), id: z.number().int().positive() }).strict(),
   z.object({ type: z.literal('team'), id: z.number().int().positive(), slot: z.number().int().min(0).max(3).optional() }).strict(),
   z.object({ type: z.literal('training'), key: z.enum(['strength', 'agility', 'spirit']) }).strict(),
-  z.object({ type: z.literal('building'), key: z.enum(['dojo', 'forge', 'tower']) }).strict(),
+  z.object({ type: z.literal('building'), key: z.enum(['dojo', 'forge', 'tower', 'grenier', 'bibliotheque', 'sanctuaire']) }).strict(),
   z.object({ type: z.literal('equip'), id: z.string().max(24) }).strict(),
   z.object({ type: z.literal('npc-trade'), id: z.string().max(24), sell: z.boolean() }).strict(),
   z.object({ type: z.literal('quest'), id: z.enum(['iruka', 'tenten', 'lee', 'tsunade', 'kakashi']) }).strict(),
   z.object({ type: z.literal('profile'), profile: z.object({ codename: z.string().max(24), title: z.string().max(40).refine(value => ['Genin prometteur', 'Maître du chakra', 'Héros du village', 'Ombre légendaire'].includes(value)), emblem: z.enum(['leaf', 'flame', 'moon']), accent: z.enum(['gold', 'cyan', 'green']) }).strict() }).strict(),
   empty('reflex-start'), empty('reflex-hit'), empty('seal'), empty('memory-start'), empty('aim-start'), empty('aim-shot'),
   z.object({ type: z.literal('memory-tap'), sign: z.number().int().min(0).max(3) }).strict(),
+  z.object({ type: z.literal('hunt-spirit'), id: z.string().max(12) }).strict(),
+  z.object({ type: z.literal('hunt-rogue'), id: z.string().max(12) }).strict(),
 ]);
 export type GameAction = z.infer<typeof gameActionSchema>;
 export type ActionRuntime = {
@@ -145,7 +147,7 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
       if (now - runtime.skillAt < def.cd) { message = 'Jutsu en recharge.'; break; }
       if (state.chakra < def.cost) { message = 'Chakra insuffisant.'; break; }
       runtime.skillAt = now;
-      state = resolveAttack({ ...state, chakra: state.chakra - def.cost }, false, marketPower, def.mult);
+      state = resolveAttack({ ...state, chakra: state.chakra - def.cost }, false, marketPower, def.mult * (state.hunts?.rogues.includes('genno') ? 1.2 : 1));
       message = `${def.kanji} ${def.name} !`;
       break;
     }
@@ -234,6 +236,35 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
       const medals = 2 + Math.floor(level / 3);
       state = { ...state, gems: state.gems + gems, gold: state.gold + stageReward(state.stage) * 5, items: { ...state.items, medal: (state.items?.medal ?? 0) + medals }, guildBosses: (state.guildBosses ?? 0) + 1, guildBossKey: key, rpg: { ...state.rpg, xp: state.rpg.xp + 150 } };
       message = `Boss de guilde vaincu · Niveau ${level} · +${gems} gemmes et +${medals} médailles !`;
+      break;
+    }
+    case 'hunt-spirit': {
+      const spirit = SPIRITS.find(s => s.id === action.id);
+      if (!spirit) break;
+      const sealed = state.hunts?.spirits ?? [];
+      const index = SPIRITS.findIndex(s => s.id === action.id);
+      if (sealed.includes(spirit.id)) { message = 'Cet esprit est déjà scellé.'; break; }
+      if (index > 0 && !sealed.includes(SPIRITS[index - 1].id)) { message = 'Scellez d’abord l’esprit précédent.'; break; }
+      const need = Math.round(spirit.power * (1 - 0.06 * sealed.length));
+      const teamPower = state.ninjas.slice(0, 4).reduce((sum, n) => sum + n.power, playerPower(state.rpg)) + Math.max(0, marketPower);
+      if (teamPower < need) { message = spirit.name + ' vous échappe · Puissance requise : ' + need + '.'; break; }
+      state = { ...state, gems: state.gems + spirit.gems, gold: state.gold + 5000 * (index + 1), items: { ...state.items, medal: (state.items?.medal ?? 0) + spirit.medals }, hunts: { spirits: [...sealed, spirit.id], rogues: state.hunts?.rogues ?? [] }, rpg: { ...state.rpg, xp: state.rpg.xp + 150 } };
+      message = spirit.kanji + ' ' + spirit.name + ' scellé · +' + spirit.gems + ' gemmes et +' + spirit.medals + ' médailles !';
+      break;
+    }
+    case 'hunt-rogue': {
+      const rogue = ROGUES.find(r => r.id === action.id);
+      if (!rogue) break;
+      const captured = state.hunts?.rogues ?? [];
+      const index = ROGUES.findIndex(r => r.id === action.id);
+      if (captured.includes(rogue.id)) { message = 'Ce réprouvé est déjà capturé.'; break; }
+      const sealedCount = (state.hunts?.spirits ?? []).length;
+      if (sealedCount < index + 1) { message = 'Scellez au moins ' + (index + 1) + ' esprit(s) pour traquer ce réprouvé.'; break; }
+      const need = Math.round(rogue.power * (1 - 0.06 * captured.length));
+      const teamPower = state.ninjas.slice(0, 4).reduce((sum, n) => sum + n.power, playerPower(state.rpg)) + Math.max(0, marketPower);
+      if (teamPower < need) { message = rogue.name + ' vous repousse · Puissance requise : ' + need + '.'; break; }
+      state = { ...state, gems: state.gems + rogue.gems, items: { ...state.items, medal: (state.items?.medal ?? 0) + rogue.medals }, hunts: { spirits: state.hunts?.spirits ?? [], rogues: [...captured, rogue.id] }, rpg: { ...state.rpg, xp: state.rpg.xp + 200 } };
+      message = rogue.name + ' capturé · Pupille héritée : ' + rogue.pupil + ' !';
       break;
     }
   }

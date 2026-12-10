@@ -147,6 +147,7 @@ export type GameState = {
   lastLoginKey?: string;
   guildBosses?: number;
   guildBossKey?: string;
+  hunts?: { spirits: string[]; rogues: string[] };
   rpg: RpgState;
 };
 export function createGameState(): GameState {
@@ -166,3 +167,18 @@ export function recruitNinja(s: GameState, template: Ninja, id: number): GameSta
   if (twin) return { ...s, gems: s.gems - 150, summons: s.summons + 1, ninjas: s.ninjas.map(n => n.id === twin.id ? { ...n, grade: (n.grade ?? 0) + 1, power: Math.round(n.power * 1.08) } : n) };
   return { ...s, gems: s.gems - 150, summons: s.summons + 1, ninjas: [...s.ninjas, { ...template, id, level: 1, power: 200 }] };
 }
+export type WildSpirit = { id: string; name: string; kanji: string; power: number; gems: number; medals: number };
+export const SPIRITS: WildSpirit[] = [
+  { id: 'enka', name: 'Enka, la Braise Vagabonde', kanji: '炎', power: 300000, gems: 80, medals: 3 },
+  { id: 'gansho', name: 'Ganshō, le Colosse de Roche', kanji: '岩', power: 420000, gems: 100, medals: 4 },
+  { id: 'raika', name: 'Raika, l’Éclair Sylvestre', kanji: '雷', power: 560000, gems: 120, medals: 5 },
+  { id: 'sofu', name: 'Sōfu, le Tourbillon Blanc', kanji: '風', power: 720000, gems: 150, medals: 6 },
+  { id: 'kuroi', name: 'Kuroi, l’Ombre sans Nom', kanji: '闇', power: 900000, gems: 180, medals: 8 },
+];
+export type RogueNinja = { id: string; name: string; pupil: string; power: number; gems: number; medals: number };
+export const ROGUES: RogueNinja[] = [
+  { id: 'reiko', name: 'Reikō la Rôdeuse', pupil: 'la Prunelle Panoptique', power: 380000, gems: 250, medals: 10 },
+  { id: 'genno', name: 'Gennō le Tisseur', pupil: 'le Maëlstrom Écarlate', power: 520000, gems: 300, medals: 12 },
+  { id: 'hozan', name: 'Hōzan l’Empaleur', pupil: 'le Sceau de Fer', power: 700000, gems: 350, medals: 15 },
+  { id: 'miyu', name: 'Miyu la Silencieuse', pupil: 'l’Œil de Lune', power: 950000, gems: 450, medals: 20 },
+];
