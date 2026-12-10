@@ -547,3 +547,20 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .marker-grenier { top: 74%; left: 12%; animation-delay: .3s !important; }
 .marker-bibliotheque { top: 44%; left: 40%; animation-delay: 1.1s !important; }
 .marker-sanctuaire { top: 28%; left: 80%; animation-delay: 2.6s !important; }
+
+.world-map { display: grid; gap: 12px; }
+.world-map svg { width: 100%; height: auto; border: 1px solid var(--border); border-radius: 20px; background: color-mix(in oklch, var(--background) 55%, var(--card)); }
+.zone-trail { fill: none; stroke: var(--border); stroke-width: 2; stroke-dasharray: 6 8; }
+.map-zone rect { fill: color-mix(in oklch, var(--card) 92%, transparent); stroke: var(--border); }
+.map-zone[data-current='true'] rect { stroke: var(--primary); fill: color-mix(in oklch, var(--primary) 14%, var(--card)); }
+.zone-kanji { font-size: 22px; fill: var(--primary); font-weight: 700; }
+.zone-name { font-size: 11px; fill: var(--foreground); font-weight: 700; }
+.zone-sub { font-size: 9px; fill: var(--muted-foreground); }
+.zone-dot { fill: color-mix(in oklch, var(--muted-foreground) 45%, transparent); }
+.zone-dot.done { fill: var(--primary); }
+.zone-dot.boss { stroke: var(--primary); stroke-width: 2; }
+.map-village circle { fill: color-mix(in oklch, var(--primary) 22%, var(--card)); stroke: var(--primary); }
+.map-village text { fill: var(--primary); font-size: 16px; font-weight: 700; text-anchor: middle; }
+.map-village .zone-sub { text-anchor: middle; }
+.hunt-chip rect { fill: color-mix(in oklch, var(--card) 92%, transparent); stroke: var(--border); }
+.hunt-chip text { font-size: 10px; fill: var(--muted-foreground); }
