@@ -212,4 +212,21 @@ describe('Verified connected game actions', () => {
   expect(fail.state.guildBosses).toBe(5);
   expect(fail.message).toContain('repousse');
  });
+ it('trains a ninja with chakra as an alternative leveling path', () => {
+  const s={...createGameState(),chakra:100};
+  const done=executeGameAction(s,runtime(),{type:'train-ninja',id:3},now);
+  expect(done.state.ninjas[2]?.level).toBe(11);
+  expect(done.state.ninjas[2]?.power).toBe(960);
+  expect(done.state.chakra).toBe(40);
+  expect(done.message).toContain('dojo');
+  const poor=executeGameAction({...s,chakra:59},runtime(),{type:'train-ninja',id:3},now+1);
+  expect(poor.state.ninjas[2]?.level).toBe(10);
+  expect(poor.state.chakra).toBe(59);
+ });
+ it('reorders the active team between posts before a mission', () => {
+  const s=createGameState();
+  const done=executeGameAction(s,runtime(),{type:'team',id:1,slot:2},now);
+  expect(done.state.ninjas[0]?.name).toBe('Sakura');
+  expect(done.state.ninjas[2]?.name).toBe('Naruto');
+ });
 });

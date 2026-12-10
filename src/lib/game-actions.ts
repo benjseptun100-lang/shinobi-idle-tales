@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ACHIEVEMENTS, CAMPAIGN, PITY_THRESHOLD, SKILLS, achievementProgress, challengeMet, challengeText, claimLoot, createGameState, evolutionPath, guildBossPower, resolveAttack, stageReward, summonFromPool, upgradeNinja, type GameState } from './game';
+import { ACHIEVEMENTS, CAMPAIGN, PITY_THRESHOLD, SKILLS, TRAIN_CHAKRA_COST, achievementProgress, challengeMet, challengeText, claimLoot, createGameState, evolutionPath, guildBossPower, resolveAttack, stageReward, summonFromPool, upgradeNinja, type GameState } from './game';
 import { claimDaily, claimNpcQuest, equipItem, idleTick, improveBuilding, playerPower, resetDaily, rewardGame, startTraining, tradeNpc } from './rpg';
 
 const empty = <T extends string>(type: T) => z.object({ type: z.literal(type) }).strict();
@@ -9,6 +9,7 @@ export const gameActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('summon'), pool: z.enum(['leaf', 'sand', 'shadow']) }).strict(),
   z.object({ type: z.literal('skill'), element: z.enum(['Feu', 'Foudre', 'Terre', 'Vent', 'Taijutsu']) }).strict(),
   z.object({ type: z.literal('evolve'), id: z.number().int().positive() }).strict(),
+  z.object({ type: z.literal('train-ninja'), id: z.number().int().positive() }).strict(),
   z.object({ type: z.literal('use-item'), item: z.enum(['potion', 'scroll']) }).strict(),
   z.object({ type: z.literal('achievement'), id: z.string().max(24) }).strict(),
   z.object({ type: z.literal('campaign-node'), id: z.number().int().positive() }).strict(),
@@ -85,7 +86,7 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
       const index = state.ninjas.findIndex(n => n.id === action.id);
       const slot = Math.max(0, Math.min(3, action.slot ?? 0));
       const current = state.ninjas[slot]; const selected = state.ninjas[index];
-      if (index < 4 || !current || !selected || index === slot) break;
+      if (index === -1 || !current || !selected || index === slot) break;
       const ninjas = [...state.ninjas]; ninjas[slot] = selected; ninjas[index] = current; state = { ...state, ninjas }; break;
     }
     case 'training': state = startTraining(state, action.key); break;
@@ -212,6 +213,14 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
         runtime.ultimateAt = Math.min(runtime.ultimateAt, now - 8000);
         message = 'Orbe de chakra · ultime rechargé !';
       }
+      break;
+    }
+    case 'train-ninja': {
+      const ninja = state.ninjas.find(n => n.id === action.id);
+      if (!ninja) break;
+      if (state.chakra < TRAIN_CHAKRA_COST) { message = `Entraînement impossible : ${TRAIN_CHAKRA_COST} chakra requis.`; break; }
+      state = { ...state, chakra: state.chakra - TRAIN_CHAKRA_COST, ninjas: state.ninjas.map(n => n.id === action.id ? { ...n, level: n.level + 1, power: n.power + 100 } : n) };
+      message = `${ninja.name} s’entraîne au dojo · Niveau ${ninja.level + 1} !`;
       break;
     }
     case 'guild-boss': {

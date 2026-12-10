@@ -35,6 +35,7 @@ export function summonFromPool(s: GameState, poolId: SummonPoolId, roll: number)
   return recruited === s ? s : { ...recruited, pity: portrait === pool.featured ? 0 : pity + 1 };
 }
 export const MANUAL_ATTACK_COOLDOWN = 300;
+export const TRAIN_CHAKRA_COST = 60;
 export function manualAttack(s: GameState, now: number, lastAttack: number, marketPower = 0) {
   if (!Number.isFinite(now) || now - lastAttack < MANUAL_ATTACK_COOLDOWN) return { state: s, lastAttack };
   return { state: resolveAttack(s, false, marketPower), lastAttack: now };

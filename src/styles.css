@@ -532,3 +532,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .battle-controls .battle-action { flex: 1 1 auto; min-width: 130px; font-size: 11px; padding-inline: 8px; }
   .battle-controls .speed-button { flex: 0 0 44px; width: 44px; min-width: 0; }
 }
+
+/* Chat de discussion : panneau additionnel cohérent avec l'identité existante */
+.chat-layout { display: grid; gap: 12px; }
+.chat-channel { display: flex; gap: 8px; flex-wrap: wrap; }
+.chat-panel { display: grid; gap: 10px; padding: 14px; border: 1px solid color-mix(in oklch, var(--foreground) 14%, transparent); border-radius: 14px; background: color-mix(in oklch, var(--card) 92%, var(--background)); }
+.chat-log { display: grid; gap: 8px; max-height: 300px; overflow-y: auto; padding-right: 4px; }
+.chat-msg { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; background: color-mix(in oklch, var(--foreground) 7%, transparent); font-size: 12px; }
+.chat-msg strong { font-size: 11px; color: var(--primary); }
+.chat-msg.mine { background: color-mix(in oklch, var(--primary) 16%, transparent); }
+.chat-form { display: flex; gap: 8px; }
+.chat-empty { font-size: 12px; opacity: .7; margin: 0; }
