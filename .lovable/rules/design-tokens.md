@@ -43,6 +43,8 @@ Apply with any color utility: `bg-<name>`, `text-<name>`, `border-<name>`, `ring
 | `destructive-foreground` | `--destructive-foreground` |
 | `input` | `--input` |
 | `ring` | `--ring` |
+| `hybrid-forest` | `--hybrid-forest` |
+| `hybrid-night` | `--hybrid-night` |
 
 ## Typography
 
@@ -89,4 +91,5 @@ Reference via `var(--name)` in inline styles or CSS.
 | `--hybrid-panel` |
 | `--hybrid-glow` |
 | `--hybrid-ember` |
+| `--hybrid-focus` |
 

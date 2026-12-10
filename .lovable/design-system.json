@@ -2,7 +2,7 @@
   "meta": {
     "name": "Shinobi Idle Tales",
     "package": "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90",
-    "version": "1.2.0",
+    "version": "2.0.0",
     "framework": "react",
     "css_framework": "tailwind",
     "starter_template": "custom_design_system_tailwind",
@@ -11,7 +11,7 @@
     ],
     "source_type": "local",
     "source_manifest": {
-      "#enrichment": "d81d389fb756d84e214a8ab8b9880858bac0d1bd23aa05719d7870ea8fb4151f",
+      "#enrichment": "129d929d64040f9f818ba81c9a4441c64a5b98f881e5d843e138f0e9b24b8da0",
       ".gitignore": "6d9e901a692b46a83707c245fb03bc91",
       ".lovable/mcp/manifest.json": "961e92fc6b155c4901b9bc3d542f52e4",
       ".lovable/meta.yaml": "954a981e8847ec1692669dbb04ae9ae9",
@@ -173,7 +173,7 @@
       "src/hooks/use-game-sound.test.tsx": "154406211d185bf3a9b659dd64714d9f",
       "src/hooks/use-game-sound.ts": "acd67fba1869adb2993e0e5b8c127502",
       "src/hooks/use-mobile.tsx": "c0a0bdd4638c391a1dd06ac82074e60b",
-      "src/index.ts": "284213bb707330c976d5bb53251b7f78",
+      "src/index.ts": "3eeffac0698244aa7bd12090fb63f574",
       "src/integrations/lovable/index.ts": "e9cf6e6968dd0392b2222ee0745ecece",
       "src/integrations/supabase/auth-attacher.ts": "dad043cda134d909e52de0346c16625e",
       "src/integrations/supabase/auth-middleware.ts": "eabaf8c8ba32205717921ce5f255185e",
@@ -232,7 +232,7 @@
       "src/routes/terms.tsx": "5db8b5f5d247965b66929d27868cdefd",
       "src/server.ts": "c7bbc49bb70e318af618d92775ee0f27",
       "src/start.ts": "51167265fabaee42881a3dbcb347600f",
-      "src/styles.css": "3d3b2439dc215ec65a957ca5f1dcdce1",
+      "src/styles.css": "2cdb15a0291e0fa95a6abc76490d7a36",
       "src/test/app-routing.test.tsx": "dda0393c89450a1e5b7874b424dca80d",
       "src/test/chakra-orb.integration.py": "2c4e9697ae5c00dfaddc60bee21a647e",
       "src/test/combat-effects.integration.py": "0b91c9d8d4eb021bd395a79292da89e3",
@@ -431,6 +431,16 @@
         "name": "--ring",
         "raw": "oklch(0.551 0.027 264.364)",
         "source": "src/styles.css"
+      },
+      {
+        "name": "--hybrid-forest",
+        "raw": "oklch(0.28 0.065 158)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--hybrid-night",
+        "raw": "oklch(0.12 0.025 250)",
+        "source": "src/styles.css"
       }
     ],
     "typography": [
@@ -528,6 +538,11 @@
       {
         "name": "--hybrid-ember",
         "raw": "color-mix(in oklch, var(--destructive) 76%, var(--primary))",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--hybrid-focus",
+        "raw": "color-mix(in oklch, var(--chakra) 82%, var(--foreground))",
         "source": "src/styles.css"
       }
     ]
