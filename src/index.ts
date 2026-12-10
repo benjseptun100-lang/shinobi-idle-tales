@@ -1,3 +1,4 @@
+import "./styles.css";
 export { AdminPanel } from "./components/admin-panel"
 export { ChatPanel } from "./components/chat-panel"
 export { SoundToggle, ClickImpact } from "./components/combat-effects"
