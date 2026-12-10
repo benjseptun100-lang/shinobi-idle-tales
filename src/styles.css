@@ -710,9 +710,21 @@ button, a { -webkit-tap-highlight-color: transparent; }
   box-shadow: 0 7px 20px color-mix(in oklch, var(--destructive) 18%, transparent);
 }
 .battle-controls .manual-strike {
-  border-color: color-mix(in oklch, var(--chakra) 35%, var(--border));
-  background: color-mix(in oklch, var(--background) 76%, var(--card));
+  border: 1px solid color-mix(in oklch, var(--chakra) 55%, #fff);
+  background: linear-gradient(135deg, color-mix(in oklch, var(--chakra) 80%, #051a24), var(--chakra));
+  color: #ffffff !important;
+  font-weight: 700;
+  box-shadow: 0 4px 14px color-mix(in oklch, var(--chakra) 35%, transparent);
 }
+.battle-controls .manual-strike svg {
+  stroke: #ffffff;
+}
+.battle-controls .skill-button {
+  background: color-mix(in oklch, var(--card) 92%, var(--background));
+  border-color: color-mix(in oklch, var(--primary) 32%, var(--border));
+  color: var(--foreground);
+}
+
 
 /* Cartes de ninjas : conservation des portraits et cadre or ancien */
 .ninja-card {
