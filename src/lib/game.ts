@@ -85,6 +85,11 @@ export const CAMPAIGN: CampaignNode[] = [
   { id: 23, name: 'Cratère de Minuit', chapter: 5, need: 170000, gold: 12000, gems: 110, items: { potion: 1 }, challenge: { type: 'rarity', rarity: 'SSR' } },
   { id: 24, name: 'Chambre des Mirages', chapter: 5, need: 195000, gold: 13500, gems: 120, challenge: { type: 'level', level: 25 } },
   { id: 25, name: 'Le Shōgun d’Argile', chapter: 5, need: 225000, gold: 20000, gems: 300, items: { medal: 15, scroll: 3 }, boss: true, challenge: { type: 'level', level: 30 } },
+  { id: 26, name: 'La Plaine des Cendres', chapter: 6, need: 260000, gold: 23000, gems: 130, items: { potion: 2 }, challenge: { type: 'element', element: 'Terre' } },
+  { id: 27, name: 'Le Pont de Brume', chapter: 6, need: 300000, gold: 26000, gems: 130, challenge: { type: 'level', level: 35 } },
+  { id: 28, name: 'La Forge Hurleuse', chapter: 6, need: 345000, gold: 29000, gems: 140, items: { scroll: 2 }, challenge: { type: 'element', element: 'Foudre' } },
+  { id: 29, name: 'Le Jardin Pétrifié', chapter: 6, need: 395000, gold: 32000, gems: 140, challenge: { type: 'rarity', rarity: 'SSR' } },
+  { id: 30, name: 'La Matriarche des Cendres', chapter: 6, need: 450000, gold: 40000, gems: 350, items: { medal: 20, scroll: 4 }, boss: true, challenge: { type: 'level', level: 40 } },
 ];
 export type SkillDef = { name: string; kanji: string; cost: number; mult: number; cd: number; minLevel: number };
 export const SKILLS: Record<string, SkillDef> = {
@@ -111,6 +116,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'campaign-5', name: 'Le Sanglier de Fer vaincu', target: 5, metric: 'campaign', gems: 100 },
   { id: 'campaign-15', name: 'Le Renégat Masqué vaincu', target: 15, metric: 'campaign', gems: 250 },
   { id: 'campaign-25', name: 'Le Shōgun d’Argile vaincu', target: 25, metric: 'campaign', gems: 400 },
+  { id: 'campaign-30', name: 'La Matriarche des Cendres vaincue', target: 30, metric: 'campaign', gems: 500 },
   { id: 'games-10', name: 'Dix défis du dojo', target: 10, metric: 'games', gems: 80 },
 ];
 export function achievementProgress(s: GameState, a: Achievement): number {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { upgradeNinja, battleDamage, stageReward, claimLoot, createGameState, recruitNinja, resolveAttack, manualAttack, summonFromPool, ninjaCatalog, evolutionPath, type Ninja } from './game';
+import { ACHIEVEMENTS, CAMPAIGN, upgradeNinja, battleDamage, stageReward, claimLoot, createGameState, recruitNinja, resolveAttack, manualAttack, summonFromPool, ninjaCatalog, evolutionPath, type Ninja } from './game';
 import { playerLevel, rankName, restoreIdle } from './rpg';
 const ninja: Ninja = { id: 1, name: 'Naruto', role: 'Attaquant', element: 'Vent', rarity: 'SSR', level: 12, power: 1240, portrait: 0 };
 describe('idle gameplay', () => {
@@ -104,5 +104,14 @@ describe('idle gameplay', () => {
     const hinata = summonFromPool(merged, 'leaf', 4 / 6);
     expect(hinata.ninjas).toHaveLength(5);
     expect(hinata.ninjas.at(-1)?.name).toBe('Hinata');
+  });
+  it('extends the campaign to a sixth chapter with a final boss and a twelfth achievement', () => {
+    expect(CAMPAIGN).toHaveLength(30);
+    const boss = CAMPAIGN.at(-1);
+    expect(boss?.chapter).toBe(6);
+    expect(boss?.boss).toBe(true);
+    expect(boss?.challenge?.level).toBe(40);
+    expect(CAMPAIGN.filter(n => n.chapter === 6).every(n => Boolean(n.challenge))).toBe(true);
+    expect(ACHIEVEMENTS.some(a => a.id === 'campaign-30' && a.gems === 500)).toBe(true);
   });
 });
