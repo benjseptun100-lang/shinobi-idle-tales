@@ -197,4 +197,19 @@ describe('Verified connected game actions', () => {
   const r3b=executeGameAction(createGameState(),{...base,speed:3},{type:'sync'},now+749);
   expect(r3b.runtime.battleAt).toBe(now+500);
  });
+ it('runs the daily guild boss with scaling power and rewards', () => {
+  const s=createGameState();
+  const win=executeGameAction(s,runtime(),{type:'guild-boss'},now);
+  expect(win.state.guildBosses).toBe(1);
+  expect(win.state.guildBossKey).toBe(new Date(now).toISOString().slice(0,10));
+  expect(win.state.gems).toBe(s.gems+60);
+  expect(win.state.items?.medal).toBe(2);
+  const locked=executeGameAction(win.state,win.runtime,{type:'guild-boss'},now+1000);
+  expect(locked.state.gems).toBe(win.state.gems);
+  expect(locked.message).toContain('demain');
+  const weak={...createGameState(),guildBosses:5};
+  const fail=executeGameAction(weak,runtime(),{type:'guild-boss'},now);
+  expect(fail.state.guildBosses).toBe(5);
+  expect(fail.message).toContain('repousse');
+ });
 });

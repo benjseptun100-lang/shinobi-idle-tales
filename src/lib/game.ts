@@ -43,6 +43,7 @@ export const upgradeCost = (level: number) => level * 40;
 export const battleDamage = (power: number, ultimate = false, mult = 1) => Math.round(power / 95) * (ultimate ? 4 : 1) * mult;
 export const enemyHealth = (stage: number) => 300 + stage * 60;
 export const stageReward = (stage: number) => 180 + stage * 20;
+export const guildBossPower = (level: number) => 5000 * level;
 export type CampaignChallenge = { type: 'element'; element: string } | { type: 'level'; level: number } | { type: 'rarity'; rarity: string };
 export type CampaignNode = { id: number; name: string; chapter: number; need: number; gold: number; gems: number; items?: { medal?: number; potion?: number; scroll?: number }; boss?: boolean; challenge?: CampaignChallenge };
 export function challengeText(node: CampaignNode): string {
@@ -137,6 +138,8 @@ export type GameState = {
   achievements?: string[];
   loginStreak?: number;
   lastLoginKey?: string;
+  guildBosses?: number;
+  guildBossKey?: string;
   rpg: RpgState;
 };
 export function createGameState(): GameState {

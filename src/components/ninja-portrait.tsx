@@ -15,7 +15,7 @@ export function NinjaPortrait({ ninja, className = '' }: { ninja: Ninja; classNa
   const Element = ninja.element === 'Vent' ? Wind : ninja.element === 'Terre' ? Mountain : ninja.element === 'Feu' ? Flame : ninja.element === 'Taijutsu' ? Swords : Zap;
   const kanji = legendaryKanji[ninja.portrait - ninjaPortraits.length] ?? null;
   return <div className={`portrait individual-portrait ${className}`}>
-    {kanji ? <span className="portrait-kanji" role="img" aria-label={`Portrait de ${ninja.name}`}>{kanji}</span> : <img src={ninjaPortraits[ninja.portrait] ?? naruto} alt={ninja.name} loading="lazy" decoding="async" width={1024} height={1024} />}
+    {kanji ? <span className="portrait-kanji" role="img" aria-label={`Portrait de ${ninja.name}`}>{kanji}</span> : <img src={ninjaPortraits[ninja.portrait] ?? naruto} alt={ninja.name} loading="eager" width={1024} height={1024} />}
     <span className={`rarity ${ninja.rarity === 'SR' ? 'sr' : ''}`}>{ninja.rarity}</span>
     <Element className="element-icon" aria-label={ninja.element} />
   </div>;

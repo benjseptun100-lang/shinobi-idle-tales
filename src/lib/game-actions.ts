@@ -1,10 +1,10 @@
 import { z } from 'zod';
-import { ACHIEVEMENTS, CAMPAIGN, PITY_THRESHOLD, SKILLS, achievementProgress, challengeMet, challengeText, claimLoot, createGameState, evolutionPath, resolveAttack, stageReward, summonFromPool, upgradeNinja, type GameState } from './game';
+import { ACHIEVEMENTS, CAMPAIGN, PITY_THRESHOLD, SKILLS, achievementProgress, challengeMet, challengeText, claimLoot, createGameState, evolutionPath, guildBossPower, resolveAttack, stageReward, summonFromPool, upgradeNinja, type GameState } from './game';
 import { claimDaily, claimNpcQuest, equipItem, idleTick, improveBuilding, playerPower, resetDaily, rewardGame, startTraining, tradeNpc } from './rpg';
 
 const empty = <T extends string>(type: T) => z.object({ type: z.literal(type) }).strict();
 export const gameActionSchema = z.discriminatedUnion('type', [
-  empty('sync'), empty('attack'), empty('ultimate'), empty('loot'), empty('daily'), empty('orb'),
+  empty('sync'), empty('attack'), empty('ultimate'), empty('loot'), empty('daily'), empty('orb'), empty('guild-boss'),
   z.object({ type: z.literal('auto'), enabled: z.boolean(), speed: z.union([z.literal(1), z.literal(2), z.literal(3)]) }).strict(),
   z.object({ type: z.literal('summon'), pool: z.enum(['leaf', 'sand', 'shadow']) }).strict(),
   z.object({ type: z.literal('skill'), element: z.enum(['Feu', 'Foudre', 'Terre', 'Vent', 'Taijutsu']) }).strict(),
@@ -212,6 +212,19 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
         runtime.ultimateAt = Math.min(runtime.ultimateAt, now - 8000);
         message = 'Orbe de chakra · ultime rechargé !';
       }
+      break;
+    }
+    case 'guild-boss': {
+      const key = new Date(now).toISOString().slice(0, 10);
+      if (state.guildBossKey === key) { message = 'Le boss de guilde est déjà vaincu aujourd’hui. Revenez demain !'; break; }
+      const level = (state.guildBosses ?? 0) + 1;
+      const need = guildBossPower(level);
+      const teamPower = state.ninjas.slice(0, 4).reduce((sum, n) => sum + n.power, playerPower(state.rpg)) + Math.max(0, marketPower);
+      if (teamPower < need) { message = `Le boss de guilde repousse votre équipe · Puissance requise : ${need}.`; break; }
+      const gems = 50 + Math.min(150, level * 10);
+      const medals = 2 + Math.floor(level / 3);
+      state = { ...state, gems: state.gems + gems, gold: state.gold + stageReward(state.stage) * 5, items: { ...state.items, medal: (state.items?.medal ?? 0) + medals }, guildBosses: (state.guildBosses ?? 0) + 1, guildBossKey: key, rpg: { ...state.rpg, xp: state.rpg.xp + 150 } };
+      message = `Boss de guilde vaincu · Niveau ${level} · +${gems} gemmes et +${medals} médailles !`;
       break;
     }
   }
