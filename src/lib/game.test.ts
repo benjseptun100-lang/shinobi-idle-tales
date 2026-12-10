@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { ACHIEVEMENTS, CAMPAIGN, upgradeNinja, battleDamage, stageReward, claimLoot, createGameState, recruitNinja, resolveAttack, manualAttack, summonFromPool, ninjaCatalog, evolutionPath, type Ninja } from './game';
-import { playerLevel, rankName, restoreIdle } from './rpg';
+import { idleTick, playerLevel, rankName, rewardGame, restoreIdle } from './rpg';
 const ninja: Ninja = { id: 1, name: 'Naruto', role: 'Attaquant', element: 'Vent', rarity: 'SSR', level: 12, power: 1240, portrait: 0 };
 describe('idle gameplay', () => {
   it('adds the market mirror’s 300 power to both manual and automatic attacks', () => {
@@ -113,5 +113,13 @@ describe('idle gameplay', () => {
     expect(boss?.challenge?.level).toBe(40);
     expect(CAMPAIGN.filter(n => n.chapter === 6).every(n => Boolean(n.challenge))).toBe(true);
     expect(ACHIEVEMENTS.some(a => a.id === 'campaign-30' && a.gems === 500)).toBe(true);
+  });
+  it('village buildings boost idle yields and experience gains', () => {
+    const base = createGameState();
+    const fed = idleTick({ ...base, rpg: { ...base.rpg, buildings: { ...base.rpg.buildings, forge: 2, grenier: 3, tower: 2, sanctuaire: 2 } } }, 10);
+    expect(fed.idleGold).toBe(45);
+    expect(fed.idleChakra).toBe(24);
+    const taught = rewardGame({ ...base, rpg: { ...base.rpg, buildings: { ...base.rpg.buildings, bibliotheque: 3 } } }, 100, 200);
+    expect(taught.rpg.xp).toBe(240);
   });
 });

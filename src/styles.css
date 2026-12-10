@@ -543,3 +543,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .chat-msg.mine { background: color-mix(in oklch, var(--primary) 16%, transparent); }
 .chat-form { display: flex; gap: 8px; }
 .chat-empty { font-size: 12px; opacity: .7; margin: 0; }
+
+.marker-grenier { top: 74%; left: 12%; animation-delay: .3s !important; }
+.marker-bibliotheque { top: 44%; left: 40%; animation-delay: 1.1s !important; }
+.marker-sanctuaire { top: 28%; left: 80%; animation-delay: 2.6s !important; }
