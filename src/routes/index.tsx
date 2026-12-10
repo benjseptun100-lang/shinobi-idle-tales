@@ -98,7 +98,7 @@ function Index() {
   useEffect(() => { if (orb) return; const spawn = setTimeout(() => setOrb({ id: Date.now(), left: 12 + Math.random() * 64, top: 20 + Math.random() * 38 }), 20000 + Math.random() * 10000); return () => clearTimeout(spawn); }, [orb]);
   useEffect(() => { if (!orb) return; const fade = setTimeout(() => setOrb(null), 7000); return () => clearTimeout(fade); }, [orb]);
   async function grabOrb() {
-    if (!ready || !busy || !orb) return;
+    if (!ready || busy || !orb) return;
     setOrb(null);
     sound.play('attack');
     const result = await act({ type: 'orb' });
