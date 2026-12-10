@@ -808,4 +808,43 @@ button, a { -webkit-tap-highlight-color: transparent; }
     color-mix(in oklch, var(--background) 25%, transparent) 100%);
 }
 .summon-banner h3 {
-  text-shadow: 0 2px 16px oklch(0.
+  text-shadow: 0 2px 16px oklch(0.02 0.01 250 / 80%);
+}
+.footer {
+  padding-top: 15px;
+  border-top: 1px solid color-mix(in oklch, var(--primary) 18%, var(--border));
+}
+
+/* Navigation mobile optimisée avec safe area */
+@media (max-width: 900px) {
+  .mobile-nav {
+    border-top-color: color-mix(in oklch, var(--primary) 32%, var(--border));
+    background: color-mix(in oklch, var(--background) 93%, var(--card));
+    backdrop-filter: blur(18px);
+    box-shadow: 0 -10px 30px oklch(0.02 0.02 255 / 25%);
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+  .mobile-nav .nav-button[data-active=true] {
+    color: var(--primary);
+    background: color-mix(in oklch, var(--primary) 9%, transparent);
+    border-radius: 9px;
+  }
+}
+@media (max-width: 600px) {
+  .topbar::after { left: 16px; right: 16px; }
+  .wallet-unit { padding: 6px 8px; }
+  .battle { border-radius: 13px; }
+  .battle::before { inset: 6px; }
+  .enemy-status { width: min(42%, 150px); right: 8%; }
+  .reward-card { padding: 16px; }
+  .summon-banner { border-width: 1px; border-radius: 11px; }
+  .summon-banner>img { width: 78%; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ninja-card:hover { transform: translateY(-3px); }
+  .battle-controls button:hover { filter: brightness(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ninja-card,
+  .battle-controls button { transition: none !important; }
+}
