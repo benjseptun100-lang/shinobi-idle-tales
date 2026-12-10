@@ -84,4 +84,9 @@ Reference via `var(--name)` in inline styles or CSS.
 | `--scene-shade` |
 | `--banner-shade` |
 | `--shrine-shade` |
+| `--hybrid-gold-soft` |
+| `--hybrid-edge` |
+| `--hybrid-panel` |
+| `--hybrid-glow` |
+| `--hybrid-ember` |
 

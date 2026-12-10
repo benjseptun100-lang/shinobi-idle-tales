@@ -2,7 +2,7 @@
   "meta": {
     "name": "Shinobi Idle Tales",
     "package": "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "framework": "react",
     "css_framework": "tailwind",
     "starter_template": "custom_design_system_tailwind",
@@ -11,7 +11,7 @@
     ],
     "source_type": "local",
     "source_manifest": {
-      "#enrichment": "2de55d853415839307953c1336538b3a6dff30305934e4f198255f4a6eafc261",
+      "#enrichment": "d81d389fb756d84e214a8ab8b9880858bac0d1bd23aa05719d7870ea8fb4151f",
       ".gitignore": "6d9e901a692b46a83707c245fb03bc91",
       ".lovable/mcp/manifest.json": "961e92fc6b155c4901b9bc3d542f52e4",
       ".lovable/meta.yaml": "954a981e8847ec1692669dbb04ae9ae9",
@@ -232,7 +232,7 @@
       "src/routes/terms.tsx": "5db8b5f5d247965b66929d27868cdefd",
       "src/server.ts": "c7bbc49bb70e318af618d92775ee0f27",
       "src/start.ts": "51167265fabaee42881a3dbcb347600f",
-      "src/styles.css": "5f68e3d977935bbb7693c8f0ff86c016",
+      "src/styles.css": "3d3b2439dc215ec65a957ca5f1dcdce1",
       "src/test/app-routing.test.tsx": "dda0393c89450a1e5b7874b424dca80d",
       "src/test/chakra-orb.integration.py": "2c4e9697ae5c00dfaddc60bee21a647e",
       "src/test/combat-effects.integration.py": "0b91c9d8d4eb021bd395a79292da89e3",
@@ -503,6 +503,31 @@
       {
         "name": "--shrine-shade",
         "raw": "linear-gradient(0deg, var(--background) 0%, color-mix(in oklch, var(--background) 88%, transparent) 38%, transparent 80%)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--hybrid-gold-soft",
+        "raw": "color-mix(in oklch, var(--primary) 62%, var(--foreground))",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--hybrid-edge",
+        "raw": "color-mix(in oklch, var(--primary) 34%, var(--border))",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--hybrid-panel",
+        "raw": "linear-gradient(145deg,\n    color-mix(in oklch, var(--card) 94%, var(--background)),\n    color-mix(in oklch, var(--background) 96%, var(--card)))",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--hybrid-glow",
+        "raw": "0 0 26px color-mix(in oklch, var(--primary) 10%, transparent)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--hybrid-ember",
+        "raw": "color-mix(in oklch, var(--destructive) 76%, var(--primary))",
         "source": "src/styles.css"
       }
     ]
