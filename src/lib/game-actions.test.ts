@@ -186,4 +186,15 @@ describe('Verified connected game actions', () => {
   expect(done.state.items?.medal).toBe(0);
   expect(done.message).toContain('voie des âmes');
  });
+ it('runs the auto battle at the exact x1/x2/x3 cadences', () => {
+  const base={...createActionRuntime(now),auto:true,speed:1};
+  const r1=executeGameAction(createGameState(),base,{type:'sync'},now+800);
+  expect(r1.runtime.battleAt).toBe(now+800);
+  const r2=executeGameAction(createGameState(),{...base,speed:2},{type:'sync'},now+800);
+  expect(r2.runtime.battleAt).toBe(now+800);
+  const r3=executeGameAction(createGameState(),{...base,speed:3},{type:'sync'},now+750);
+  expect(r3.runtime.battleAt).toBe(now+750);
+  const r3b=executeGameAction(createGameState(),{...base,speed:3},{type:'sync'},now+749);
+  expect(r3b.runtime.battleAt).toBe(now+500);
+ });
 });

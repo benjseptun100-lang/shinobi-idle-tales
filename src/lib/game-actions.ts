@@ -43,7 +43,7 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
   if (elapsed) { state = idleTick(state, elapsed); runtime.tickAt += elapsed * 1000; }
   // Auto combat is active-session only, not a client-supplied elapsed duration.
   const through = Math.min(now, runtime.seenAt + 5000);
-  const interval = 800 / runtime.speed;
+  const interval = [800, 400, 250][runtime.speed - 1];
   if (runtime.auto) {
     const attacks = Math.max(0, Math.floor((through - runtime.battleAt) / interval));
     for (let i = 0; i < Math.min(attacks, 7); i++) state = resolveAttack(state, false, marketPower);
