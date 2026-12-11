@@ -1225,3 +1225,9 @@ a:focus-visible,
   }
 }
 
+
+/* V107 — Profils tactiques des rivaux du dojo */
+.duel-rival-select { display: grid; gap: 7px; margin-bottom: 12px; padding: 12px; border: 1px solid color-mix(in oklch, var(--hybrid-gold-soft) 28%, transparent); border-radius: 12px; background: color-mix(in oklch, var(--background) 86%, var(--hybrid-gold-soft) 14%); }
+.duel-rival-select > div { display: flex; flex-wrap: wrap; gap: 7px; }
+.duel-rival-select button { min-height: 40px; }
+.duel-rival-select small { color: var(--muted-foreground); line-height: 1.45; }

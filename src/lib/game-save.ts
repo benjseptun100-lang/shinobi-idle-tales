@@ -19,7 +19,8 @@ const stateSchema = z.object({
   lastLoginKey: z.string().optional(),
   guildBosses: counter.optional(),
   guildBossKey: z.string().optional(),
-  rpg: z.object({ xp: counter, stats: z.object({ strength: counter, agility: counter, spirit: counter }), training: z.enum(['strength', 'agility', 'spirit']).nullable(), trainingSeconds: counter, inventory: z.array(z.string()).max(10000), weapon: z.string().nullable(), artifact: z.string().nullable(), buildings: z.object({ dojo: counter.min(1).max(5), forge: counter.min(1).max(5), tower: counter.min(1).max(5) }), quests: z.array(z.string()), gamesWon: counter, dailyKey: z.string(), dailyWins: counter, dailyUpgrades: counter, dailyLoot: z.boolean() }).default(createRpgState),
+  hunts: z.object({ spirits: z.array(z.string().max(24)).max(100), rogues: z.array(z.string().max(24)).max(100) }).optional(),
+  rpg: z.object({ xp: counter, stats: z.object({ strength: counter, agility: counter, spirit: counter }), training: z.enum(['strength', 'agility', 'spirit']).nullable(), trainingSeconds: counter, inventory: z.array(z.string()).max(10000), weapon: z.string().nullable(), artifact: z.string().nullable(), buildings: z.object({ dojo: counter.min(1).max(5), forge: counter.min(1).max(5), tower: counter.min(1).max(5), grenier: counter.min(1).max(5).optional(), bibliotheque: counter.min(1).max(5).optional(), sanctuaire: counter.min(1).max(5).optional() }), quests: z.array(z.string()), gamesWon: counter, dailyKey: z.string(), dailyWins: counter, dailyUpgrades: counter, dailyLoot: z.boolean() }).default(createRpgState),
 });
 export type GameSave = { version: 1; savedAt: number; state: GameState };
 const saveSchema = z.object({ version: z.literal(1), savedAt: counter, state: stateSchema });
