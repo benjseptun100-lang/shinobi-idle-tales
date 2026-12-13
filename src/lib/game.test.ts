@@ -110,7 +110,8 @@ describe('idle gameplay', () => {
     const boss = CAMPAIGN.at(-1);
     expect(boss?.chapter).toBe(6);
     expect(boss?.boss).toBe(true);
-    expect(boss?.challenge?.level).toBe(40);
+    const challenge = boss?.challenge;
+    expect(challenge && 'level' in challenge ? challenge.level : undefined).toBe(40);
     expect(CAMPAIGN.filter(n => n.chapter === 6).every(n => Boolean(n.challenge))).toBe(true);
     expect(ACHIEVEMENTS.some(a => a.id === 'campaign-30' && a.gems === 500)).toBe(true);
   });

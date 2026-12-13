@@ -44,7 +44,7 @@ export function restoreIdle(s: GameState, savedAt: number, now: number): GameSta
   const yesterday = new Date(now - 86400000).toISOString().slice(0, 10);
   const streak = (s.lastLoginKey ?? '') === yesterday ? (s.loginStreak ?? 0) + 1 : 1;
   const bonuses: { gems?: number; potion?: number; scroll?: number; medal?: number }[] = [{ gems: 60 }, { potion: 1 }, { gems: 80 }, { scroll: 1 }, { gems: 100 }, { medal: 2 }, { gems: 150 }];
-  const bonus = bonuses[(streak - 1) % 7];
+  const bonus = bonuses[(streak - 1) % 7] ?? {};
   const items = { ...s.items };
   if (bonus.potion) items.potion = (items.potion ?? 0) + bonus.potion;
   if (bonus.scroll) items.scroll = (items.scroll ?? 0) + bonus.scroll;

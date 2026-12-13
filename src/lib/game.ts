@@ -140,7 +140,7 @@ export type GameState = {
   profile: { codename: string; title: string; emblem: 'leaf' | 'flame' | 'moon'; accent: 'gold' | 'cyan' | 'green' };
   minigames: { reflexBest: number; scrollScore: number };
   campaign?: { progress: number };
-  items?: Record<string, number>;
+  items?: { medal?: number; potion?: number; scroll?: number };
   pity?: number;
   achievements?: string[];
   loginStreak?: number;

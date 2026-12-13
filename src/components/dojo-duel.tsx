@@ -12,7 +12,7 @@ export function DojoDuel({ name, onSound }: { name: string; onSound: () => void 
   useEffect(() => () => { if (animationTimer.current) clearTimeout(animationTimer.current); }, []);
   function move(action: DuelMove) {
     if (animating || state.result !== 'playing') return;
-    onSound(); const next = duelTurn(state, action); if (next === state) return; if (next.result === 'won' && state.result !== 'won') setWins(value => value + 1); setState(next); setAnimating(true);
+    onSound(); const next = duelTurn(state, action); if (next === state) return; if (next.result === 'won') setWins(value => value + 1); setState(next); setAnimating(true);
     if (animationTimer.current) clearTimeout(animationTimer.current);
     animationTimer.current = setTimeout(() => setAnimating(false), 420);
   }

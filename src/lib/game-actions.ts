@@ -46,7 +46,7 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
   if (elapsed) { state = idleTick(state, elapsed); runtime.tickAt += elapsed * 1000; }
   // Auto combat is active-session only, not a client-supplied elapsed duration.
   const through = Math.min(now, runtime.seenAt + 5000);
-  const interval = [800, 400, 250][runtime.speed - 1];
+  const interval = [800, 400, 250][runtime.speed - 1] ?? 800;
   if (runtime.auto) {
     const attacks = Math.max(0, Math.floor((through - runtime.battleAt) / interval));
     for (let i = 0; i < Math.min(attacks, 7); i++) state = resolveAttack(state, false, marketPower);
@@ -199,7 +199,7 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
         break;
       }
       const items = { ...state.items };
-      if (node.items) for (const [key, count] of Object.entries(node.items)) items[key] = (items[key] ?? 0) + count;
+      if (node.items) for (const key of ['medal', 'potion', 'scroll'] as const) { const count = node.items[key]; if (count) items[key] = (items[key] ?? 0) + count; }
       state = { ...state, gold: state.gold + node.gold, gems: state.gems + node.gems, items, campaign: { progress: node.id }, rpg: { ...state.rpg, xp: state.rpg.xp + (node.boss ? 200 : 80) } };
       message = `Mission accomplie : ${node.name} !`;
       break;
@@ -244,7 +244,7 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
       const sealed = state.hunts?.spirits ?? [];
       const index = SPIRITS.findIndex(s => s.id === action.id);
       if (sealed.includes(spirit.id)) { message = 'Cet esprit est déjà scellé.'; break; }
-      if (index > 0 && !sealed.includes(SPIRITS[index - 1].id)) { message = 'Scellez d’abord l’esprit précédent.'; break; }
+      if (index > 0 && !sealed.includes(SPIRITS[index - 1]?.id ?? '')) { message = 'Scellez d’abord l’esprit précédent.'; break; }
       const need = Math.round(spirit.power * (1 - 0.06 * sealed.length));
       const teamPower = state.ninjas.slice(0, 4).reduce((sum, n) => sum + n.power, playerPower(state.rpg)) + Math.max(0, marketPower);
       if (teamPower < need) { message = spirit.name + ' vous échappe · Puissance requise : ' + need + '.'; break; }

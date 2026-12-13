@@ -26,7 +26,10 @@ export type GameSave = { version: 1; savedAt: number; state: GameState };
 const saveSchema = z.object({ version: z.literal(1), savedAt: counter, state: stateSchema });
 export function parseSave(value: unknown): GameSave | null {
   const parsed = saveSchema.safeParse(value);
-  return parsed.success ? parsed.data : null;
+  if (!parsed.success) return null;
+  // Zod types optional keys as `T | undefined`; drop absent ones so the save matches GameState under exactOptionalPropertyTypes.
+  const ninjas = parsed.data.state.ninjas.map(({ grade, ...n }) => (grade === undefined ? n : { ...n, grade }));
+  return { ...parsed.data, state: { ...parsed.data.state, ninjas } } as GameSave;
 }
 export function chooseSave(local: GameSave | null, cloud: GameSave | null): GameSave | null {
   if (!local) return cloud;

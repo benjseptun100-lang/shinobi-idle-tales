@@ -84,7 +84,7 @@ describe('Verified connected game actions', () => {
  it('casts element jutsu with chakra and a shared cooldown', () => {
   const s={...createGameState(),chakra:100};
   const cast=executeGameAction(s,runtime(),{type:'skill',element:'Foudre'},now);
-  expect(cast.state.chakra).toBe(100-SKILLS.Foudre.cost);
+  expect(cast.state.chakra).toBe(100-(SKILLS['Foudre']?.cost ?? 0));
   expect(cast.state.health).toBeLessThan(s.health);
   const rapid=executeGameAction(cast.state,cast.runtime,{type:'skill',element:'Foudre'},now+1000);
   expect(rapid.state.health).toBe(cast.state.health);
@@ -103,11 +103,11 @@ describe('Verified connected game actions', () => {
  it('completes campaign nodes once, repeats for gold and seals later missions', () => {
   const first=executeGameAction(createGameState(),runtime(),{type:'campaign-node',id:1},now);
   expect(first.state.campaign?.progress).toBe(1);
-  expect(first.state.gold).toBe(12480+CAMPAIGN[0].gold);
+  expect(first.state.gold).toBe(12480+(CAMPAIGN[0]?.gold ?? 0));
   expect(first.state.items?.potion).toBe(1);
   const repeat=executeGameAction(first.state,first.runtime,{type:'campaign-node',id:1},now+1000);
   expect(repeat.state.campaign?.progress).toBe(1);
-  expect(repeat.state.gold).toBe(first.state.gold+Math.round(CAMPAIGN[0].gold*0.2));
+  expect(repeat.state.gold).toBe(first.state.gold+Math.round((CAMPAIGN[0]?.gold ?? 0)*0.2));
   const sealed=executeGameAction(repeat.state,repeat.runtime,{type:'campaign-node',id:3},now+2000);
   expect(sealed.state.campaign?.progress).toBe(1);
   expect(sealed.state.gold).toBe(repeat.state.gold);
@@ -142,7 +142,7 @@ describe('Verified connected game actions', () => {
   const prior={...strong,campaign:{progress:15}};
   const done=executeGameAction(prior,runtime(),{type:'campaign-node',id:16},now);
   expect(done.state.campaign?.progress).toBe(16);
-  expect(done.state.gold).toBe(prior.gold+node16?.gold);
+  expect(done.state.gold).toBe(prior.gold+(node16?.gold ?? 0));
  });
  it('enforces campaign combat conditions per mission', () => {
   const strong={...createGameState(),ninjas:createGameState().ninjas.map(n=>({...n,power:400000}))};
@@ -188,7 +188,7 @@ describe('Verified connected game actions', () => {
   expect(done.message).toContain('voie des âmes');
  });
  it('runs the auto battle at the exact x1/x2/x3 cadences', () => {
-  const base={...createActionRuntime(now),auto:true,speed:1};
+  const base={...createActionRuntime(now),auto:true,speed:1 as const};
   const r1=executeGameAction(createGameState(),base,{type:'sync'},now+800);
   expect(r1.runtime.battleAt).toBe(now+800);
   const r2=executeGameAction(createGameState(),{...base,speed:2},{type:'sync'},now+800);
