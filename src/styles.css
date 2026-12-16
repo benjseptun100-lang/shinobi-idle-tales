@@ -550,7 +550,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .battle-controls .skill-button { flex: 0 0 auto; min-width: 72px; }
 .battle-controls .battle-action { flex: 1 1 130px; min-width: 120px; }
 .battle-controls .speed-button { flex: 0 0 48px; width: 48px; }
-.battle-art { transform: translateZ(0); backface-visibility: hidden; }
+.battle { contain: layout paint; transform: translateZ(0); }
+.battle-art { transform: translate3d(0, 0, 0); backface-visibility: hidden; will-change: transform; }
+.health-value { transition: width .3s cubic-bezier(.25, 1, .5, 1); will-change: width; }
+.damage-number:not(.manual-damage) { animation: damage-bob 2.2s ease-in-out infinite; opacity: 1; will-change: transform; }
 .individual-portrait img { transform: translateZ(0); backface-visibility: hidden; }
 .wallet-unit { font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) {
