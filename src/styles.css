@@ -330,6 +330,34 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .chakra-orb svg { width: 20px; height: 20px; }
 @keyframes orb-float { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -9px, 0); } }
 .portrait-kanji { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-display); font-size: 56px; font-weight: 700; color: var(--primary); background: linear-gradient(155deg, color-mix(in oklch, var(--primary) 30%, var(--background)), color-mix(in oklch, var(--background) 85%, transparent)); text-shadow: 0 2px 8px var(--background); }
+.portrait-illustration {
+  --portrait-accent: oklch(0.75 0.17 215);
+  --portrait-cloak: oklch(0.24 0.06 245);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  overflow: hidden;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at 50% 30%, color-mix(in oklch, var(--portrait-accent) 42%, transparent), transparent 55%),
+    linear-gradient(155deg, oklch(0.24 0.04 245), oklch(0.11 0.025 250));
+}
+.portrait-illustration[data-element="Feu"] { --portrait-accent: oklch(0.72 0.2 32); --portrait-cloak: oklch(0.25 0.07 28); }
+.portrait-illustration[data-element="Terre"] { --portrait-accent: oklch(0.74 0.15 125); --portrait-cloak: oklch(0.25 0.05 145); }
+.portrait-illustration[data-element="Vent"] { --portrait-accent: oklch(0.78 0.13 190); --portrait-cloak: oklch(0.23 0.055 210); }
+.portrait-illustration[data-element="Foudre"] { --portrait-accent: oklch(0.76 0.16 285); --portrait-cloak: oklch(0.23 0.06 275); }
+.portrait-illustration[data-element="Taijutsu"] { --portrait-accent: oklch(0.78 0.15 75); --portrait-cloak: oklch(0.29 0.08 30); }
+.portrait-illustration .portrait-aura { fill: none; stroke: var(--portrait-accent); stroke-width: 2; opacity: .7; }
+.portrait-illustration .portrait-cloak { fill: var(--portrait-cloak); stroke: color-mix(in oklch, var(--portrait-accent) 65%, white); stroke-width: 2; }
+.portrait-illustration .portrait-collar { fill: color-mix(in oklch, var(--portrait-cloak) 70%, var(--portrait-accent)); }
+.portrait-illustration .portrait-face { fill: oklch(0.77 0.1 69); }
+.portrait-illustration .portrait-mask { fill: var(--portrait-cloak); }
+.portrait-illustration .portrait-headband { fill: color-mix(in oklch, var(--portrait-cloak) 58%, black); }
+.portrait-illustration .portrait-plaque { fill: var(--portrait-accent); }
+.portrait-illustration .portrait-eye { fill: oklch(0.94 0.02 85); }
+.portrait-illustration .portrait-hair { fill: color-mix(in oklch, var(--portrait-cloak) 50%, black); }
+.portrait-illustration svg { width: 100%; height: 100%; }
+.portrait-illustration text { fill: var(--portrait-accent); font-family: var(--font-display); font-size: 18px; font-weight: 800; paint-order: stroke; stroke: oklch(0.12 0.025 250 / 85%); stroke-width: 3px; }
 @media (min-width: 1500px) { .battle { height: 470px; } .portrait { height: 150px; } }
 @media (max-width: 1150px) { .topbar { padding: 0 24px; } .nav-button { padding: 0 10px; } .game-content { padding: 24px; } .game-grid { grid-template-columns: minmax(0,1fr) 260px; gap: 18px; } .wallet { gap: 12px; } .portrait { height: 110px; } }
 @media (max-width: 900px) { .desktop-nav { display: none; } .game-grid { grid-template-columns: 1fr; } .sidebar { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; } .portrait { height: 175px; } .collection-grid .portrait { height: 175px; } }
@@ -1231,3 +1259,115 @@ a:focus-visible,
 .duel-rival-select > div { display: flex; flex-wrap: wrap; gap: 7px; }
 .duel-rival-select button { min-height: 40px; }
 .duel-rival-select small { color: var(--muted-foreground); line-height: 1.45; }
+.dojo-duel {
+  margin-bottom: 24px;
+  padding: clamp(12px, 2vw, 22px);
+  border: 1px solid var(--hybrid-edge);
+  border-radius: 14px;
+  background: var(--hybrid-panel);
+  box-shadow: 0 14px 36px oklch(0.025 0.02 250 / 28%), inset 0 1px 0 oklch(1 0 0 / 4%);
+}
+.duel-arena {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  min-height: 340px;
+  overflow: hidden;
+  padding: 66px 5% 18px;
+  border: 1px solid var(--hybrid-edge);
+  border-radius: 12px;
+  background: var(--background);
+}
+.duel-arena::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(180deg, oklch(0.12 0.025 250 / 55%), oklch(0.12 0.025 250 / 22%) 48%, oklch(0.12 0.025 250 / 76%));
+  content: "";
+}
+.duel-arena > img {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .7;
+}
+.duel-status {
+  position: absolute;
+  z-index: 1;
+  top: 14px;
+  display: grid;
+  gap: 5px;
+  width: min(38%, 240px);
+  padding: 10px 12px;
+  border: 1px solid oklch(0.8 0.1 78 / 30%);
+  border-radius: 9px;
+  background: color-mix(in oklch, var(--background) 84%, transparent);
+  backdrop-filter: blur(7px);
+}
+.rival-status { left: 14px; }
+.hero-status { right: 14px; text-align: right; }
+.duel-status strong { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.hero-status strong { flex-direction: row-reverse; }
+.duel-status strong span, .duel-status small { color: var(--muted-foreground); font-size: 10px; }
+.duel-status progress { width: 100%; height: 9px; accent-color: var(--destructive); }
+.hero-status progress { accent-color: var(--chakra); }
+.duel-fighter {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  min-height: 165px;
+  place-items: center;
+}
+.pixel-shinobi {
+  width: clamp(76px, 10vw, 116px);
+  height: auto;
+  filter: drop-shadow(0 10px 14px oklch(0.02 0.02 250 / 65%));
+}
+.sprite-outline { fill: oklch(0.14 0.025 250); }
+.sprite-hair { fill: oklch(0.29 0.07 26); }
+.sprite-skin { fill: oklch(0.78 0.12 68); }
+.sprite-band { fill: oklch(0.65 0.19 26); }
+.sprite-metal { fill: oklch(0.84 0.08 78); }
+.sprite-outfit { fill: oklch(0.35 0.09 255); }
+.pixel-rival .sprite-band { fill: oklch(0.67 0.15 250); }
+.pixel-rival .sprite-outfit { fill: oklch(0.31 0.06 165); }
+.duel-console { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; margin-top: 12px; }
+.duel-dialogue {
+  display: flex;
+  min-height: 94px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--hybrid-edge);
+  border-radius: 10px;
+  background: color-mix(in oklch, var(--background) 82%, var(--card));
+}
+.duel-dialogue small { color: var(--primary); font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+.duel-dialogue p { margin: 0; font-size: 14px; font-weight: 650; }
+.duel-dialogue > span { color: var(--muted-foreground); font-size: 11px; }
+.duel-combo { color: var(--primary); }
+.duel-menu, .duel-result-actions { display: flex; flex-wrap: wrap; align-content: center; justify-content: flex-end; gap: 8px; }
+.duel-menu button, .duel-result-actions button { min-height: 44px; }
+.duel-result-actions { align-items: center; }
+.duel-arena[data-effect="attack"] .hero-fighter,
+.duel-arena[data-effect="counter"] .hero-fighter { animation: duel-lunge .38s ease; }
+.duel-arena[data-effect="guard"] .hero-fighter { animation: duel-guard .38s ease; }
+.duel-arena[data-effect="chakra"]::after { animation: duel-chakra .42s ease; }
+@keyframes duel-lunge { 50% { transform: translateX(18px) scale(1.08); } }
+@keyframes duel-guard { 50% { transform: translateY(-8px); filter: drop-shadow(0 0 16px var(--chakra)); } }
+@keyframes duel-chakra { 50% { background-color: oklch(0.58 0.16 250 / 45%); } }
+@media (max-width: 700px) {
+  .duel-arena { min-height: 290px; padding: 72px 3% 12px; }
+  .duel-status { width: min(44%, 190px); padding: 8px; }
+  .duel-status strong { font-size: 11px; }
+  .duel-console { grid-template-columns: 1fr; }
+  .duel-menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .duel-menu button { padding-inline: 8px; }
+  .duel-result-actions { justify-content: space-between; }
+}

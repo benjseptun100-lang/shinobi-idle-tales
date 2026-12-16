@@ -17,9 +17,9 @@ The full machine-readable catalog lives in this library's `design-system.json` (
 
 ## Images
 
-- `@/design-system/{slug}/assets/forest-battle-refined.jpg` (jpg)
+- `@/design-system/{slug}/assets/forest-battle-refined.png` (png)
 - `@/design-system/{slug}/assets/forest-battle.jpg` (jpg)
-- `@/design-system/{slug}/assets/ninja-roster-refined.jpg` (jpg)
+- `@/design-system/{slug}/assets/ninja-roster-refined.png` (png)
 - `@/design-system/{slug}/assets/ninja-roster.jpg` (jpg)
 - `@/design-system/{slug}/assets/portrait-gaara.jpg` (jpg)
 - `@/design-system/{slug}/assets/portrait-hinata.jpg` (jpg)
