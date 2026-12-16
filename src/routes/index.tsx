@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Swords, Users, Sparkles, ScrollText, Play, Coins, Gem, Zap, Wind, Mountain, Gift, Clock, ChevronRight, Check, Shield, Pause, Flame, Volume2, UserRound, Crown, Flag, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import forest from '@/assets/forest-battle-refined.png';
+import forest from '@/assets/forest-battle-refined.jpg';
 import { NinjaPortrait as Portrait } from '@/components/ninja-portrait';
 import { SummonShrines } from '@/components/summon-shrines';
 import { ClickImpact, SoundToggle } from '@/components/combat-effects';
@@ -19,7 +19,6 @@ import { getPaymentEnvironment, subscriptionActive } from '@/lib/payments';
 import { NinjaHub } from '@/components/ninja-hub';
 import { CharacterPanel, VillagePanel } from '@/components/rpg-world';
 import { ExtraMinigames } from '@/components/extra-minigames';
-import { DojoDuel } from '@/components/dojo-duel';
 import { AdminPanel } from '@/components/admin-panel';
 import { useWebMCP } from 'use-webmcp-tool';
 import { runWebMCPTool } from '@/lib/webmcp-telemetry';
@@ -184,7 +183,7 @@ function Index() {
       {view === 'summons' && <SummonShrines gems={state.gems} pity={state.pity ?? 0} onSummon={summon} />}
       {view === 'missions' && <div className="max-w-xl"><MissionList /><div className="stat-row"><span>Combats remportés</span><strong>{state.wins}</strong></div><div className="stat-row"><span>Invocations réalisées</span><strong>{state.summons}</strong></div><div className="section-heading"><h2>Exploits</h2><span>{state.achievements?.length ?? 0}/{ACHIEVEMENTS.length} réclamés</span></div>{ACHIEVEMENTS.map(a => { const progress = Math.min(achievementProgress(state, a), a.target); const claimed = state.achievements?.includes(a.id) ?? false; return <div className="mission-item" key={a.id}><div className="mission-icon"><Gift /></div><div className="mission-info"><strong>{a.name}</strong><small>{progress}/{a.target} · {a.gems} gemmes</small></div>{claimed ? <Check className="mission-check" /> : <Button variant="secondary" disabled={progress < a.target} onClick={() => void claimAchievement(a.id)}>Réclamer</Button>}</div>; })}</div>}
       {view === 'village' && <><VillagePanel state={state} act={act} busy={busy} notify={setNotice} onMarket={() => document.getElementById('player-market')?.scrollIntoView({ behavior: 'smooth' })} /><div id="player-market"><VipPanel market /></div></>}
-      {view === 'hero' && <><CharacterPanel state={state} act={act} busy={busy} notify={setNotice} /><div className="section-heading"><h2>Duel d’entraînement</h2><span>Pratique sans impact sur la progression idle</span></div><DojoDuel name={state.profile.codename} onSound={() => sound.play('attack')} /><div className="section-heading"><h2>Défis du dojo</h2></div><div className="minigame-grid"><ExtraMinigames state={state} act={act} busy={busy} notify={setNotice} /></div></>}
+      {view === 'hero' && <><CharacterPanel state={state} act={act} busy={busy} notify={setNotice} /><div className="section-heading"><h2>Défis du dojo</h2></div><div className="minigame-grid"><ExtraMinigames state={state} act={act} busy={busy} notify={setNotice} /></div></>}
       {view === 'hub' && <NinjaHub state={state} act={act} busy={busy} userId={userId} notify={setNotice} />}
       {view === 'hub' && <VipPanel />}
       {view === 'hub' && <AdminPanel userId={userId} />}

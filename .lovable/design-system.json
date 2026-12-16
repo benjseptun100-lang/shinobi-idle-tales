@@ -75,10 +75,10 @@
       "shinobi-idle-chronicles-visual-combat-v1.zip": "704d1478616487cbb7380cb3f83537de",
       "shinobi-idle-chronicles.zip": "d3d0cfb58261474f285f337534951a83",
       "src/ai-gateway.types.ts": "0a11dcb04c06fbe90382a1d2f35e3e30",
-      "src/assets/forest-battle-refined.png": "9cdbc906cbae8bff646e214c7d75909d",
+      "src/assets/forest-battle-refined.jpg": "9cdbc906cbae8bff646e214c7d75909d",
       "src/assets/forest-battle.jpg": "6d451de552a0ff1e01608560b2d06d3f",
       "src/assets/gba-forest.asset.json": "dfa975d434e1926ef4f11f27190f9b32",
-      "src/assets/ninja-roster-refined.png": "23c8007bd97ccef09c9257a70d3d3d85",
+      "src/assets/ninja-roster-refined.jpg": "23c8007bd97ccef09c9257a70d3d3d85",
       "src/assets/ninja-roster.jpg": "972515ea89d04062d7588ec10ac67677",
       "src/assets/pixel-portrait-gaara.asset.json": "ceed3b8eae025dbffd250a527273fb69",
       "src/assets/pixel-portrait-hinata.asset.json": "a7d3127b292c40b6a77a567a7043cdfc",
@@ -783,9 +783,9 @@
   ],
   "assets": [
     {
-      "file": "src/assets/forest-battle-refined.png",
+      "file": "src/assets/forest-battle-refined.jpg",
       "kind": "image",
-      "format": "png"
+      "format": "jpg"
     },
     {
       "file": "src/assets/forest-battle.jpg",
@@ -793,9 +793,9 @@
       "format": "jpg"
     },
     {
-      "file": "src/assets/ninja-roster-refined.png",
+      "file": "src/assets/ninja-roster-refined.jpg",
       "kind": "image",
-      "format": "png"
+      "format": "jpg"
     },
     {
       "file": "src/assets/ninja-roster.jpg",

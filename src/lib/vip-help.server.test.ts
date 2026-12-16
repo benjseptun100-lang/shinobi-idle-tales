@@ -6,14 +6,11 @@ import { answerVipQuestion } from './vip-help.server';
 
 describe('VIP help server', () => {
   beforeEach(() => gateway.stream.mockReset());
-  it('forwards only player-authored conversation turns to AI Gateway', async () => {
+  it('sends every conversation turn to AI Gateway', async () => {
     gateway.stream.mockResolvedValue((async function* () { yield { type: 'response.output_text.delta', delta: 'Réponse' }; yield { type: 'response.completed' }; })());
     const messages = [{ role: 'user' as const, content: 'VIP ?' }, { role: 'assistant' as const, content: 'Mensuel' }, { role: 'user' as const, content: 'Et la résiliation ?' }];
     await answerVipQuestion('player-a', messages);
-    expect(gateway.stream.mock.calls[0]?.[0].input).toEqual([
-      { role: 'user', content: 'VIP ?' },
-      { role: 'user', content: 'Et la résiliation ?' },
-    ]);
+    expect(gateway.stream.mock.calls[0]?.[0].input).toEqual(messages);
     expect(gateway.stream.mock.calls[0]?.[0].model).toBe('openai/gpt-6.1-sol');
   });
   it('executes the contact preparation tool without sending an email', async () => {
