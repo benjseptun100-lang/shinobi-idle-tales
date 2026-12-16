@@ -43,6 +43,8 @@ Apply with any color utility: `bg-<name>`, `text-<name>`, `border-<name>`, `ring
 | `destructive-foreground` | `--destructive-foreground` |
 | `input` | `--input` |
 | `ring` | `--ring` |
+| `portrait-accent` | `--portrait-accent` |
+| `portrait-cloak` | `--portrait-cloak` |
 | `hybrid-forest` | `--hybrid-forest` |
 | `hybrid-night` | `--hybrid-night` |
 
