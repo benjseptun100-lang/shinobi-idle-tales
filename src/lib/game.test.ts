@@ -58,10 +58,11 @@ describe('idle gameplay', () => {
     expect(state.chakra).toBe(120);
     expect(state.idleChakra).toBe(0);
   });
-  it('spends exactly 150 gems for one invocation', () => {
+  it('spends exactly 150 gems and merges an owned invocation', () => {
     const state = recruitNinja(createGameState(), ninja, 99);
     expect(state.gems).toBe(700);
-    expect(state.ninjas).toHaveLength(5);
+    expect(state.ninjas).toHaveLength(4);
+    expect(state.ninjas.find(n => n.name === 'Naruto')?.grade).toBe(1);
     expect(state.summons).toBe(1);
   });
   it('auto battles advance stages and award ryō', () => {
@@ -118,8 +119,8 @@ describe('idle gameplay', () => {
   it('village buildings boost idle yields and experience gains', () => {
     const base = createGameState();
     const fed = idleTick({ ...base, rpg: { ...base.rpg, buildings: { ...base.rpg.buildings, forge: 2, grenier: 3, tower: 2, sanctuaire: 2 } } }, 10);
-    expect(fed.idleGold).toBe(45);
-    expect(fed.idleChakra).toBe(24);
+    expect(fed.idleGold).toBe(base.idleGold + 45);
+    expect(fed.idleChakra).toBe(base.idleChakra + 24);
     const taught = rewardGame({ ...base, rpg: { ...base.rpg, buildings: { ...base.rpg.buildings, bibliotheque: 3 } } }, 100, 200);
     expect(taught.rpg.xp).toBe(240);
   });
