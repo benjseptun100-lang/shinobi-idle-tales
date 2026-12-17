@@ -2,7 +2,7 @@
   "meta": {
     "name": "Shinobi Idle Tales",
     "package": "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90",
-    "version": "2.3.0",
+    "version": "2.4.0",
     "framework": "react",
     "css_framework": "tailwind",
     "starter_template": "custom_design_system_tailwind",
@@ -11,7 +11,7 @@
     ],
     "source_type": "local",
     "source_manifest": {
-      "#enrichment": "9c34df619f2259f8ab7dc80b37a51fe68d7fc25228bbcdf7a42001ed1143403b",
+      "#enrichment": "fe82b0d5b109e52041c1b7201c0617c35849034f7d3b20af8af51b58a6b30993",
       ".gitignore": "6d9e901a692b46a83707c245fb03bc91",
       ".lovable/mcp/manifest.json": "961e92fc6b155c4901b9bc3d542f52e4",
       ".lovable/meta.yaml": "954a981e8847ec1692669dbb04ae9ae9",
@@ -68,10 +68,10 @@
       "drizzle/migrations/meta/_journal.json": "40e8a4c28a99ed046f8203706c80fa58",
       "drizzle/schema.ts": "a60267d05d7dd11572f02686241f37c6",
       "eslint.config.js": "653b9933038bf5dcf6fcfd0889774f99",
-      "package.json": "0d3b16428ae816d3b170c412b49c5558",
+      "package.json": "552c8f75ecb7b90fececd3af70344ef4",
       "public/favicon.svg": "116bdc21b459132253b2ac87b4d579f6",
       "public/robots.txt": "f9dff89adf98833e676de2205921996a",
-      "roadmap.md": "4b6b9553dbbc9108ca52fb92b292b031",
+      "roadmap.md": "4522e27ec46610a00d0b5d2239cd133c",
       "shinobi-idle-chronicles-visual-combat-v1.zip": "704d1478616487cbb7380cb3f83537de",
       "shinobi-idle-chronicles.zip": "d3d0cfb58261474f285f337534951a83",
       "src/ai-gateway.types.ts": "0a11dcb04c06fbe90382a1d2f35e3e30",
@@ -103,21 +103,21 @@
       "src/assets/shinobi-intro.webm.asset.json": "08da293eab935e3cba2f0b08cf998f48",
       "src/assets/shinobi-village-map.jpg": "e1d5cb4d99d8a646ace0858ec6cc754b",
       "src/components/admin-panel.tsx": "53839d24817c93e8769dc2286f58d195",
-      "src/components/chat-panel.tsx": "d2d2b820d17d78f5a10f14b59cdaffd7",
+      "src/components/chat-panel.tsx": "614c4622284c3f99281744399dd2aab7",
       "src/components/combat-effects.tsx": "9b7e3e24e30ceb85879f959eecb07fda",
       "src/components/database-monitoring.tsx": "cbab572b55b314df579e1ee4067acf0b",
       "src/components/dojo-duel.test.tsx": "87bc6b18f5ef902a0f5e487314db4fb4",
-      "src/components/dojo-duel.tsx": "7998b656708afb63e97af81dffe0dab1",
+      "src/components/dojo-duel.tsx": "421c58cfba1e193d56349cb391772503",
       "src/components/extra-minigames.test.tsx": "67b33a748663aa29e005c39245aaad9d",
       "src/components/extra-minigames.tsx": "5feb23fd26fae675df2760263682e3ff",
       "src/components/game-account.tsx": "53cafbe3e72082401f5fbf737ec1f112",
       "src/components/legal-page.tsx": "1a8449f1e9e4557db0dec13c719448e2",
       "src/components/ninja-hub.tsx": "82999945deaf6513eb90f9e7b3555a74",
       "src/components/ninja-portrait.test.tsx": "633ad521b24ceae1232140215d0d1ac8",
-      "src/components/ninja-portrait.tsx": "d11df1aa9ba871c4ce24d26bd9d0cb4a",
+      "src/components/ninja-portrait.tsx": "0b63248de24f6f77c2d0bd74cce1f4af",
       "src/components/pixel-shinobi.tsx": "9578b1392c2d72674a16b606dfbb5b54",
       "src/components/rpg-world.tsx": "8fe5fd2b3225a0483aa07b931cd3eb55",
-      "src/components/summon-shrines.tsx": "42447ff8533b865404a8c931dad19f8a",
+      "src/components/summon-shrines.tsx": "96afc06cc1c93d9629faf8e5d5aa06f0",
       "src/components/ui/accordion.tsx": "55f9dda62b4e3913c9b23e5015a86aef",
       "src/components/ui/alert-dialog.tsx": "96350e949e9b7b674545430a410ab89c",
       "src/components/ui/alert.tsx": "f993d7e96b1e25ce50e68ed97e11d2a8",
@@ -187,20 +187,20 @@
       "src/integrations/supabase/types.ts": "bb5c72a5ab07ab80a1665b43e6b81b14",
       "src/lib/database-monitoring.test.ts": "b7ce80a259d59f3708e3da12b082e9aa",
       "src/lib/database-monitoring.ts": "a4e6a1cdf96d17396b44bc5f84b28a71",
-      "src/lib/duel.test.ts": "55bb87625a370a9ffccb2f1befc2f9d7",
-      "src/lib/duel.ts": "27f19c294e69407ce9c6e6c25eab04ba",
+      "src/lib/duel.test.ts": "8cc23d6ac3858fad285f0a9d7701b11f",
+      "src/lib/duel.ts": "eabe6a9e238e977bb403ef289a6e2d47",
       "src/lib/email-templates/registry.ts": "3f336cf83517a242b9240bcf8e63fac9",
       "src/lib/email-templates/send-email.ts": "5c81ee91c39c72362bba90c7538b8559",
       "src/lib/error-capture.ts": "f630d9686a9a989170f22eff4de7b30d",
       "src/lib/error-page.ts": "8da0ddd7569bac2676b9a5c8edff8a36",
       "src/lib/game-actions.test.ts": "ced87b441f92d1e1061b4d23fbacbd27",
-      "src/lib/game-actions.ts": "81c1ad8b6be80a1f8672565972a3e8cf",
-      "src/lib/game-save.test.ts": "4557730a163f4dafe57201f08123e755",
-      "src/lib/game-save.ts": "dd3a9493bce2bae90d704b3b0b1d16cd",
+      "src/lib/game-actions.ts": "c1cdb7b22d9a48a5982a32ba07bbe305",
+      "src/lib/game-save.test.ts": "0a584885adbc02f984cd6defd5d63e63",
+      "src/lib/game-save.ts": "13ad39f9a9e201d7f1f715ae755b7f9f",
       "src/lib/game-sound.test.ts": "010384b1bee8139dbc92338f0b3c9a2f",
       "src/lib/game-sound.ts": "2dc5d09a2ed009856e2fb9067df64976",
-      "src/lib/game.test.ts": "08070a58091b1bbddef57c149579ff25",
-      "src/lib/game.ts": "2039bf8f5312287b8dcf3365f3890f96",
+      "src/lib/game.test.ts": "29c0fdb76a0ebe37d16d7a90655e118c",
+      "src/lib/game.ts": "0d416da031fbe652bd38ae95bb4d780e",
       "src/lib/lovable-error-reporting.ts": "920280997099588d609de792663bcbf0",
       "src/lib/mcp/index.ts": "777afa31edc282e3e1f9f58f76f87dae",
       "src/lib/mcp/supabase.ts": "2e3080033e4baf93dfe1779fcc1cef0b",
@@ -235,7 +235,7 @@
       "src/routes/terms.tsx": "5db8b5f5d247965b66929d27868cdefd",
       "src/server.ts": "c7bbc49bb70e318af618d92775ee0f27",
       "src/start.ts": "51167265fabaee42881a3dbcb347600f",
-      "src/styles.css": "0c9b617d8045052e319c7faaaa20fe0d",
+      "src/styles.css": "9ffc5b5af6ad4c92776c76c2e258ee92",
       "src/test/app-routing.test.tsx": "dda0393c89450a1e5b7874b424dca80d",
       "src/test/chakra-orb.integration.py": "2c4e9697ae5c00dfaddc60bee21a647e",
       "src/test/combat-effects.integration.py": "0b91c9d8d4eb021bd395a79292da89e3",
@@ -591,11 +591,32 @@
       "name": "DojoDuel",
       "file": "src/components/dojo-duel",
       "import_path": "",
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "onSound",
+          "type": "function",
+          "required": true
+        },
+        {
+          "name": "variant",
+          "type": "enum",
+          "values": [
+            "duel",
+            "tower"
+          ],
+          "default": "duel"
+        }
+      ],
       "usage": "Entraînement indépendant de la progression idle ; duel libre ou tour de cinq étages.",
       "examples": [
         {
           "label": "Exemple",
-          "code": "<DojoDuel name=\"Shinobi\" onSound={playAttack} variant=\"tower\" />"
+          "code": "\u003cDojoDuel name=\"Shinobi\" onSound={playAttack} variant=\"tower\" /\u003e"
         }
       ],
       "antipatterns": [
@@ -636,11 +657,18 @@
       "name": "NinjaPortrait",
       "file": "src/components/ninja-portrait",
       "import_path": "",
+      "props": [
+        {
+          "name": "ninja",
+          "type": "any",
+          "required": true
+        }
+      ],
       "usage": "Portrait stable du catalogue, avec illustration vectorielle pour les légendaires.",
       "examples": [
         {
           "label": "Exemple",
-          "code": "<NinjaPortrait ninja={ninja} />"
+          "code": "\u003cNinjaPortrait ninja={ninja} /\u003e"
         }
       ],
       "antipatterns": [
@@ -671,11 +699,28 @@
       "name": "SummonShrines",
       "file": "src/components/summon-shrines",
       "import_path": "",
+      "props": [
+        {
+          "name": "gems",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "pity",
+          "type": "number",
+          "default": "0"
+        },
+        {
+          "name": "onSummon",
+          "type": "function",
+          "required": true
+        }
+      ],
       "usage": "Présente les bassins et transmet leur identifiant à une action vérifiée.",
       "examples": [
         {
           "label": "Exemple",
-          "code": "<SummonShrines gems={state.gems} onSummon={summon} />"
+          "code": "\u003cSummonShrines gems={state.gems} onSummon={summon} /\u003e"
         }
       ],
       "antipatterns": [

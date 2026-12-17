@@ -124,6 +124,27 @@ import { DialogTrigger } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-
 import { DojoDuel } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
 ```
 
+Entraînement indépendant de la progression idle ; duel libre ou tour de cinq étages.
+
+**Props:**
+
+| Prop | Type | Default |
+|---|---|---|
+| `name` | string | `—` |
+| `onSound` | function | `—` |
+| `variant` | duel · tower | `duel` |
+
+**Examples:**
+
+_Exemple_
+```tsx
+<DojoDuel name="Shinobi" onSound={playAttack} variant="tower" />
+```
+
+**Avoid:**
+
+- Ne pas attribuer de monnaie depuis ces composants ; conserver les actions serveur sécurisées.
+
 ### ExtraMinigames
 
 ```ts
@@ -166,6 +187,25 @@ import { NinjaHub } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8
 import { NinjaPortrait } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
 ```
 
+Portrait stable du catalogue, avec illustration vectorielle pour les légendaires.
+
+**Props:**
+
+| Prop | Type | Default |
+|---|---|---|
+| `ninja` | any | `—` |
+
+**Examples:**
+
+_Exemple_
+```tsx
+<NinjaPortrait ninja={ninja} />
+```
+
+**Avoid:**
+
+- Ne pas attribuer de monnaie depuis ces composants ; conserver les actions serveur sécurisées.
+
 ### PixelShinobi
 
 ```ts
@@ -195,6 +235,27 @@ import { SoundToggle } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5c
 ```ts
 import { SummonShrines } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
 ```
+
+Présente les bassins et transmet leur identifiant à une action vérifiée.
+
+**Props:**
+
+| Prop | Type | Default |
+|---|---|---|
+| `gems` | number | `—` |
+| `pity` | number | `0` |
+| `onSummon` | function | `—` |
+
+**Examples:**
+
+_Exemple_
+```tsx
+<SummonShrines gems={state.gems} onSummon={summon} />
+```
+
+**Avoid:**
+
+- Ne pas attribuer de monnaie depuis ces composants ; conserver les actions serveur sécurisées.
 
 ### Textarea
 
