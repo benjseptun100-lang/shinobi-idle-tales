@@ -590,7 +590,17 @@
     {
       "name": "DojoDuel",
       "file": "src/components/dojo-duel",
-      "import_path": ""
+      "import_path": "",
+      "usage": "Entraînement indépendant de la progression idle ; duel libre ou tour de cinq étages.",
+      "examples": [
+        {
+          "label": "Exemple",
+          "code": "<DojoDuel name=\"Shinobi\" onSound={playAttack} variant=\"tower\" />"
+        }
+      ],
+      "antipatterns": [
+        "Ne pas attribuer de monnaie depuis ces composants ; conserver les actions serveur sécurisées."
+      ]
     },
     {
       "name": "ExtraMinigames",
@@ -625,7 +635,17 @@
     {
       "name": "NinjaPortrait",
       "file": "src/components/ninja-portrait",
-      "import_path": ""
+      "import_path": "",
+      "usage": "Portrait stable du catalogue, avec illustration vectorielle pour les légendaires.",
+      "examples": [
+        {
+          "label": "Exemple",
+          "code": "<NinjaPortrait ninja={ninja} />"
+        }
+      ],
+      "antipatterns": [
+        "Ne pas attribuer de monnaie depuis ces composants ; conserver les actions serveur sécurisées."
+      ]
     },
     {
       "name": "PixelShinobi",
@@ -650,7 +670,17 @@
     {
       "name": "SummonShrines",
       "file": "src/components/summon-shrines",
-      "import_path": ""
+      "import_path": "",
+      "usage": "Présente les bassins et transmet leur identifiant à une action vérifiée.",
+      "examples": [
+        {
+          "label": "Exemple",
+          "code": "<SummonShrines gems={state.gems} onSummon={summon} />"
+        }
+      ],
+      "antipatterns": [
+        "Ne pas attribuer de monnaie depuis ces composants ; conserver les actions serveur sécurisées."
+      ]
     },
     {
       "name": "Button",

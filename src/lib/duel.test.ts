@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { duelTurn, newDuel } from './duel';
+import { advanceTower, newTowerDuel, TOWER_FLOORS, duelTurn, newDuel } from './duel';
 
 describe('Separate turn-based duels', () => {
   it('advances one turn and leaves the input state unchanged', () => {
@@ -63,3 +63,21 @@ describe('Separate turn-based duels', () => {
     expect(next.rivalStyle).toBe('assault');
     expect(newDuel(next.rivalStyle).rivalStyle).toBe('assault');
   });
+
+it('progresses through five tower floors only after victory and restores player resources', () => {
+ let state = newTowerDuel();
+ expect(advanceTower(state)).toBe(state);
+ expect(advanceTower({ ...state, result: 'lost' }).towerFloor).toBe(1);
+ for (let floor = 1; floor < TOWER_FLOORS; floor++) {
+  state = advanceTower({ ...state, result: 'won', hp: 1, energy: 0 });
+  expect([state.towerFloor, state.hp, state.energy, state.enemyHp]).toEqual([floor + 1, 100, 3, 100 + floor * 10]);
+ }
+ const final = { ...state, result: 'won' as const };
+ expect(advanceTower(final)).toBe(final);
+ expect(duelTurn(newTowerDuel(), 'attack').towerFloor).toBe(1);
+});
+it('bounds tower floor inputs', () => {
+ expect(newTowerDuel(-3).towerFloor).toBe(1);
+ expect(newTowerDuel(Infinity).towerFloor).toBe(1);
+ expect(newTowerDuel(999).towerFloor).toBe(5);
+});

@@ -15,8 +15,13 @@ export const ninjaCatalog: Ninja[] = [...initialNinjas,
   { id: 10, name: 'Iyori', role: 'Guérisseuse', element: 'Terre', rarity: 'SSR', level: 1, power: 200, portrait: 9 },
   { id: 11, name: 'Jafū', role: 'Renégat', element: 'Vent', rarity: 'SSR', level: 1, power: 200, portrait: 10 },
   { id: 12, name: 'Shiden', role: 'Éclaireur', element: 'Foudre', rarity: 'UR', level: 1, power: 200, portrait: 11 },
+  { id: 13, name: 'Jiraiya', role: 'Ermite', element: 'Feu', rarity: 'SSR', level: 1, power: 200, portrait: 12 },
+  { id: 14, name: 'Tsunade', role: 'Guérisseuse', element: 'Terre', rarity: 'SSR', level: 1, power: 200, portrait: 13 },
+  { id: 15, name: 'Orochimaru', role: 'Tacticien', element: 'Vent', rarity: 'SSR', level: 1, power: 200, portrait: 14 },
+  { id: 16, name: 'Minato', role: 'Éclaireur', element: 'Foudre', rarity: 'UR', level: 1, power: 200, portrait: 15 },
 ];
 export const summonPools = [
+  { id: 'legends', name: 'Ninjas légendaires', subtitle: 'Jiraiya · Tsunade · Orochimaru · Minato', portraits: [12, 13, 14, 15], featured: 15 },
   { id: 'leaf', name: 'Volonté de la Feuille', subtitle: 'Les liens de Konoha', portraits: [0, 1, 2, 3, 4, 7], featured: 4 },
   { id: 'sand', name: 'Gardiens du Sable', subtitle: 'Terre, défense et détermination', portraits: [2, 4, 5, 7], featured: 5 },
   { id: 'shadow', name: 'Ombres légendaires', subtitle: 'Illusions et maîtres de la foudre', portraits: [1, 3, 6, 7, 8, 9, 10, 11], featured: 6 },

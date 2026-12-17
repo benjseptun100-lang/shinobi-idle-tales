@@ -17,7 +17,7 @@ describe('idle gameplay', () => {
     expect(manualAttack(first.state, 1300, first.lastAttack).state.health).toBeLessThan(first.state.health);
   });
   it('adds the four original legendaries to the catalog and invocation pools', () => {
-    expect(ninjaCatalog.slice(4).map(n => n.name)).toEqual(['Hinata', 'Gaara', 'Itachi', 'Rock Lee', 'Kagaribi', 'Iyori', 'Jafū', 'Shiden']);
+    expect(ninjaCatalog.slice(4, 12).map(n => n.name)).toEqual(['Hinata', 'Gaara', 'Itachi', 'Rock Lee', 'Kagaribi', 'Iyori', 'Jafū', 'Shiden']);
     expect(summonFromPool(createGameState(), 'leaf', 4 / 6).ninjas.at(-1)?.name).toBe('Hinata');
     expect(summonFromPool(createGameState(), 'sand', .5).ninjas.at(-1)?.name).toBe('Gaara');
     expect(summonFromPool(createGameState(), 'shadow', .25).ninjas.at(-1)?.name).toBe('Itachi');
@@ -124,4 +124,11 @@ describe('idle gameplay', () => {
     const taught = rewardGame({ ...base, rpg: { ...base.rpg, buildings: { ...base.rpg.buildings, bibliotheque: 3 } } }, 100, 200);
     expect(taught.rpg.xp).toBe(240);
   });
+});
+it('recruits every new legendary for 150 gems without changing existing pools', () => {
+ for (const [index, name] of ['Jiraiya', 'Tsunade', 'Orochimaru', 'Minato'].entries()) {
+  const state = summonFromPool(createGameState(), 'legends', index / 4);
+  expect(state.ninjas.at(-1)?.name).toBe(name);
+  expect(state.gems).toBe(700);
+ }
 });

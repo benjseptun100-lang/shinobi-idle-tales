@@ -3,7 +3,7 @@ import type { GameState } from './game';
 import { createRpgState } from './rpg';
 
 const counter = z.number().finite().int().nonnegative();
-const ninjaSchema = z.object({ id: counter, name: z.string(), role: z.string(), element: z.string(), rarity: z.string(), level: counter.min(1), power: counter, portrait: counter.max(11), grade: counter.optional() });
+const ninjaSchema = z.object({ id: counter, name: z.string(), role: z.string(), element: z.string(), rarity: z.string(), level: counter.min(1), power: counter, portrait: counter.max(15), grade: counter.optional() });
 const stateSchema = z.object({
   ninjas: z.array(ninjaSchema).min(4).max(10000), gold: counter, gems: counter,
   chakra: counter.default(0), stage: counter.min(1), health: z.number().finite().positive(), wins: counter,

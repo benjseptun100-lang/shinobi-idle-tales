@@ -4,6 +4,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
 
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+// Optional chat transport: the server may not yet have this table.
+// Keep the existing unavailable-state fallback and caller-bound client.
+type ChatRow = { id: string; channel: string; user_id: string; codename: string; content: string; created_at: string };
+type ChatTransport = { public: { Tables: { chat_messages: { Row: ChatRow; Insert: Pick<ChatRow, 'channel' | 'user_id' | 'codename' | 'content'>; Update: Partial<ChatRow>; Relationships: [] } }; Views: {}; Functions: {} } };
+const chatClient = supabase as unknown as SupabaseClient<ChatTransport>;
 type ChatMessage = { id: string; codename: string; content: string; created_at: string; mine: boolean };
 export function ChatPanel({ channel, userId, codename, notify }: { channel: string; userId: string | null; codename: string; notify: (message: string) => void }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -11,7 +18,7 @@ export function ChatPanel({ channel, userId, codename, notify }: { channel: stri
   const [available, setAvailable] = useState(true);
   const log = useRef<HTMLDivElement | null>(null);
   async function load() {
-    const { data, error } = await supabase.from('chat_messages').select('id,user_id,codename,content,created_at').eq('channel', channel).order('created_at', { ascending: false }).limit(40);
+    const { data, error } = await chatClient.from('chat_messages').select('id,user_id,codename,content,created_at').eq('channel', channel).order('created_at', { ascending: false }).limit(40);
     if (error) { setAvailable(false); return; }
     setAvailable(true);
     setMessages((data ?? []).map((m: { id: string; user_id: string; codename: string; content: string; created_at: string }) => ({ id: m.id, codename: m.codename, content: m.content, created_at: m.created_at, mine: m.user_id === userId })).reverse());
@@ -23,7 +30,7 @@ export function ChatPanel({ channel, userId, codename, notify }: { channel: stri
     if (!userId) { notify('Connectez-vous pour participer à la discussion.'); return; }
     if (!content) return;
     setDraft('');
-    const { error } = await supabase.from('chat_messages').insert({ channel, user_id: userId, codename, content: content.slice(0, 240) });
+    const { error } = await chatClient.from('chat_messages').insert({ channel, user_id: userId, codename, content: content.slice(0, 240) });
     if (error) { notify('Message non envoyé pour le moment.'); return; }
     await load();
   }

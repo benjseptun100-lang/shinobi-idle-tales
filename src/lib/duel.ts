@@ -5,7 +5,8 @@ export const RIVAL_STYLES: Record<RivalStyle, { label: string; description: stri
  guardian: { label: 'Gardien', description: 'Défense renforcée · bloque certains coups et frappe moins souvent fort.' },
  tactician: { label: 'Tacticien', description: 'Rythme équilibré · alternance de garde et de frappes puissantes.' },
 };
-export type DuelState = { hp: number; enemyHp: number; energy: number; turn: number; log: string; result: 'playing' | 'won' | 'lost'; effect: DuelMove | null; combo: number; rivalGuarding: boolean; rivalStyle: RivalStyle };
+export const TOWER_FLOORS = 5;
+export type DuelState = { towerFloor?: number; enemyMaxHp?: number; hp: number; enemyHp: number; energy: number; turn: number; log: string; result: 'playing' | 'won' | 'lost'; effect: DuelMove | null; combo: number; rivalGuarding: boolean; rivalStyle: RivalStyle };
 export const newDuel = (rivalStyle: RivalStyle = 'tactician'): DuelState => ({ hp: 100, enemyHp: 100, energy: 3, turn: 1, log: `Un rival ${RIVAL_STYLES[rivalStyle].label.toLowerCase()} vous défie !`, result: 'playing', effect: null, combo: 0, rivalGuarding: false, rivalStyle });
 export function isRivalStrongTurn(turn: number, style: RivalStyle): boolean {
  if (style === 'assault') return turn % 2 === 0;
@@ -33,6 +34,17 @@ export function duelTurn(state: DuelState, move: DuelMove): DuelState {
  const energy = Math.max(0, Math.min(5, state.energy + (move === 'guard' ? 2 : move === 'chakra' ? -2 : move === 'counter' ? -1 : 1)));
  const actionLog = move === 'counter' ? 'Contre parfait ! Vous déjouez la frappe puissante et ripostez : −28 PV.' : move === 'guard' ? 'Garde ! Le chakra se régénère.' : move === 'chakra' ? 'Orbe de chakra ! −32 PV.' : `Taijutsu ! −${18 + Math.max(0, combo - 1) * 4} PV${combo > 1 ? ` · combo x${combo}` : ''}.`;
  const guardNote = rivalGuarding && move !== 'chakra' && move !== 'counter' ? ' Le rival bloque une partie de l’impact.' : '';
- return { hp, enemyHp, energy, turn: state.turn + 1, result, effect: move, combo, rivalGuarding, rivalStyle: state.rivalStyle,
+ return { ...state, hp, enemyHp, energy, turn: state.turn + 1, result, effect: move, combo, rivalGuarding, rivalStyle: state.rivalStyle,
   log: result === 'won' ? 'Victoire ! Le rival s’incline.' : result === 'lost' ? 'Votre shinobi est épuisé…' : `${actionLog}${guardNote} ${move === 'counter' ? '' : `Le rival ${strong ? 'frappe fort' : 'riposte'} : −${damage} PV.`}` };
+}
+
+/** Practice only: no currency, XP or saved progression. */
+export function newTowerDuel(floor = 1): DuelState {
+ const safeFloor = Number.isFinite(floor) ? Math.max(1, Math.min(TOWER_FLOORS, Math.floor(floor))) : 1;
+ const styles: RivalStyle[] = ['assault', 'guardian', 'tactician', 'guardian', 'tactician'];
+ const enemyMaxHp = 100 + (safeFloor - 1) * 10;
+ return { ...newDuel(styles[safeFloor - 1] ?? 'tactician'), towerFloor: safeFloor, enemyHp: enemyMaxHp, enemyMaxHp, log: `Tour des Épreuves · étage ${safeFloor}/${TOWER_FLOORS}. Chaque étage restaure vos PV et votre chakra.` };
+}
+export function advanceTower(state: DuelState): DuelState {
+ return state.result === 'won' && state.towerFloor && state.towerFloor < TOWER_FLOORS ? newTowerDuel(state.towerFloor + 1) : state;
 }

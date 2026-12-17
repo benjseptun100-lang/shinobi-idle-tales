@@ -6,7 +6,7 @@ const empty = <T extends string>(type: T) => z.object({ type: z.literal(type) })
 export const gameActionSchema = z.discriminatedUnion('type', [
   empty('sync'), empty('attack'), empty('ultimate'), empty('loot'), empty('daily'), empty('orb'), empty('guild-boss'),
   z.object({ type: z.literal('auto'), enabled: z.boolean(), speed: z.union([z.literal(1), z.literal(2), z.literal(3)]) }).strict(),
-  z.object({ type: z.literal('summon'), pool: z.enum(['leaf', 'sand', 'shadow']) }).strict(),
+  z.object({ type: z.literal('summon'), pool: z.enum(['leaf', 'sand', 'shadow', 'legends']) }).strict(),
   z.object({ type: z.literal('skill'), element: z.enum(['Feu', 'Foudre', 'Terre', 'Vent', 'Taijutsu']) }).strict(),
   z.object({ type: z.literal('evolve'), id: z.number().int().positive() }).strict(),
   z.object({ type: z.literal('train-ninja'), id: z.number().int().positive() }).strict(),

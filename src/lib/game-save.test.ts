@@ -30,3 +30,9 @@ describe('persistent progress', () => {
     expect(save?.state.ninjas[0]?.grade).toBe(1);
   });
 });
+it('preserves all four new legendary portraits through save and restore', () => {
+ for (let index = 0; index < 4; index++) {
+  const state = summonFromPool(createGameState(), 'legends', index / 4);
+  expect(parseSave({ version: 1, savedAt: 100, state })?.state.ninjas.at(-1)?.portrait).toBe(12 + index);
+ }
+});

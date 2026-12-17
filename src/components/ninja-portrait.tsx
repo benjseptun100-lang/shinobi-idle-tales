@@ -1,3 +1,4 @@
+import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import naruto from '@/assets/portrait-naruto.jpg';
 import sasuke from '@/assets/portrait-sasuke.jpg';
 import sakura from '@/assets/portrait-sakura.jpg';
@@ -10,11 +11,12 @@ import { Flame, Mountain, Swords, Wind, Zap } from 'lucide-react';
 import type { Ninja } from '@/lib/game';
 
 export const ninjaPortraits = [naruto, sasuke, sakura, kakashi, hinata, gaara, itachi, lee];
-const legendaryKanji = ['篝', '壌', '蛟', '閃'];
-export function NinjaPortrait({ ninja, className = '' }: { ninja: Ninja; className?: string }) {
+const legendaryKanji = ['篝', '壌', '蛟', '閃', '仙', '癒', '蛇', '瞬'];
+export interface NinjaPortraitProps extends ComponentPropsWithoutRef<'div'> { ninja: Ninja }
+export const NinjaPortrait = forwardRef<HTMLDivElement, NinjaPortraitProps>(function NinjaPortrait({ ninja, className = '', ...props }, ref) {
   const Element = ninja.element === 'Vent' ? Wind : ninja.element === 'Terre' ? Mountain : ninja.element === 'Feu' ? Flame : ninja.element === 'Taijutsu' ? Swords : Zap;
   const kanji = legendaryKanji[ninja.portrait - ninjaPortraits.length] ?? null;
-  return <div className={`portrait individual-portrait ${className}`}>
+  return <div {...props} ref={ref} className={`portrait individual-portrait ${className}`}>
     {kanji ? <span className="portrait-illustration" data-element={ninja.element} role="img" aria-label={`Portrait de ${ninja.name}`}>
       <svg viewBox="0 0 160 200" aria-hidden="true" focusable="false">
         <path className="portrait-aura" d="M80 10 145 47v72l-65 71-65-71V47z" />
@@ -32,4 +34,4 @@ export function NinjaPortrait({ ninja, className = '' }: { ninja: Ninja; classNa
     <span className={`rarity ${ninja.rarity === 'SR' ? 'sr' : ''}`}>{ninja.rarity}</span>
     <Element className="element-icon" aria-label={ninja.element} />
   </div>;
-}
+});

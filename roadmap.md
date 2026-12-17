@@ -78,3 +78,8 @@
 - [x] Inspect uploaded images and apply a pixel-adapted ninja brand portrait, preserving the confirmed name and GBA style.
 - [x] Finish the short film from the approved storyboard.
 - [x] Animate the title: 5 s silent MP4 beside title.png; dark background replaces transparency, slight resampling/glow/mist/grain, frames checked by animator; real-time playback not reviewed.
+
+## Légendaires et Tour des Épreuves
+- [x] Ajouter quatre héros dans un nouveau bassin à 150 gemmes, sans modifier les anciens bassins.
+- [x] Ajouter une tour de cinq étages au dojo, entraînement sans récompense ni persistance.
+- [ ] Vérifier les tests, la sauvegarde des nouveaux portraits et le parcours dans l’aperçu.
