@@ -2,7 +2,7 @@
   "meta": {
     "name": "Shinobi Idle Tales",
     "package": "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90",
-    "version": "2.4.0",
+    "version": "3.0.0",
     "framework": "react",
     "css_framework": "tailwind",
     "starter_template": "custom_design_system_tailwind",
@@ -11,7 +11,7 @@
     ],
     "source_type": "local",
     "source_manifest": {
-      "#enrichment": "fe82b0d5b109e52041c1b7201c0617c35849034f7d3b20af8af51b58a6b30993",
+      "#enrichment": "9502733981422b97cb27a7186016b959b318a0edae7ff1152024aac02861be24",
       ".gitignore": "6d9e901a692b46a83707c245fb03bc91",
       ".lovable/mcp/manifest.json": "961e92fc6b155c4901b9bc3d542f52e4",
       ".lovable/meta.yaml": "954a981e8847ec1692669dbb04ae9ae9",
@@ -68,7 +68,7 @@
       "drizzle/migrations/meta/_journal.json": "40e8a4c28a99ed046f8203706c80fa58",
       "drizzle/schema.ts": "a60267d05d7dd11572f02686241f37c6",
       "eslint.config.js": "653b9933038bf5dcf6fcfd0889774f99",
-      "package.json": "552c8f75ecb7b90fececd3af70344ef4",
+      "package.json": "2d7003d75f0f52dd6b053613f2ec8ff4",
       "public/favicon.svg": "116bdc21b459132253b2ac87b4d579f6",
       "public/robots.txt": "f9dff89adf98833e676de2205921996a",
       "roadmap.md": "4522e27ec46610a00d0b5d2239cd133c",
@@ -235,7 +235,7 @@
       "src/routes/terms.tsx": "5db8b5f5d247965b66929d27868cdefd",
       "src/server.ts": "c7bbc49bb70e318af618d92775ee0f27",
       "src/start.ts": "51167265fabaee42881a3dbcb347600f",
-      "src/styles.css": "9ffc5b5af6ad4c92776c76c2e258ee92",
+      "src/styles.css": "b83d932cb5fd1b246b6b39cde503d997",
       "src/test/app-routing.test.tsx": "dda0393c89450a1e5b7874b424dca80d",
       "src/test/chakra-orb.integration.py": "2c4e9697ae5c00dfaddc60bee21a647e",
       "src/test/combat-effects.integration.py": "0b91c9d8d4eb021bd395a79292da89e3",
@@ -277,8 +277,18 @@
         "source": "src/styles.css"
       },
       {
+        "name": "--card-foreground",
+        "raw": "oklch(0.95 0.008 90)",
+        "source": "src/styles.css"
+      },
+      {
         "name": "--popover",
         "raw": "oklch(0.23 0.012 165)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--popover-foreground",
+        "raw": "oklch(0.95 0.008 90)",
         "source": "src/styles.css"
       },
       {
@@ -297,6 +307,11 @@
         "source": "src/styles.css"
       },
       {
+        "name": "--secondary-foreground",
+        "raw": "oklch(0.95 0.008 90)",
+        "source": "src/styles.css"
+      },
+      {
         "name": "--muted",
         "raw": "oklch(0.24 0.012 165)",
         "source": "src/styles.css"
@@ -312,13 +327,33 @@
         "source": "src/styles.css"
       },
       {
+        "name": "--accent-foreground",
+        "raw": "oklch(0.95 0.008 90)",
+        "source": "src/styles.css"
+      },
+      {
         "name": "--destructive",
         "raw": "oklch(0.64 0.19 29)",
         "source": "src/styles.css"
       },
       {
+        "name": "--destructive-foreground",
+        "raw": "oklch(0.95 0.008 90)",
+        "source": "src/styles.css"
+      },
+      {
         "name": "--border",
         "raw": "oklch(0.33 0.018 150 / 65%)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--input",
+        "raw": "oklch(0.33 0.018 150 / 65%)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--ring",
+        "raw": "oklch(0.78 0.145 73)",
         "source": "src/styles.css"
       },
       {
@@ -402,38 +437,8 @@
         "source": "src/styles.css"
       },
       {
-        "name": "--card-foreground",
-        "raw": "oklch(0.984 0.003 247.858)",
-        "source": "src/styles.css"
-      },
-      {
-        "name": "--popover-foreground",
-        "raw": "oklch(0.984 0.003 247.858)",
-        "source": "src/styles.css"
-      },
-      {
-        "name": "--secondary-foreground",
-        "raw": "oklch(0.984 0.003 247.858)",
-        "source": "src/styles.css"
-      },
-      {
-        "name": "--accent-foreground",
-        "raw": "oklch(0.984 0.003 247.858)",
-        "source": "src/styles.css"
-      },
-      {
-        "name": "--destructive-foreground",
-        "raw": "oklch(0.984 0.003 247.858)",
-        "source": "src/styles.css"
-      },
-      {
-        "name": "--input",
-        "raw": "oklch(1 0 0 / 15%)",
-        "source": "src/styles.css"
-      },
-      {
-        "name": "--ring",
-        "raw": "oklch(0.551 0.027 264.364)",
+        "name": "--hub-accent",
+        "raw": "oklch(0.78 0.145 73)",
         "source": "src/styles.css"
       },
       {
@@ -444,6 +449,11 @@
       {
         "name": "--portrait-cloak",
         "raw": "oklch(0.24 0.06 245)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--reveal-accent",
+        "raw": "oklch(0.78 0.145 73)",
         "source": "src/styles.css"
       },
       {
