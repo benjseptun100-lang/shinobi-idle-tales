@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ACHIEVEMENTS, CAMPAIGN, PITY_THRESHOLD, SKILLS, TRAIN_CHAKRA_COST, achievementProgress, challengeMet, challengeText, claimLoot, createGameState, evolutionPath, guildBossPower, resolveAttack, ROGUES, SPIRITS, stageReward, summonFromPool, teamPower, upgradeNinja, type GameState } from './game';
+import { ACHIEVEMENTS, CAMPAIGN, PITY_THRESHOLD, SKILLS, TRAIN_CHAKRA_COST, achievementProgress, challengeMet, challengeText, claimLoot, createGameState, evolutionPath, guildBossPower, resolveAttack, ROGUES, SPIRITS, stageReward, summonFromPool, teamPower as computeTeamPower, upgradeNinja, type GameState } from './game';
 import { TALENT_RESET_GOLD_COST, canUnlockTalent, getTalentRank, getTalentTreeForNinja, getTeamTalentBonuses } from './talents';
 import { claimDaily, claimNpcQuest, equipItem, idleTick, improveBuilding, playerPower, resetDaily, rewardGame, startTraining, tradeNpc } from './rpg';
 
@@ -222,7 +222,7 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
       if (!node) break;
       const progress = state.campaign?.progress ?? 0;
       if (node.id > progress + 1) { message = 'Cette mission est encore scellée.'; break; }
-      const teamPower = teamPower(state, marketPower);
+      const teamPower = computeTeamPower(state, marketPower);
       if (teamPower < node.need) { message = `Puissance requise : ${node.need}.`; break; }
       if (node.challenge && !challengeMet(state.ninjas.slice(0, 4), node.challenge)) { message = `Défi non rempli : ${challengeText(node)}.`; break; }
       if (node.id <= progress) {
@@ -262,7 +262,7 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
       if (state.guildBossKey === key) { message = 'Le boss de guilde est déjà vaincu aujourd’hui. Revenez demain !'; break; }
       const level = (state.guildBosses ?? 0) + 1;
       const need = guildBossPower(level);
-      const teamPower = teamPower(state, marketPower);
+      const teamPower = computeTeamPower(state, marketPower);
       if (teamPower < need) { message = `Le boss de guilde repousse votre équipe · Puissance requise : ${need}.`; break; }
       const gems = 50 + Math.min(150, level * 10);
       const medals = 2 + Math.floor(level / 3);
@@ -278,7 +278,7 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
       if (sealed.includes(spirit.id)) { message = 'Cet esprit est déjà scellé.'; break; }
       if (index > 0 && !sealed.includes(SPIRITS[index - 1]?.id ?? '')) { message = 'Scellez d’abord l’esprit précédent.'; break; }
       const need = Math.round(spirit.power * (1 - 0.06 * sealed.length));
-      const teamPower = teamPower(state, marketPower);
+      const teamPower = computeTeamPower(state, marketPower);
       if (teamPower < need) { message = spirit.name + ' vous échappe · Puissance requise : ' + need + '.'; break; }
       state = { ...state, gems: state.gems + spirit.gems, gold: state.gold + 5000 * (index + 1), items: { ...state.items, medal: (state.items?.medal ?? 0) + spirit.medals }, hunts: { spirits: [...sealed, spirit.id], rogues: state.hunts?.rogues ?? [] }, rpg: { ...state.rpg, xp: state.rpg.xp + 150 } };
       message = spirit.kanji + ' ' + spirit.name + ' scellé · +' + spirit.gems + ' gemmes et +' + spirit.medals + ' médailles !';
@@ -293,7 +293,7 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
       const sealedCount = (state.hunts?.spirits ?? []).length;
       if (sealedCount < index + 1) { message = 'Scellez au moins ' + (index + 1) + ' esprit(s) pour traquer ce réprouvé.'; break; }
       const need = Math.round(rogue.power * (1 - 0.06 * captured.length));
-      const teamPower = teamPower(state, marketPower);
+      const teamPower = computeTeamPower(state, marketPower);
       if (teamPower < need) { message = rogue.name + ' vous repousse · Puissance requise : ' + need + '.'; break; }
       state = { ...state, gems: state.gems + rogue.gems, items: { ...state.items, medal: (state.items?.medal ?? 0) + rogue.medals }, hunts: { spirits: state.hunts?.spirits ?? [], rogues: [...captured, rogue.id] }, rpg: { ...state.rpg, xp: state.rpg.xp + 200 } };
       message = rogue.name + ' capturé · Pupille héritée : ' + rogue.pupil + ' !';
