@@ -1,4 +1,4 @@
-type SoundKind = 'attack' | 'summon';
+export type SoundKind = 'attack' | 'summon' | 'skill' | 'ultimate' | 'upgrade' | 'reveal';
 
 // No audio files or network calls: a few quiet, short-lived Web Audio voices.
 // Nothing browser-specific is evaluated until the player's first gesture.
@@ -47,6 +47,17 @@ export function createGameSound() {
         if (kind === 'attack') {
           tone(ctx, now, 420, 95, 0.13, 0.055, 'triangle');
           tone(ctx, now + 0.025, 130, 65, 0.12, 0.06, 'sine');
+        } else if (kind === 'skill') {
+          tone(ctx, now, 320, 760, 0.18, 0.045, 'sawtooth');
+          tone(ctx, now + 0.05, 640, 220, 0.22, 0.04, 'triangle');
+        } else if (kind === 'ultimate') {
+          tone(ctx, now, 180, 90, 0.35, 0.065, 'sine');
+          tone(ctx, now + 0.02, 260, 880, 0.28, 0.045, 'triangle');
+          tone(ctx, now + 0.14, 523.25, 1046.5, 0.36, 0.038, 'sine');
+        } else if (kind === 'upgrade') {
+          [392, 523.25, 659.25].forEach((pitch, index) => tone(ctx, now + index * 0.055, pitch, pitch * 1.01, 0.18, 0.035, 'sine'));
+        } else if (kind === 'reveal') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((pitch, index) => tone(ctx, now + index * 0.065, pitch, pitch * 1.005, 0.26, 0.032, 'triangle'));
         } else {
           [523.25, 659.25, 783.99].forEach((pitch, index) => tone(ctx, now + index * 0.07, pitch, pitch * 1.005, 0.32, 0.035, 'sine'));
         }

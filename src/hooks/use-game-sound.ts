@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { createGameSound } from '@/lib/game-sound';
+import { createGameSound, type SoundKind } from '@/lib/game-sound';
 
 const key = 'shinobi-effects-sound';
 export function useGameSound() {
@@ -16,7 +16,7 @@ export function useGameSound() {
   }, []);
   return {
     enabled,
-    play: (kind: 'attack' | 'summon') => { void sound.current?.play(kind); },
+    play: (kind: SoundKind) => { void sound.current?.play(kind); },
     stop: () => sound.current?.stop(),
     toggle: () => { const next = !enabled; setEnabled(next); sound.current?.setMuted(!next); try { localStorage.setItem(key, next ? 'on' : 'off'); } catch { /* Keep the in-memory preference. */ } },
   };

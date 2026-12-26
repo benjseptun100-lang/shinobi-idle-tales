@@ -3,7 +3,9 @@ import type { GameState } from './game';
 import { createRpgState } from './rpg';
 
 const counter = z.number().finite().int().nonnegative();
-const ninjaSchema = z.object({ id: counter, name: z.string(), role: z.string(), element: z.string(), rarity: z.string(), level: counter.min(1), power: counter, portrait: counter.max(15), grade: counter.optional() });
+const talentRank = counter.max(3).optional();
+const talentsSchema = z.object({ chakra_flow: talentRank, chakra_surge: talentRank, ninjutsu_focus: talentRank, ninjutsu_mastery: talentRank, seal_apex: talentRank });
+const ninjaSchema = z.object({ id: counter, name: z.string(), role: z.string(), element: z.string(), rarity: z.string(), level: counter.min(1), power: counter, portrait: counter.max(15), grade: counter.optional(), talents: talentsSchema.optional() });
 const stateSchema = z.object({
   ninjas: z.array(ninjaSchema).min(4).max(10000), gold: counter, gems: counter,
   chakra: counter.default(0), stage: counter.min(1), health: z.number().finite().positive(), wins: counter,
@@ -12,7 +14,7 @@ const stateSchema = z.object({
   profile: z.object({ codename: z.string().max(24), title: z.string().max(40), emblem: z.enum(['leaf', 'flame', 'moon']), accent: z.enum(['gold', 'cyan', 'green']) }).default({ codename: 'Shinobi', title: 'Genin prometteur', emblem: 'leaf', accent: 'gold' }),
   minigames: z.object({ reflexBest: counter, scrollScore: counter }).default({ reflexBest: 0, scrollScore: 0 }),
   campaign: z.object({ progress: counter }).default({ progress: 0 }),
-  items: z.object({ medal: counter.optional(), potion: counter.optional(), scroll: counter.optional() }).default({}),
+  items: z.object({ medal: counter.optional(), potion: counter.optional(), scroll: counter.optional(), rareScroll: counter.optional() }).default({}),
   pity: counter.optional(),
   achievements: z.array(z.string().max(24)).max(100).default([]),
   loginStreak: counter.optional(),
@@ -28,7 +30,10 @@ export function parseSave(value: unknown): GameSave | null {
   const parsed = saveSchema.safeParse(value);
   if (!parsed.success) return null;
   // Zod types optional keys as `T | undefined`; drop absent ones so the save matches GameState under exactOptionalPropertyTypes.
-  const ninjas = parsed.data.state.ninjas.map(({ grade, ...n }) => (grade === undefined ? n : { ...n, grade }));
+  const ninjas = parsed.data.state.ninjas.map(({ grade, talents, ...n }) => {
+    const ranks = Object.fromEntries(Object.entries(talents ?? {}).filter(([, rank]) => rank !== undefined && rank > 0));
+    return { ...n, ...(grade === undefined ? {} : { grade }), ...(Object.keys(ranks).length ? { talents: ranks } : {}) };
+  });
   return { ...parsed.data, state: { ...parsed.data.state, ninjas } } as GameSave;
 }
 export function chooseSave(local: GameSave | null, cloud: GameSave | null): GameSave | null {

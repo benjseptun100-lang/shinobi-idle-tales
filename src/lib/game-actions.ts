@@ -1,16 +1,19 @@
 import { z } from 'zod';
-import { ACHIEVEMENTS, CAMPAIGN, PITY_THRESHOLD, SKILLS, TRAIN_CHAKRA_COST, achievementProgress, challengeMet, challengeText, claimLoot, createGameState, evolutionPath, guildBossPower, resolveAttack, ROGUES, SPIRITS, stageReward, summonFromPool, upgradeNinja, type GameState } from './game';
+import { ACHIEVEMENTS, CAMPAIGN, PITY_THRESHOLD, SKILLS, TRAIN_CHAKRA_COST, achievementProgress, challengeMet, challengeText, claimLoot, createGameState, evolutionPath, guildBossPower, resolveAttack, ROGUES, SPIRITS, stageReward, summonFromPool, teamPower, upgradeNinja, type GameState } from './game';
+import { TALENT_RESET_GOLD_COST, canUnlockTalent, getTalentRank, getTalentTreeForNinja, getTeamTalentBonuses } from './talents';
 import { claimDaily, claimNpcQuest, equipItem, idleTick, improveBuilding, playerPower, resetDaily, rewardGame, startTraining, tradeNpc } from './rpg';
 
 const empty = <T extends string>(type: T) => z.object({ type: z.literal(type) }).strict();
 export const gameActionSchema = z.discriminatedUnion('type', [
-  empty('sync'), empty('attack'), empty('ultimate'), empty('loot'), empty('daily'), empty('orb'), empty('guild-boss'),
+  empty('sync'), empty('attack'), empty('ultimate'), empty('loot'), empty('daily'), empty('orb'), empty('guild-boss'), empty('craft-rare-scroll'),
   z.object({ type: z.literal('auto'), enabled: z.boolean(), speed: z.union([z.literal(1), z.literal(2), z.literal(3)]) }).strict(),
   z.object({ type: z.literal('summon'), pool: z.enum(['leaf', 'sand', 'shadow', 'legends']) }).strict(),
   z.object({ type: z.literal('skill'), element: z.enum(['Feu', 'Foudre', 'Terre', 'Vent', 'Taijutsu']) }).strict(),
   z.object({ type: z.literal('evolve'), id: z.number().int().positive() }).strict(),
   z.object({ type: z.literal('train-ninja'), id: z.number().int().positive() }).strict(),
-  z.object({ type: z.literal('use-item'), item: z.enum(['potion', 'scroll']) }).strict(),
+  z.object({ type: z.literal('use-item'), item: z.enum(['potion', 'scroll', 'rareScroll']) }).strict(),
+  z.object({ type: z.literal('unlock-talent'), id: z.number().int().positive(), talentId: z.enum(['chakra_flow', 'chakra_surge', 'ninjutsu_focus', 'ninjutsu_mastery', 'seal_apex']) }).strict(),
+  z.object({ type: z.literal('reset-talents'), id: z.number().int().positive() }).strict(),
   z.object({ type: z.literal('achievement'), id: z.string().max(24) }).strict(),
   z.object({ type: z.literal('campaign-node'), id: z.number().int().positive() }).strict(),
   z.object({ type: z.literal('upgrade'), id: z.number().int().positive() }).strict(),
@@ -27,6 +30,8 @@ export const gameActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('hunt-rogue'), id: z.string().max(12) }).strict(),
 ]);
 export type GameAction = z.infer<typeof gameActionSchema>;
+/** Alchemy price of one rare scroll. */
+export const RARE_SCROLL_COST = { scrolls: 3, chakra: 150 } as const;
 export type ActionRuntime = {
   tickAt: number; battleAt: number; seenAt: number; attackAt: number; ultimateAt: number; orbReadyAt: number; skillAt: number;
   auto: boolean; speed: 1 | 2 | 3; requests: string[]; lastGestureAt: number;
@@ -147,7 +152,7 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
       if (now - runtime.skillAt < def.cd) { message = 'Jutsu en recharge.'; break; }
       if (state.chakra < def.cost) { message = 'Chakra insuffisant.'; break; }
       runtime.skillAt = now;
-      state = resolveAttack({ ...state, chakra: state.chakra - def.cost }, false, marketPower, def.mult * (state.hunts?.rogues.includes('genno') ? 1.2 : 1));
+      state = resolveAttack({ ...state, chakra: state.chakra - def.cost }, false, marketPower, def.mult * (state.hunts?.rogues.includes('genno') ? 1.2 : 1) * (1 + getTeamTalentBonuses(state.ninjas.slice(0, 4)).jutsuPct / 100));
       message = `${def.kanji} ${def.name} !`;
       break;
     }
@@ -182,7 +187,34 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
       if (owned < 1) { message = 'Objet indisponible.'; break; }
       const items = { ...state.items, [action.item]: owned - 1 };
       if (action.item === 'potion') { state = { ...state, items, chakra: state.chakra + 100 }; message = 'Potion de chakra · +100 chakra !'; }
+      else if (action.item === 'rareScroll') { state = { ...state, items: { ...items, medal: (items.medal ?? 0) + 1 }, chakra: state.chakra + 120, rpg: { ...state.rpg, xp: state.rpg.xp + 750 } }; message = 'Parchemin rare · +750 XP, +120 chakra et +1 médaille d’éveil !'; }
       else { state = { ...state, items, rpg: { ...state.rpg, xp: state.rpg.xp + 250 } }; message = 'Parchemin de sagesse · +250 XP !'; }
+      break;
+    }
+    case 'craft-rare-scroll': {
+      const scrolls = state.items?.scroll ?? 0;
+      if (scrolls < RARE_SCROLL_COST.scrolls || state.chakra < RARE_SCROLL_COST.chakra) { message = `Alchimie impossible : ${RARE_SCROLL_COST.scrolls} parchemins de sagesse et ${RARE_SCROLL_COST.chakra} chakra requis.`; break; }
+      state = { ...state, chakra: state.chakra - RARE_SCROLL_COST.chakra, items: { ...state.items, scroll: scrolls - RARE_SCROLL_COST.scrolls, rareScroll: (state.items?.rareScroll ?? 0) + 1 } };
+      message = 'Parchemin rare forgé !';
+      break;
+    }
+    case 'unlock-talent': {
+      const ninja = state.ninjas.find(n => n.id === action.id);
+      if (!ninja) break;
+      const check = canUnlockTalent(ninja, action.talentId);
+      if (!check.ok) { message = check.reason ?? 'Impossible de débloquer ce talent.'; break; }
+      const rank = getTalentRank(ninja, action.talentId) + 1;
+      state = { ...state, ninjas: state.ninjas.map(n => n.id === action.id ? { ...n, talents: { ...n.talents, [action.talentId]: rank } } : n) };
+      message = `${ninja.name} maîtrise ${getTalentTreeForNinja(ninja).find(t => t.id === action.talentId)?.name ?? 'ce talent'} (rang ${rank}) !`;
+      break;
+    }
+    case 'reset-talents': {
+      const ninja = state.ninjas.find(n => n.id === action.id);
+      if (!ninja) break;
+      if (!ninja.talents || Object.keys(ninja.talents).length === 0) { message = 'Aucun talent à réinitialiser.'; break; }
+      if (state.gold < TALENT_RESET_GOLD_COST) { message = `Il faut ${TALENT_RESET_GOLD_COST} ryō pour réinitialiser les talents.`; break; }
+      state = { ...state, gold: state.gold - TALENT_RESET_GOLD_COST, ninjas: state.ninjas.map(n => { if (n.id !== action.id) return n; const { talents: _cleared, ...rest } = n; return rest; }) };
+      message = `Talents de ${ninja.name} réinitialisés · points rendus.`;
       break;
     }
     case 'campaign-node': {
@@ -190,7 +222,7 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
       if (!node) break;
       const progress = state.campaign?.progress ?? 0;
       if (node.id > progress + 1) { message = 'Cette mission est encore scellée.'; break; }
-      const teamPower = state.ninjas.slice(0, 4).reduce((sum, n) => sum + n.power, playerPower(state.rpg)) + Math.max(0, marketPower);
+      const teamPower = teamPower(state, marketPower);
       if (teamPower < node.need) { message = `Puissance requise : ${node.need}.`; break; }
       if (node.challenge && !challengeMet(state.ninjas.slice(0, 4), node.challenge)) { message = `Défi non rempli : ${challengeText(node)}.`; break; }
       if (node.id <= progress) {
@@ -230,7 +262,7 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
       if (state.guildBossKey === key) { message = 'Le boss de guilde est déjà vaincu aujourd’hui. Revenez demain !'; break; }
       const level = (state.guildBosses ?? 0) + 1;
       const need = guildBossPower(level);
-      const teamPower = state.ninjas.slice(0, 4).reduce((sum, n) => sum + n.power, playerPower(state.rpg)) + Math.max(0, marketPower);
+      const teamPower = teamPower(state, marketPower);
       if (teamPower < need) { message = `Le boss de guilde repousse votre équipe · Puissance requise : ${need}.`; break; }
       const gems = 50 + Math.min(150, level * 10);
       const medals = 2 + Math.floor(level / 3);
@@ -246,7 +278,7 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
       if (sealed.includes(spirit.id)) { message = 'Cet esprit est déjà scellé.'; break; }
       if (index > 0 && !sealed.includes(SPIRITS[index - 1]?.id ?? '')) { message = 'Scellez d’abord l’esprit précédent.'; break; }
       const need = Math.round(spirit.power * (1 - 0.06 * sealed.length));
-      const teamPower = state.ninjas.slice(0, 4).reduce((sum, n) => sum + n.power, playerPower(state.rpg)) + Math.max(0, marketPower);
+      const teamPower = teamPower(state, marketPower);
       if (teamPower < need) { message = spirit.name + ' vous échappe · Puissance requise : ' + need + '.'; break; }
       state = { ...state, gems: state.gems + spirit.gems, gold: state.gold + 5000 * (index + 1), items: { ...state.items, medal: (state.items?.medal ?? 0) + spirit.medals }, hunts: { spirits: [...sealed, spirit.id], rogues: state.hunts?.rogues ?? [] }, rpg: { ...state.rpg, xp: state.rpg.xp + 150 } };
       message = spirit.kanji + ' ' + spirit.name + ' scellé · +' + spirit.gems + ' gemmes et +' + spirit.medals + ' médailles !';
@@ -261,7 +293,7 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
       const sealedCount = (state.hunts?.spirits ?? []).length;
       if (sealedCount < index + 1) { message = 'Scellez au moins ' + (index + 1) + ' esprit(s) pour traquer ce réprouvé.'; break; }
       const need = Math.round(rogue.power * (1 - 0.06 * captured.length));
-      const teamPower = state.ninjas.slice(0, 4).reduce((sum, n) => sum + n.power, playerPower(state.rpg)) + Math.max(0, marketPower);
+      const teamPower = teamPower(state, marketPower);
       if (teamPower < need) { message = rogue.name + ' vous repousse · Puissance requise : ' + need + '.'; break; }
       state = { ...state, gems: state.gems + rogue.gems, items: { ...state.items, medal: (state.items?.medal ?? 0) + rogue.medals }, hunts: { spirits: state.hunts?.spirits ?? [], rogues: [...captured, rogue.id] }, rpg: { ...state.rpg, xp: state.rpg.xp + 200 } };
       message = rogue.name + ' capturé · Pupille héritée : ' + rogue.pupil + ' !';

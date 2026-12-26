@@ -1,5 +1,6 @@
 import { createRpgState, playerPower, type RpgState } from './rpg';
-export type Ninja = { id: number; name: string; role: string; element: string; rarity: string; level: number; power: number; portrait: number; grade?: number };
+import { getNinjaTalentBonuses, getTeamTalentBonuses, type TalentNodeId } from './talents';
+export type Ninja = { id: number; name: string; role: string; element: string; rarity: string; level: number; power: number; portrait: number; grade?: number; talents?: Partial<Record<TalentNodeId, number>> };
 export const initialNinjas: Ninja[] = [
   { id: 1, name: 'Naruto', role: 'Attaquant', element: 'Vent', rarity: 'SSR', level: 12, power: 1240, portrait: 0 },
   { id: 2, name: 'Sasuke', role: 'Assassin', element: 'Foudre', rarity: 'SSR', level: 10, power: 1180, portrait: 1 },
@@ -145,7 +146,7 @@ export type GameState = {
   profile: { codename: string; title: string; emblem: 'leaf' | 'flame' | 'moon'; accent: 'gold' | 'cyan' | 'green' };
   minigames: { reflexBest: number; scrollScore: number };
   campaign?: { progress: number };
-  items?: { medal?: number; potion?: number; scroll?: number };
+  items?: { medal?: number; potion?: number; scroll?: number; rareScroll?: number };
   pity?: number;
   achievements?: string[];
   loginStreak?: number;
@@ -158,10 +159,16 @@ export type GameState = {
 export function createGameState(): GameState {
   return { ninjas: initialNinjas.map(n => ({ ...n })), gold: 12480, gems: 850, chakra: 0, stage: 1, health: enemyHealth(1), wins: 0, upgrades: 0, summons: 0, seconds: 0, idleGold: 240, idleChakra: 120, claimed: false, missionClaimed: false, profile: { codename: 'Shinobi', title: 'Genin prometteur', emblem: 'leaf', accent: 'gold' }, minigames: { reflexBest: 0, scrollScore: 0 }, campaign: { progress: 0 }, items: {}, pity: 0, achievements: [], loginStreak: 0, lastLoginKey: '', rpg: createRpgState() };
 }
+/** A ninja's power once its unlocked talents are applied. */
+export const ninjaPower = (n: Ninja): number => Math.round(n.power * (1 + getNinjaTalentBonuses(n).powerPct / 100));
+/** Active team (first four) with talents, the hero and owned market equipment. */
+export function teamPower(s: GameState, marketPower = 0): number {
+  return s.ninjas.slice(0, 4).reduce((sum, n) => sum + ninjaPower(n), playerPower(s.rpg)) + Math.max(0, marketPower);
+}
 export function resolveAttack(s: GameState, ultimate = false, marketPower = 0, mult = 1): GameState {
-  const power = s.ninjas.slice(0, 4).reduce((sum, n) => sum + n.power, playerPower(s.rpg)) + Math.max(0, marketPower);
-  const health = s.health - battleDamage(power, ultimate, mult);
-  return health <= 0 ? { ...s, stage: s.stage + 1, health: enemyHealth(s.stage + 1), gold: s.gold + stageReward(s.stage), chakra: s.chakra + 8, wins: s.wins + 1, rpg: { ...s.rpg, xp: s.rpg.xp + 40, dailyWins: s.rpg.dailyWins + 1 } } : { ...s, health };
+  const talents = getTeamTalentBonuses(s.ninjas.slice(0, 4));
+  const health = s.health - battleDamage(teamPower(s, marketPower), ultimate, mult * (ultimate ? 1 + talents.ultimatePct / 100 : 1));
+  return health <= 0 ? { ...s, stage: s.stage + 1, health: enemyHealth(s.stage + 1), gold: s.gold + Math.round(stageReward(s.stage) * (1 + talents.goldPct / 100)), chakra: s.chakra + 8 + talents.chakraOnWin, wins: s.wins + 1, rpg: { ...s.rpg, xp: s.rpg.xp + 40, dailyWins: s.rpg.dailyWins + 1 } } : { ...s, health };
 }
 export function claimLoot(s: GameState): GameState {
   return { ...s, gold: s.gold + s.idleGold, chakra: s.chakra + s.idleChakra, idleGold: 0, idleChakra: 0, seconds: 0, claimed: true, rpg: { ...s.rpg, dailyLoot: true } };
