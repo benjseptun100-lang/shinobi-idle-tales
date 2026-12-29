@@ -1,18 +1,18 @@
 import { Button } from './ui/button';
-import { Coins, Sparkles, FlaskConical, Scroll, Award } from 'lucide-react';
-import type { GameAction } from '@/lib/game-actions';
+import { Coins, FlaskConical, Scroll, Award } from 'lucide-react';
+import { SHOP_ITEM_COSTS, type ActionResult, type GameAction } from '@/lib/game-actions';
 
 interface VillageShopProps {
   gold: number;
   busy: boolean;
-  act: (action: GameAction) => Promise<any>;
+  act: (action: GameAction) => Promise<ActionResult | null>;
   notify: (msg: string) => void;
 }
 
 const SHOP_WARES = [
-  { id: 'potion', name: 'Potion de chakra', cost: 1500, desc: '+100 chakra instantané', icon: FlaskConical },
-  { id: 'scroll', name: 'Parchemin de sagesse', cost: 2500, desc: '+250 XP d’entraînement', icon: Scroll },
-  { id: 'medal', name: 'Médaille d’éveil', cost: 5000, desc: 'Composant pour les paliers ninja', icon: Award },
+  { id: 'potion', name: 'Potion de chakra', cost: SHOP_ITEM_COSTS.potion, desc: '+100 chakra à utiliser depuis le sac', icon: FlaskConical },
+  { id: 'scroll', name: 'Parchemin de sagesse', cost: SHOP_ITEM_COSTS.scroll, desc: '+250 XP à utiliser depuis le sac', icon: Scroll },
+  { id: 'medal', name: 'Médaille d’éveil', cost: SHOP_ITEM_COSTS.medal, desc: 'Composant pour les paliers ninja', icon: Award },
 ] as const;
 
 export function VillageShop({ gold, busy, act, notify }: VillageShopProps) {
@@ -21,8 +21,8 @@ export function VillageShop({ gold, busy, act, notify }: VillageShopProps) {
       notify('Ryō insuffisants !');
       return;
     }
-    const res = await act({ type: 'buy-shop-item', item: item.id, cost: item.cost } as any);
-    notify(res?.message ?? `${item.name} achetée pour ${item.cost.toLocaleString('fr-FR')} ryō.`);
+    const res = await act({ type: 'buy-shop-item', item: item.id });
+    notify(res?.message || 'Action non confirmée. Réessayez.');
   }
 
   return (

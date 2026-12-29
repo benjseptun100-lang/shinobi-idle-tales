@@ -1,6 +1,6 @@
 import { ninjaCatalog, type Ninja } from '@/lib/game';
 import { NinjaPortrait } from './ninja-portrait';
-import { Shield, Sparkles, Check, Lock } from 'lucide-react';
+import { Sparkles, Check, Lock } from 'lucide-react';
 
 interface NinjaCodexProps {
   ownedNinjas: Ninja[];
@@ -72,7 +72,7 @@ export function NinjaCodex({ ownedNinjas }: NinjaCodexProps) {
               }`}
             >
               <div className="w-10 h-10 shrink-0">
-                <NinjaPortrait index={ninja.portrait} alt={ninja.name} />
+                <NinjaPortrait ninja={ninja} />
               </div>
               <div className="min-w-0 flex-1 text-xs">
                 <div className="font-semibold truncate">{ninja.name}</div>

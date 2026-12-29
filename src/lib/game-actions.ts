@@ -12,6 +12,7 @@ export const gameActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('evolve'), id: z.number().int().positive() }).strict(),
   z.object({ type: z.literal('train-ninja'), id: z.number().int().positive() }).strict(),
   z.object({ type: z.literal('use-item'), item: z.enum(['potion', 'scroll', 'rareScroll']) }).strict(),
+  z.object({ type: z.literal('buy-shop-item'), item: z.enum(['potion', 'scroll', 'medal']) }).strict(),
   z.object({ type: z.literal('unlock-talent'), id: z.number().int().positive(), talentId: z.enum(['chakra_flow', 'chakra_surge', 'ninjutsu_focus', 'ninjutsu_mastery', 'seal_apex']) }).strict(),
   z.object({ type: z.literal('reset-talents'), id: z.number().int().positive() }).strict(),
   z.object({ type: z.literal('achievement'), id: z.string().max(24) }).strict(),
@@ -30,6 +31,7 @@ export const gameActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('hunt-rogue'), id: z.string().max(12) }).strict(),
 ]);
 export type GameAction = z.infer<typeof gameActionSchema>;
+export const SHOP_ITEM_COSTS = { potion: 1500, scroll: 2500, medal: 5000 } as const;
 /** Alchemy price of one rare scroll. */
 export const RARE_SCROLL_COST = { scrolls: 3, chakra: 150 } as const;
 export type ActionRuntime = {
@@ -189,6 +191,18 @@ export function executeGameAction(previous: GameState, previousRuntime: ActionRu
       if (action.item === 'potion') { state = { ...state, items, chakra: state.chakra + 100 }; message = 'Potion de chakra · +100 chakra !'; }
       else if (action.item === 'rareScroll') { state = { ...state, items: { ...items, medal: (items.medal ?? 0) + 1 }, chakra: state.chakra + 120, rpg: { ...state.rpg, xp: state.rpg.xp + 750 } }; message = 'Parchemin rare · +750 XP, +120 chakra et +1 médaille d’éveil !'; }
       else { state = { ...state, items, rpg: { ...state.rpg, xp: state.rpg.xp + 250 } }; message = 'Parchemin de sagesse · +250 XP !'; }
+      break;
+    }
+    case 'buy-shop-item': {
+      const cost = SHOP_ITEM_COSTS[action.item];
+      if (state.gold < cost) { message = 'Ryō insuffisants !'; break; }
+      const items = { ...state.items, [action.item]: (state.items?.[action.item] ?? 0) + 1 };
+      state = { ...state, gold: state.gold - cost, items };
+      message = action.item === 'potion'
+        ? 'Potion de chakra achetée · +100 chakra à utiliser !'
+        : action.item === 'scroll'
+          ? 'Parchemin de sagesse acheté · +250 XP à utiliser !'
+          : 'Médaille d’éveil achetée !';
       break;
     }
     case 'craft-rare-scroll': {

@@ -121,6 +121,23 @@ describe('Verified connected game actions', () => {
   expect(scroll.state.rpg.xp).toBe(s.rpg.xp+250);
   expect(scroll.state.items?.scroll).toBe(0);
  });
+ it('buys shop items at server-defined prices and rejects client-supplied costs', () => {
+  const s=createGameState();
+  const potion=executeGameAction(s,runtime(),{type:'buy-shop-item',item:'potion'},now);
+  expect(potion.state.gold).toBe(s.gold-1500);
+  expect(potion.state.items?.potion).toBe(1);
+  const scroll=executeGameAction(s,runtime(),{type:'buy-shop-item',item:'scroll'},now);
+  expect(scroll.state.gold).toBe(s.gold-2500);
+  expect(scroll.state.items?.scroll).toBe(1);
+  const medal=executeGameAction(s,runtime(),{type:'buy-shop-item',item:'medal'},now);
+  expect(medal.state.gold).toBe(s.gold-5000);
+  expect(medal.state.items?.medal).toBe(1);
+  expect(gameActionSchema.safeParse({type:'buy-shop-item',item:'medal',cost:1}).success).toBe(false);
+  const poor=executeGameAction({...s,gold:1499},runtime(),{type:'buy-shop-item',item:'potion'},now);
+  expect(poor.state.gold).toBe(1499);
+  expect(poor.state.items?.potion).toBeUndefined();
+  expect(poor.message).toBe('Ryō insuffisants !');
+ });
  it('claims gem rewards only for completed achievements', () => {
   const s={...createGameState(),wins:10};
   const done=executeGameAction(s,runtime(),{type:'achievement',id:'wins-10'},now);
