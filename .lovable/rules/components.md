@@ -265,6 +265,18 @@ import { Progress } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8
 import { RpgOverview } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
 ```
 
+### SeasonalEvent
+
+```ts
+import { SeasonalEvent } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
+```
+
+**Props:**
+
+| Prop | Type | Default |
+|---|---|---|
+| `state` | any | `—` |
+
 ### SoundToggle
 
 ```ts
