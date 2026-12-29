@@ -1361,6 +1361,9 @@ a:focus-visible,
 .duel-arena[data-effect="attack"] .hero-fighter,
 .duel-arena[data-effect="counter"] .hero-fighter { animation: duel-lunge .38s ease; }
 .duel-arena[data-effect="guard"] .hero-fighter { animation: duel-guard .38s ease; }
+.duel-arena[data-effect="focus"] .hero-fighter { animation: duel-guard .38s ease; }
+.duel-arena[data-effect="break"] .hero-fighter { animation: duel-lunge .38s ease; }
+.scroll-reveal svg { color: var(--primary); }
 .duel-arena[data-effect="chakra"]::after { animation: duel-chakra .42s ease; }
 @keyframes duel-lunge { 50% { transform: translateX(18px) scale(1.08); } }
 @keyframes duel-guard { 50% { transform: translateY(-8px); filter: drop-shadow(0 0 16px var(--chakra)); } }

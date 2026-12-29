@@ -1,4 +1,8 @@
 import "./styles.css";
+export { TalentTree } from "./components/talent-tree"
+export type { TalentTreeProps } from "./components/talent-tree"
+export { BagPanel } from "./components/bag-panel"
+export type { BagPanelProps } from "./components/bag-panel"
 export { AdminPanel } from "./components/admin-panel"
 export { ChatPanel } from "./components/chat-panel"
 export { SoundToggle, ClickImpact } from "./components/combat-effects"

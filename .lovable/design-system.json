@@ -623,11 +623,11 @@
           "default": "duel"
         }
       ],
-      "usage": "Entraînement indépendant de la progression idle ; duel libre ou tour de cinq étages.",
+      "usage": "Entraînement indépendant de la progression idle ; duel libre ou tour de cinq étages, avec Brise-garde et Concentration.",
       "examples": [
         {
-          "label": "Exemple",
-          "code": "\u003cDojoDuel name=\"Shinobi\" onSound={playAttack} variant=\"tower\" /\u003e"
+          "label": "Duel avec sons",
+          "code": "<DojoDuel name=\"Shinobi\" onSound={sound.play} variant=\"duel\" />"
         }
       ],
       "antipatterns": [
@@ -679,7 +679,7 @@
       "examples": [
         {
           "label": "Exemple",
-          "code": "\u003cNinjaPortrait ninja={ninja} /\u003e"
+          "code": "<NinjaPortrait ninja={ninja} />"
         }
       ],
       "antipatterns": [
@@ -731,7 +731,7 @@
       "examples": [
         {
           "label": "Exemple",
-          "code": "\u003cSummonShrines gems={state.gems} onSummon={summon} /\u003e"
+          "code": "<SummonShrines gems={state.gems} onSummon={summon} />"
         }
       ],
       "antipatterns": [
@@ -878,6 +878,36 @@
       "name": "Constants",
       "file": "src/integrations/supabase/types",
       "import_path": ""
+    },
+    {
+      "name": "TalentTree",
+      "file": "src/components/talent-tree",
+      "import_path": "",
+      "usage": "Afficher les talents du shinobi sélectionné et les points disponibles. Envoyer les changements via les actions vérifiées.",
+      "examples": [
+        {
+          "label": "Actions vérifiées",
+          "code": "<TalentTree ninja={ninja} gold={state.gold} busy={busy} onUpgradeTalent={unlockTalent} onResetTalents={resetTalents} />"
+        }
+      ],
+      "antipatterns": [
+        "Ne pas modifier directement les rangs ni utiliser les points d’un autre shinobi."
+      ]
+    },
+    {
+      "name": "BagPanel",
+      "file": "src/components/bag-panel",
+      "import_path": "",
+      "usage": "Présenter les objets possédés et la forge de parchemins rares. Réutiliser les coûts des règles de jeu.",
+      "examples": [
+        {
+          "label": "Actions vérifiées",
+          "code": "<BagPanel items={state.items} chakra={state.chakra} busy={busy} onUseItem={useItem} onCraft={craftScroll} />"
+        }
+      ],
+      "antipatterns": [
+        "Ne pas attribuer des objets ou débiter des ressources dans le composant."
+      ]
     }
   ],
   "assets": [

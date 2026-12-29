@@ -14,4 +14,12 @@ describe("Dojo duel", () => {
     expect(onSound).toHaveBeenCalledOnce();
     expect(screen.getByText(/TOUR 2 · DOJO/)).toBeInTheDocument();
   });
+  it('exposes concentration and guard break with distinct sound feedback', () => {
+    const onSound = vi.fn();
+    render(<DojoDuel name="Kakashi" onSound={onSound} />);
+    expect(screen.getByRole('button', { name: 'Brise-garde · 1' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Concentration' }));
+    expect(screen.getByText(/prochaine attaque renforcée/)).toBeInTheDocument();
+    expect(onSound).toHaveBeenCalledWith('upgrade');
+  });
 });

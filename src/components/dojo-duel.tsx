@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/button';
 import { advanceTower, newTowerDuel, TOWER_FLOORS, duelTurn, isRivalGuardingTurn, isRivalStrongTurn, newDuel, RIVAL_STYLES, type DuelMove, type RivalStyle } from '@/lib/duel';
 import { PixelShinobi } from './pixel-shinobi';
 import forest from '@/assets/gba-forest.asset.json';
-export interface DojoDuelProps extends ComponentPropsWithoutRef<'section'> { name: string; onSound: () => void; variant?: 'duel' | 'tower' }
+import type { SoundKind } from '@/lib/game-sound';
+export interface DojoDuelProps extends ComponentPropsWithoutRef<'section'> { name: string; onSound: (kind: SoundKind) => void; variant?: 'duel' | 'tower' }
 export const DojoDuel = forwardRef<HTMLElement, DojoDuelProps>(function DojoDuel({ name, onSound, variant = 'duel', className = '', ...props }, ref) {
   const [state, setState] = useState(() => variant === 'tower' ? newTowerDuel() : newDuel());
   const [animating, setAnimating] = useState(false);
@@ -13,7 +14,9 @@ export const DojoDuel = forwardRef<HTMLElement, DojoDuelProps>(function DojoDuel
   useEffect(() => () => { if (animationTimer.current) clearTimeout(animationTimer.current); }, []);
   function move(action: DuelMove) {
     if (animating || state.result !== 'playing') return;
-    onSound(); const next = duelTurn(state, action); if (next === state) return; if (next.result === 'won') setWins(value => value + 1); setState(next); setAnimating(true);
+    const next = duelTurn(state, action); if (next === state) return;
+    onSound(next.result === 'won' ? 'reveal' : action === 'chakra' || action === 'break' ? 'skill' : action === 'focus' ? 'upgrade' : 'attack');
+    if (next.result === 'won') setWins(value => value + 1); setState(next); setAnimating(true);
     if (animationTimer.current) clearTimeout(animationTimer.current);
     animationTimer.current = setTimeout(() => setAnimating(false), 420);
   }
@@ -31,7 +34,7 @@ export const DojoDuel = forwardRef<HTMLElement, DojoDuelProps>(function DojoDuel
       <div className="duel-status hero-status"><strong>{name}<span>N. 5</span></strong><progress value={state.hp} max={100} aria-label="PV du joueur" /><small>{state.hp}/100 PV · Chakra {state.energy}/5</small></div>
     </div>
     <div className="duel-console"><div className="duel-dialogue" aria-live="polite" aria-atomic="true"><small>TOUR {state.turn} · DOJO · SÉRIE {wins}</small><p>{state.log}</p>{state.result === 'playing' && <span>{strong ? '⚡ Frappe puissante annoncée : contre parfait disponible.' : guarding ? '🛡️ Le rival se met en garde : privilégiez le chakra.' : 'Le rival observe vos mouvements.'}</span>}{state.combo > 1 && <strong className="duel-combo">COMBO x{state.combo}</strong>}</div>
-      {state.result === 'playing' ? <div className="duel-menu"><Button disabled={animating} onClick={() => move('attack')}><Swords />Taijutsu</Button><Button variant="secondary" disabled={animating} onClick={() => move('guard')}><Shield />Garde</Button><Button variant="outline" disabled={animating || state.energy < 2} onClick={() => move('chakra')}><Flame />Chakra · 2</Button>{strong && <Button variant="outline" disabled={animating || state.energy < 1} onClick={() => move('counter')}><Zap />Contre parfait · 1</Button>}</div> : <div className="duel-result-actions"><strong>{state.result === 'won' ? `Victoire · ${wins} ${wins > 1 ? 'duels' : 'duel'} remportés` : 'Duel terminé'}</strong>{state.result === 'won' && state.towerFloor && state.towerFloor < TOWER_FLOORS ? <Button onClick={() => setState(advanceTower(state))}>Étage suivant</Button> : null}{state.result === 'won' && state.towerFloor === TOWER_FLOORS && <strong>Tour terminée !</strong>}<Button onClick={() => setState(state.towerFloor ? newTowerDuel() : newDuel(state.rivalStyle))}><RotateCcw />Nouveau duel</Button></div>}
+      {state.result === 'playing' ? <div className="duel-menu"><Button disabled={animating} onClick={() => move('attack')}><Swords />Taijutsu</Button><Button variant="secondary" disabled={animating} onClick={() => move('guard')}><Shield />Garde</Button><Button variant="outline" disabled={animating || state.energy < 2} onClick={() => move('chakra')}><Flame />Chakra · 2</Button><Button variant="outline" disabled={animating || state.energy < 1} onClick={() => move('break')}>Brise-garde · 1</Button><Button variant="secondary" disabled={animating} onClick={() => move('focus')}>Concentration</Button>{strong && <Button variant="outline" disabled={animating || state.energy < 1} onClick={() => move('counter')}><Zap />Contre parfait · 1</Button>}</div> : <div className="duel-result-actions"><strong>{state.result === 'won' ? `Victoire · ${wins} ${wins > 1 ? 'duels' : 'duel'} remportés` : 'Duel terminé'}</strong>{state.result === 'won' && state.towerFloor && state.towerFloor < TOWER_FLOORS ? <Button onClick={() => setState(advanceTower(state))}>Étage suivant</Button> : null}{state.result === 'won' && state.towerFloor === TOWER_FLOORS && <strong>Tour terminée !</strong>}<Button onClick={() => setState(state.towerFloor ? newTowerDuel() : newDuel(state.rivalStyle))}><RotateCcw />Nouveau duel</Button></div>}
     </div>
   </section>;
 });

@@ -1,4 +1,10 @@
 # Shinobi - Idle Chronicles
+## Reprise de l’archive : talents, sacoche et dojo
+- [x] Afficher les talents dans la fiche ninja et la sacoche avec artisanat en Campagne.
+- [x] Rendre Brise-garde et Concentration accessibles et brancher les sons existants.
+- [x] Tester les règles ajoutées, la compatibilité des sauvegardes et les écrans sur petit format.
+- [x] Préserver l’ambiance statique existante et ajouter la révélation du parchemin ; effets courts du dojo, sans média téléchargé ni animation permanente.
+- Vérification : 132 tests réussis ; talents, forge, consommation et dojo vérifiés en invité à 414 px et navigation à 1280 px. Aucun paiement ni compte réel utilisé.
 ## MCP URL
 - [x] Verify https://idlechronicles.com/mcp without changing permissions: published GET 404 / POST 406, local POST 401 (OAuth required); republish needed before checking the hosted revision again.
 
