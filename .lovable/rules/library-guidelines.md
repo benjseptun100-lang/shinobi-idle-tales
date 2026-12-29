@@ -4,7 +4,7 @@
 
 The design system exports these components — import them from `@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90` and compose them before building anything from scratch:
 
-`AdminPanel`, `Button`, `CharacterPanel`, `ChatPanel`, `ClickImpact`, `Constants`, `ContactLink`, `DatabaseMonitoring`, `DialogClose`, `DialogContent`, `DialogDescription`, `DialogFooter`, `DialogHeader`, `DialogOverlay`, `DialogPortal`, `DialogTitle`, `DialogTrigger`, `Dialog`, `DojoDuel`, `ExtraMinigames`, `GameAccount`, `Input`, `LegalLinks`, `LegalPage`, `NinjaHub`, `NinjaPortrait`, `PixelShinobi`, `Progress`, `RpgOverview`, `SoundToggle`, `SummonShrines`, `Textarea`, `TooltipContent`, `TooltipProvider`, `TooltipTrigger`, `Tooltip`, `VillagePanel`, `VipHelp`, `VipPanel`, `WorldMap`
+`AdminPanel`, `BagPanel`, `Button`, `CharacterPanel`, `ChatPanel`, `ClickImpact`, `Constants`, `ContactLink`, `DatabaseMonitoring`, `DialogClose`, `DialogContent`, `DialogDescription`, `DialogFooter`, `DialogHeader`, `DialogOverlay`, `DialogPortal`, `DialogTitle`, `DialogTrigger`, `Dialog`, `DojoDuel`, `ExtraMinigames`, `GameAccount`, `Input`, `LegalLinks`, `LegalPage`, `NinjaHub`, `NinjaPortrait`, `PixelShinobi`, `Progress`, `RpgOverview`, `SoundToggle`, `SummonShrines`, `TalentTree`, `Textarea`, `TooltipContent`, `TooltipProvider`, `TooltipTrigger`, `Tooltip`, `VillagePanel`, `VipHelp`, `VipPanel`, `WorldMap`
 
 Per-component details (import stanzas, props, variants, examples) live in `.lovable/rules/libraries/{slug}/components.md` — on disk, not auto-loaded. Read that file or the component source when the name alone isn't enough.
 

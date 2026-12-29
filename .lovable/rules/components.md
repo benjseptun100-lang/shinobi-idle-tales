@@ -8,6 +8,35 @@ Component catalog for **Shinobi Idle Tales**. Import all components from `@ws-gh
 import { AdminPanel } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
 ```
 
+### BagPanel
+
+```ts
+import { BagPanel } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
+```
+
+Présenter les objets possédés et la forge de parchemins rares. Réutiliser les coûts des règles de jeu.
+
+**Props:**
+
+| Prop | Type | Default |
+|---|---|---|
+| `items` | any | `—` |
+| `chakra` | number | `—` |
+| `busy` | boolean | `—` |
+| `onUseItem` | function | `—` |
+| `onCraft` | function | `—` |
+
+**Examples:**
+
+_Actions vérifiées_
+```tsx
+<BagPanel items={state.items} chakra={state.chakra} busy={busy} onUseItem={useItem} onCraft={craftScroll} />
+```
+
+**Avoid:**
+
+- Ne pas attribuer des objets ou débiter des ressources dans le composant.
+
 ### Button
 
 ```ts
@@ -124,7 +153,7 @@ import { DialogTrigger } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-
 import { DojoDuel } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
 ```
 
-Entraînement indépendant de la progression idle ; duel libre ou tour de cinq étages.
+Entraînement indépendant de la progression idle ; duel libre ou tour de cinq étages, avec Brise-garde et Concentration.
 
 **Props:**
 
@@ -136,9 +165,9 @@ Entraînement indépendant de la progression idle ; duel libre ou tour de cinq �
 
 **Examples:**
 
-_Exemple_
+_Duel avec sons_
 ```tsx
-<DojoDuel name="Shinobi" onSound={playAttack} variant="tower" />
+<DojoDuel name="Shinobi" onSound={sound.play} variant="duel" />
 ```
 
 **Avoid:**
@@ -256,6 +285,35 @@ _Exemple_
 **Avoid:**
 
 - Ne pas attribuer de monnaie depuis ces composants ; conserver les actions serveur sécurisées.
+
+### TalentTree
+
+```ts
+import { TalentTree } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
+```
+
+Afficher les talents du shinobi sélectionné et les points disponibles. Envoyer les changements via les actions vérifiées.
+
+**Props:**
+
+| Prop | Type | Default |
+|---|---|---|
+| `ninja` | any | `—` |
+| `gold` | number | `—` |
+| `busy` | boolean | `—` |
+| `onUpgradeTalent` | function | `—` |
+| `onResetTalents` | function | `—` |
+
+**Examples:**
+
+_Actions vérifiées_
+```tsx
+<TalentTree ninja={ninja} gold={state.gold} busy={busy} onUpgradeTalent={unlockTalent} onResetTalents={resetTalents} />
+```
+
+**Avoid:**
+
+- Ne pas modifier directement les rangs ni utiliser les points d’un autre shinobi.
 
 ### Textarea
 
