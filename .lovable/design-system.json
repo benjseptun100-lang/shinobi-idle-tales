@@ -2,7 +2,7 @@
   "meta": {
     "name": "Shinobi Idle Tales",
     "package": "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90",
-    "version": "3.2.0",
+    "version": "3.3.0",
     "framework": "react",
     "css_framework": "tailwind",
     "starter_template": "custom_design_system_tailwind",
@@ -11,7 +11,7 @@
     ],
     "source_type": "local",
     "source_manifest": {
-      "#enrichment": "bbebe932cc0415c23d9e5c28eb5eac4c327964210fbdc2be8f20d44cb0370245",
+      "#enrichment": "c20028699da20a4e46fca78fc13bdf4edfa865c116f1f21600494ac1a396119c",
       ".gitignore": "6d9e901a692b46a83707c245fb03bc91",
       ".lovable/mcp/manifest.json": "961e92fc6b155c4901b9bc3d542f52e4",
       ".lovable/meta.yaml": "954a981e8847ec1692669dbb04ae9ae9",
@@ -113,6 +113,8 @@
       "src/components/extra-minigames.tsx": "5feb23fd26fae675df2760263682e3ff",
       "src/components/game-account.tsx": "53cafbe3e72082401f5fbf737ec1f112",
       "src/components/legal-page.tsx": "1a8449f1e9e4557db0dec13c719448e2",
+      "src/components/ninja-codex.test.tsx": "470cd814c8f5a02e2403ac74d145bc78",
+      "src/components/ninja-codex.tsx": "0f399b8acc79f9812ad39f1070eea284",
       "src/components/ninja-hub.tsx": "82999945deaf6513eb90f9e7b3555a74",
       "src/components/ninja-portrait.test.tsx": "633ad521b24ceae1232140215d0d1ac8",
       "src/components/ninja-portrait.tsx": "0b63248de24f6f77c2d0bd74cce1f4af",
@@ -166,6 +168,7 @@
       "src/components/ui/toggle-group.tsx": "ac26383acf721d116ca8e3ab5c5355d5",
       "src/components/ui/toggle.tsx": "ee8c5adac74e7242b85b544db1a8fbad",
       "src/components/ui/tooltip.tsx": "67d71db5a1ab935695d1def497f5b8a6",
+      "src/components/village-shop.tsx": "5e7e6d803996311aa3f9a66e87288d6f",
       "src/components/vip-help.test.tsx": "b0a021ff8ce875d37fd3f560e289ab63",
       "src/components/vip-help.tsx": "6e267b71db7c9975257a496fbbf3c606",
       "src/components/vip-panel.test.tsx": "1ad5c07435e0dbbc5de4de7745d4ec43",
@@ -196,14 +199,14 @@
       "src/lib/error-capture.ts": "f630d9686a9a989170f22eff4de7b30d",
       "src/lib/error-page.ts": "8da0ddd7569bac2676b9a5c8edff8a36",
       "src/lib/expansion.test.ts": "82d5903aaab3902b618dedfc6284d7cd",
-      "src/lib/game-actions.test.ts": "ced87b441f92d1e1061b4d23fbacbd27",
-      "src/lib/game-actions.ts": "961da29446a5be0a87ecbb7e3cbc5a06",
+      "src/lib/game-actions.test.ts": "76667690615daeb76676a7bb6160b9fd",
+      "src/lib/game-actions.ts": "bbb9892873720257e530cb6d83617922",
       "src/lib/game-save.test.ts": "0a584885adbc02f984cd6defd5d63e63",
       "src/lib/game-save.ts": "3423a005e8d4825f3083f4d94d8a853f",
       "src/lib/game-sound.test.ts": "010384b1bee8139dbc92338f0b3c9a2f",
       "src/lib/game-sound.ts": "17790f46daf2b8d45579be433d78433b",
-      "src/lib/game.test.ts": "29c0fdb76a0ebe37d16d7a90655e118c",
-      "src/lib/game.ts": "24101abfd308df0921c9a15c0b67e727",
+      "src/lib/game.test.ts": "c6148751eaca9a5b55c5ef8d939156d6",
+      "src/lib/game.ts": "9efdb6edfa61fdb6177f1348266c8d65",
       "src/lib/lovable-error-reporting.ts": "920280997099588d609de792663bcbf0",
       "src/lib/mcp/index.ts": "777afa31edc282e3e1f9f58f76f87dae",
       "src/lib/mcp/supabase.ts": "2e3080033e4baf93dfe1779fcc1cef0b",
@@ -215,7 +218,7 @@
       "src/lib/payments.server.ts": "3a8a3e2bf741b7e18cfe5b368fcb1d98",
       "src/lib/payments.ts": "fbc6ec19212f9511b761affc9db25025",
       "src/lib/refusals.server.ts": "4a4b12e919ba99047127874ccedbf539",
-      "src/lib/rpg.ts": "b01ce8c89fbd0f384c9b690ffdf90971",
+      "src/lib/rpg.ts": "5d757be0f6867fd67abe537389666047",
       "src/lib/talents.ts": "9a7825de688a0cb27b4e972c44622952",
       "src/lib/utils.ts": "d9837f38cc05303254571985e3164050",
       "src/lib/vip-help.server.test.ts": "272d947795cd88148bb88b260caad2ad",
@@ -230,7 +233,7 @@
       "src/routes/[.well-known]/oauth-protected-resource.ts": "3878b73c54c108cf70e2a14163bafe06",
       "src/routes/__root.tsx": "a771d8b5e1633d2b4e61fa5da4c2dd15",
       "src/routes/api/public/payments/webhook.ts": "b1572f6976a69a38cd1b625c23e6b27a",
-      "src/routes/index.tsx": "952d203dda89e47ef0c862aa0a4a5566",
+      "src/routes/index.tsx": "614f4bd8514a0cf693cf8fbe9f24e1c9",
       "src/routes/lovable/email/transactional/preview.ts": "f38035fec6e52500fedf50e1e40518a0",
       "src/routes/mcp.ts": "fe8167469f9c7f20c0118c6f058b53e0",
       "src/routes/pricing.tsx": "48b942b37ce43822eaf89e9da87e15d3",
@@ -705,6 +708,18 @@
       "import_path": ""
     },
     {
+      "name": "NinjaCodex",
+      "file": "src/components/ninja-codex",
+      "import_path": "",
+      "props": [
+        {
+          "name": "ownedNinjas",
+          "type": "any",
+          "required": true
+        }
+      ]
+    },
+    {
       "name": "NinjaHub",
       "file": "src/components/ninja-hub",
       "import_path": ""
@@ -945,6 +960,33 @@
       "name": "TooltipProvider",
       "file": "src/components/ui/tooltip",
       "import_path": ""
+    },
+    {
+      "name": "VillageShop",
+      "file": "src/components/village-shop",
+      "import_path": "",
+      "props": [
+        {
+          "name": "gold",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "act",
+          "type": "function",
+          "required": true
+        },
+        {
+          "name": "notify",
+          "type": "function",
+          "required": true
+        }
+      ]
     },
     {
       "name": "VipHelp",

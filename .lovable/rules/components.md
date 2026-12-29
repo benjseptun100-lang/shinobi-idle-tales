@@ -204,6 +204,18 @@ import { LegalLinks } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cf
 import { LegalPage } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
 ```
 
+### NinjaCodex
+
+```ts
+import { NinjaCodex } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
+```
+
+**Props:**
+
+| Prop | Type | Default |
+|---|---|---|
+| `ownedNinjas` | any | `—` |
+
 ### NinjaHub
 
 ```ts
@@ -350,6 +362,21 @@ import { TooltipTrigger } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184
 ```ts
 import { VillagePanel } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
 ```
+
+### VillageShop
+
+```ts
+import { VillageShop } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
+```
+
+**Props:**
+
+| Prop | Type | Default |
+|---|---|---|
+| `gold` | number | `—` |
+| `busy` | boolean | `—` |
+| `act` | function | `—` |
+| `notify` | function | `—` |
 
 ### VipHelp
 
