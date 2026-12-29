@@ -110,7 +110,7 @@ export function evolutionPath(ninja: Ninja): { rarity: string; medals: number; l
   if (ninja.rarity === 'SSR') return { rarity: 'UR', medals: 30, level: 30 };
   return null;
 }
-export type Achievement = { id: string; name: string; target: number; metric: 'wins' | 'stage' | 'summons' | 'upgrades' | 'campaign' | 'games'; gems: number };
+export type Achievement = { id: string; name: string; target: number; metric: 'wins' | 'stage' | 'summons' | 'upgrades' | 'campaign' | 'games' | 'ninjas'; gems: number };
 export const ACHIEVEMENTS: Achievement[] = [
   { id: 'wins-10', name: 'Premier sang', target: 10, metric: 'wins', gems: 50 },
   { id: 'wins-100', name: 'Cent victoires', target: 100, metric: 'wins', gems: 150 },
@@ -124,8 +124,12 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'campaign-25', name: 'Le Shōgun d’Argile vaincu', target: 25, metric: 'campaign', gems: 400 },
   { id: 'campaign-30', name: 'La Matriarche des Cendres vaincue', target: 30, metric: 'campaign', gems: 500 },
   { id: 'games-10', name: 'Dix défis du dojo', target: 10, metric: 'games', gems: 80 },
+  { id: 'codex-4', name: 'Rassemblement Genin', target: 4, metric: 'ninjas', gems: 80 },
+  { id: 'codex-8', name: 'Section d’élite de Konoha', target: 8, metric: 'ninjas', gems: 150 },
+  { id: 'codex-16', name: 'Les 16 Légendes de l’Ombre', target: 16, metric: 'ninjas', gems: 500 },
 ];
 export function achievementProgress(s: GameState, a: Achievement): number {
+  if (a.metric === 'ninjas') return s.ninjas.length;
   if (a.metric === 'wins') return s.wins;
   if (a.metric === 'stage') return s.stage;
   if (a.metric === 'summons') return s.summons;
@@ -161,13 +165,31 @@ export function createGameState(): GameState {
 }
 /** A ninja's power once its unlocked talents are applied. */
 export const ninjaPower = (n: Ninja): number => Math.round(n.power * (1 + getNinjaTalentBonuses(n).powerPct / 100));
+export interface CodexBonuses {
+  damagePct: number;
+  chakraRegenPct: number;
+  idleLootPct: number;
+  ultimatePct: number;
+}
+export function getCodexBonuses(count: number): CodexBonuses {
+  return {
+    damagePct: count >= 4 ? 0.05 : 0,
+    chakraRegenPct: count >= 8 ? 0.10 : 0,
+    idleLootPct: count >= 12 ? 0.15 : 0,
+    ultimatePct: count >= 16 ? 0.25 : 0,
+  };
+}
 /** Active team (first four) with talents, the hero and owned market equipment. */
 export function teamPower(s: GameState, marketPower = 0): number {
-  return s.ninjas.slice(0, 4).reduce((sum, n) => sum + ninjaPower(n), playerPower(s.rpg)) + Math.max(0, marketPower);
+  const base = s.ninjas.slice(0, 4).reduce((sum, n) => sum + ninjaPower(n), playerPower(s.rpg));
+  const codex = getCodexBonuses(s.ninjas.length);
+  return Math.round((base + Math.max(0, marketPower)) * (1 + codex.damagePct));
 }
 export function resolveAttack(s: GameState, ultimate = false, marketPower = 0, mult = 1): GameState {
   const talents = getTeamTalentBonuses(s.ninjas.slice(0, 4));
-  const health = s.health - battleDamage(teamPower(s, marketPower), ultimate, mult * (ultimate ? 1 + talents.ultimatePct / 100 : 1));
+  const codex = getCodexBonuses(s.ninjas.length);
+  const ultBonus = ultimate ? (1 + talents.ultimatePct / 100) * (1 + codex.ultimatePct) : 1;
+  const health = s.health - battleDamage(teamPower(s, marketPower), ultimate, mult * ultBonus);
   return health <= 0 ? { ...s, stage: s.stage + 1, health: enemyHealth(s.stage + 1), gold: s.gold + Math.round(stageReward(s.stage) * (1 + talents.goldPct / 100)), chakra: s.chakra + 8 + talents.chakraOnWin, wins: s.wins + 1, rpg: { ...s.rpg, xp: s.rpg.xp + 40, dailyWins: s.rpg.dailyWins + 1 } } : { ...s, health };
 }
 export function claimLoot(s: GameState): GameState {

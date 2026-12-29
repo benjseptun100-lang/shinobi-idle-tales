@@ -36,7 +36,18 @@ export function questProgress(s: GameState, metric: string): number { return met
 export function claimNpcQuest(s: GameState, id: string): GameState { const quest = npcQuests.find(q => q.id === id); if (!quest || s.rpg.quests.includes(id) || playerLevel(s.rpg.xp) < quest.level || questProgress(s, quest.metric) < quest.target) return s; return { ...s, gold: s.gold + quest.gold, rpg: { ...s.rpg, xp: s.rpg.xp + Math.round(quest.xp * (1 + 0.1 * ((s.rpg.buildings.bibliotheque ?? 1) - 1))), quests: [...s.rpg.quests, id] } }; }
 export function resetDaily(s: GameState, now: number): GameState { const key = new Date(now).toISOString().slice(0, 10); if (s.rpg.dailyKey === key) return s; return { ...s, missionClaimed: false, rpg: { ...s.rpg, dailyKey: key, dailyWins: 0, dailyUpgrades: 0, dailyLoot: false } }; }
 export function claimDaily(s: GameState): GameState { if (s.missionClaimed || s.rpg.dailyWins < 3 || s.rpg.dailyUpgrades < 1 || !s.rpg.dailyLoot) return s; return { ...s, gems: s.gems + 150, missionClaimed: true }; }
-export function idleTick(s: GameState, seconds = 1): GameState { const elapsed = Math.max(0, Math.min(28800, Math.floor(seconds))); return tickRpg({ ...s, seconds: s.seconds + elapsed, idleGold: s.idleGold + Math.round(elapsed * (1 + (s.rpg.buildings.forge ?? 1)) * (1 + 0.25 * ((s.rpg.buildings.grenier ?? 1) - 1)) * (s.hunts?.rogues.includes('hozan') ? 1.2 : 1)), idleChakra: s.idleChakra + Math.round(elapsed * (s.rpg.buildings.tower ?? 1) * (1 + 0.2 * ((s.rpg.buildings.sanctuaire ?? 1) - 1)) * (s.hunts?.rogues.includes('reiko') ? 1.2 : 1)) }, elapsed); }
+export function idleTick(s: GameState, seconds = 1): GameState {
+  const elapsed = Math.max(0, Math.min(28800, Math.floor(seconds)));
+  const baseGold = elapsed * (1 + (s.rpg.buildings.forge ?? 1)) * (1 + 0.25 * ((s.rpg.buildings.grenier ?? 1) - 1)) * (s.hunts?.rogues.includes('hozan') ? 1.2 : 1);
+  const codexLoot = s.ninjas.length >= 12 ? 1.15 : 1;
+  const codexChakra = s.ninjas.length >= 8 ? 1.10 : 1;
+  return tickRpg({
+    ...s,
+    seconds: s.seconds + elapsed,
+    idleGold: s.idleGold + Math.round(baseGold * codexLoot),
+    idleChakra: s.idleChakra + Math.round(elapsed * (s.rpg.buildings.tower ?? 1) * (1 + 0.2 * ((s.rpg.buildings.sanctuaire ?? 1) - 1)) * (s.hunts?.rogues.includes('reiko') ? 1.2 : 1) * codexChakra),
+  }, elapsed);
+}
 export function restoreIdle(s: GameState, savedAt: number, now: number): GameState {
   const ticked = idleTick(s, Math.max(0, Math.floor((now - savedAt) / 1000)));
   const key = new Date(now).toISOString().slice(0, 10);

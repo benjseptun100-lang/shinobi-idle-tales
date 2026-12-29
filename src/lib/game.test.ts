@@ -1,13 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { ACHIEVEMENTS, CAMPAIGN, upgradeNinja, battleDamage, stageReward, claimLoot, createGameState, recruitNinja, resolveAttack, manualAttack, summonFromPool, ninjaCatalog, evolutionPath, type Ninja } from './game';
+import { ACHIEVEMENTS, CAMPAIGN, upgradeNinja, battleDamage, stageReward, claimLoot, createGameState, recruitNinja, resolveAttack, manualAttack, summonFromPool, ninjaCatalog, evolutionPath, achievementProgress, getCodexBonuses, teamPower, type Ninja } from './game';
 import { idleTick, playerLevel, rankName, rewardGame, restoreIdle } from './rpg';
 const ninja: Ninja = { id: 1, name: 'Naruto', role: 'Attaquant', element: 'Vent', rarity: 'SSR', level: 12, power: 1240, portrait: 0 };
 describe('idle gameplay', () => {
   it('adds the market mirror’s 300 power to both manual and automatic attacks', () => {
     const initial = createGameState();
-    expect(resolveAttack(initial, false, 300).health).toBe(304);
-    expect(manualAttack(initial, 1000, 0, 300).state.health).toBe(304);
-    expect(resolveAttack(initial).health).toBe(307);
+    expect(resolveAttack(initial, false, 300).health).toBe(301);
+    expect(manualAttack(initial, 1000, 0, 300).state.health).toBe(301);
+    expect(resolveAttack(initial).health).toBe(305);
   });
   it('manual attacks damage enemies and require 300 milliseconds between strikes', () => {
     const initial = createGameState();
@@ -105,6 +105,45 @@ describe('idle gameplay', () => {
     const hinata = summonFromPool(merged, 'leaf', 4 / 6);
     expect(hinata.ninjas).toHaveLength(5);
     expect(hinata.ninjas.at(-1)?.name).toBe('Hinata');
+  });
+  it('applies each Codex collection tier and boosts team power from four owned ninjas', () => {
+    expect(getCodexBonuses(3)).toEqual({ damagePct: 0, chakraRegenPct: 0, idleLootPct: 0, ultimatePct: 0 });
+    expect(getCodexBonuses(4).damagePct).toBe(0.05);
+    expect(getCodexBonuses(8).chakraRegenPct).toBe(0.1);
+    expect(getCodexBonuses(12).idleLootPct).toBe(0.15);
+    expect(getCodexBonuses(16).ultimatePct).toBe(0.25);
+    const state = createGameState();
+    expect(teamPower(state)).toBe(Math.round(5020 * 1.05));
+    expect(teamPower(state, 300)).toBe(Math.round(5320 * 1.05));
+  });
+  it('boosts ultimate damage by 25% when all sixteen ninjas are owned', () => {
+    const state = createGameState();
+    const fifteen = { ...state, ninjas: ninjaCatalog.slice(0, 15), health: 100000 };
+    const sixteen = { ...state, ninjas: ninjaCatalog, health: 100000 };
+    const baseDamage = fifteen.health - resolveAttack(fifteen, true).health;
+    const codexDamage = sixteen.health - resolveAttack(sixteen, true).health;
+    expect(codexDamage).toBe(baseDamage * 1.25);
+  });
+  it('tracks Codex collection achievements from owned ninjas', () => {
+    const state = { ...createGameState(), ninjas: ninjaCatalog };
+    const codexAchievements = ACHIEVEMENTS.filter(a => a.id.startsWith('codex-'));
+    expect(codexAchievements.map(a => [a.id, a.target, a.gems])).toEqual([
+      ['codex-4', 4, 80],
+      ['codex-8', 8, 150],
+      ['codex-16', 16, 500],
+    ]);
+    expect(codexAchievements.map(a => achievementProgress(state, a))).toEqual([16, 16, 16]);
+  });
+  it('boosts idle gold and chakra at their Codex collection thresholds', () => {
+    const state = createGameState();
+    const seven = { ...state, ninjas: [...state.ninjas, ...ninjaCatalog.slice(4, 7)] };
+    const eight = { ...state, ninjas: [...state.ninjas, ...ninjaCatalog.slice(4, 8)] };
+    const eleven = { ...state, ninjas: [...state.ninjas, ...ninjaCatalog.slice(4, 11)] };
+    const twelve = { ...state, ninjas: [...state.ninjas, ...ninjaCatalog.slice(4, 12)] };
+    expect(idleTick(seven, 10).idleChakra - seven.idleChakra).toBe(10);
+    expect(idleTick(eight, 10).idleChakra - eight.idleChakra).toBe(11);
+    expect(idleTick(eleven, 10).idleGold - eleven.idleGold).toBe(20);
+    expect(idleTick(twelve, 10).idleGold - twelve.idleGold).toBe(23);
   });
   it('extends the campaign to a sixth chapter with a final boss and a twelfth achievement', () => {
     expect(CAMPAIGN).toHaveLength(30);
