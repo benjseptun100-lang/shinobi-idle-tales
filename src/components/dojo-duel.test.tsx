@@ -22,4 +22,14 @@ describe("Dojo duel", () => {
     expect(screen.getByText(/prochaine attaque renforcée/)).toBeInTheDocument();
     expect(onSound).toHaveBeenCalledWith('upgrade');
   });
+  it('exposes substitution and applies its dodge and counterattack', () => {
+    const onSound = vi.fn();
+    render(<DojoDuel name="Kakashi" onSound={onSound} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Substitution · 1' }));
+
+    expect(screen.getByText(/Substitution ! Une bûche remplace votre shinobi/)).toBeInTheDocument();
+    expect(screen.getByText('100/100 PV · Chakra 2/5')).toBeInTheDocument();
+    expect(onSound).toHaveBeenCalledWith('skill');
+  });
 });

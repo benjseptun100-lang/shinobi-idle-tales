@@ -1,4 +1,4 @@
-export type DuelMove = 'attack' | 'guard' | 'chakra' | 'counter' | 'break' | 'focus';
+export type DuelMove = 'attack' | 'guard' | 'chakra' | 'counter' | 'break' | 'focus' | 'substitute';
 export type RivalStyle = 'assault' | 'guardian' | 'tactician';
 export const RIVAL_STYLES: Record<RivalStyle, { label: string; description: string }> = {
  assault: { label: 'Assaut', description: 'Pression rapide · frappe puissante un tour sur deux.' },
@@ -24,31 +24,32 @@ export function duelTurn(state: DuelState, move: DuelMove): DuelState {
  const strong = !stunned && isRivalStrongTurn(state.turn, state.rivalStyle);
  const rivalGuarding = !stunned && isRivalGuardingTurn(state.turn, state.rivalStyle);
  if (move === 'chakra' && state.energy < 2) return state;
- if (move === 'break' && state.energy < 1) return state;
+ if ((move === 'break' || move === 'substitute') && state.energy < 1) return state;
  if (move === 'counter' && (!strong || state.energy < 1)) return state;
  const offensive = move !== 'guard' && move !== 'focus';
  const boosted = Boolean(state.focused) && offensive;
  const combo = move === 'attack' ? Math.min(3, state.combo + 1) : 0;
- const base = move === 'counter' ? 28 : move === 'chakra' ? 32 : move === 'attack' ? 18 + Math.max(0, combo - 1) * 4 : move === 'break' ? (rivalGuarding ? 26 : 10) : 0;
+ const base = move === 'counter' ? 28 : move === 'chakra' ? 32 : move === 'substitute' ? 14 : move === 'attack' ? 18 + Math.max(0, combo - 1) * 4 : move === 'break' ? (rivalGuarding ? 26 : 10) : 0;
  const rawDamage = Math.round(base * (boosted ? 1.4 : 1));
  const blocked = rivalGuarding && move === 'attack';
  const enemyDamage = blocked ? Math.floor(rawDamage / 2) : rawDamage;
  const enemyHp = Math.max(0, state.enemyHp - enemyDamage);
  const stuns = move === 'break' && rivalGuarding;
  const rivalHit = strong ? 24 : 14;
- const damage = enemyHp === 0 || move === 'counter' || stuns || stunned ? 0 : move === 'guard' ? 4 : move === 'focus' ? Math.round(rivalHit * 0.75) : rivalHit;
+ const damage = enemyHp === 0 || move === 'counter' || move === 'substitute' || stuns || stunned ? 0 : move === 'guard' ? 4 : move === 'focus' ? Math.round(rivalHit * 0.75) : rivalHit;
  const hp = Math.max(0, Math.min(100, state.hp + (move === 'focus' ? 15 : 0) - damage));
  const result = enemyHp === 0 ? 'won' : hp === 0 ? 'lost' : 'playing';
- const energy = Math.max(0, Math.min(5, state.energy + (move === 'guard' || move === 'focus' ? 2 : move === 'chakra' ? -2 : move === 'counter' || move === 'break' ? -1 : 1)));
+ const energy = Math.max(0, Math.min(5, state.energy + (move === 'guard' || move === 'focus' ? 2 : move === 'chakra' ? -2 : move === 'counter' || move === 'break' || move === 'substitute' ? -1 : 1)));
  const focusNote = boosted ? ' (Concentration ×1,4)' : '';
  const actionLog = move === 'counter' ? `Contre parfait ! Vous déjouez la frappe puissante et ripostez : −${rawDamage} PV${focusNote}.`
   : move === 'guard' ? 'Garde ! Le chakra se régénère.'
   : move === 'focus' ? 'Concentration ! +15 PV, +2 chakra et prochaine attaque renforcée ×1,4.'
   : move === 'chakra' ? `Orbe de chakra ! −${rawDamage} PV${focusNote}.`
+  : move === 'substitute' ? `Substitution ! Une bûche remplace votre shinobi, vous esquivez la frappe et ripostez : −${rawDamage} PV${focusNote}.`
   : move === 'break' ? (stuns ? `Brise-garde ! La posture adverse vole en éclats : −${rawDamage} PV${focusNote}.` : `Brise-garde sans garde à briser : −${rawDamage} PV${focusNote}.`)
   : `Taijutsu ! −${rawDamage} PV${combo > 1 ? ` · combo x${combo}` : ''}${focusNote}.`;
  const guardNote = blocked ? ' Le rival bloque une partie de l’impact.' : '';
- const rivalNote = stuns ? ' Le rival est étourdi et perd son prochain tour !' : stunned ? ' Le rival, étourdi, ne riposte pas.' : move === 'counter' ? '' : ` Le rival ${strong ? 'frappe fort' : 'riposte'} : −${damage} PV.`;
+ const rivalNote = stuns ? ' Le rival est étourdi et perd son prochain tour !' : stunned ? ' Le rival, étourdi, ne riposte pas.' : move === 'counter' || move === 'substitute' ? '' : ` Le rival ${strong ? 'frappe fort' : 'riposte'} : −${damage} PV.`;
  return { ...state, hp, enemyHp, energy, turn: state.turn + 1, result, effect: move, combo, rivalGuarding, rivalStyle: state.rivalStyle,
   focused: move === 'focus' ? true : offensive ? false : Boolean(state.focused), rivalStunned: stuns,
   log: result === 'won' ? 'Victoire ! Le rival s’incline.' : result === 'lost' ? 'Votre shinobi est épuisé…' : `${actionLog}${guardNote}${rivalNote}` };

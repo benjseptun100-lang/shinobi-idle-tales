@@ -16,6 +16,14 @@ describe('Separate turn-based duels', () => {
     const state = { ...newDuel(), energy: 1 };
     expect(duelTurn(state, 'chakra')).toBe(state);
   });
+  it('substitution costs one energy, damages the rival and avoids retaliation', () => {
+    const state = newDuel();
+    const next = duelTurn(state, 'substitute');
+
+    expect([next.enemyHp, next.hp, next.energy, next.effect]).toEqual([86, 100, 2, 'substitute']);
+    expect(next.log).toContain('Substitution !');
+    expect(duelTurn({ ...state, energy: 0 }, 'substitute')).toMatchObject({ energy: 0, turn: 1 });
+  });
   it('ends a duel without retaliation or further actions', () => {
     const win = duelTurn({ ...newDuel(), enemyHp: 18 }, 'attack');
     expect(win.result).toBe('won');
