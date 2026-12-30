@@ -1,0 +1,1155 @@
+{
+  "meta": {
+    "name": "Shinobi Idle Tales",
+    "package": "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90",
+    "version": "1.0.0",
+    "framework": "react",
+    "css_framework": "tailwind",
+    "starter_template": "custom_design_system_tailwind",
+    "theme_files": [
+      "src/index.css"
+    ],
+    "source_type": "local",
+    "source_manifest": {
+      "#enrichment": "e06dd952e65af2e283e2b05b25d94975d8f1a3debff88a2cec8d95fd9bcac37b",
+      ".gitattributes": "90b1cdf685a143e88afe3aa9970d7a7a",
+      ".github/copilot-instructions.md": "8912cbcd165c04a781a44ccf1d63054b",
+      ".github/workflows/ci.yml": "cda852e62300b2a4ba8cad9d378dff94",
+      ".gitignore": "1b7e2e424a327eaee3dfbe3fe907118e",
+      "README.md": "5e7c1e4990afc25b098f68d1c0a8c343",
+      "favicon.ico": "1af402480b919fa3b5b6509dec89762d",
+      "firebase-applet-config.json": "4d34e557cf8bac5824143898277ddaca",
+      "firebase-blueprint.json": "8165d38efd12807b4c414e4e4e7f5138",
+      "firestore.rules": "8b6b2171eafeff2e3ad9edb377ebc6f1",
+      "index.html": "bcb45326c4a384f279cbae638661fb45",
+      "metadata.json": "7934889de7f4058c797c1aa228dc8dab",
+      "package.json": "e511a02a4040eff8eb92cff5517154fd",
+      "public/assets/aistudio/1FD3EC9C-5F46-4C2E-9F30-EA2BCDCFE75C_03b018f8.png": "7b9dd5ac980ae862edc345b5631fd0b6",
+      "public/favicon.ico": "1af402480b919fa3b5b6509dec89762d",
+      "public/favicon.svg": "116bdc21b459132253b2ac87b4d579f6",
+      "public/robots.txt": "3439e218cee8ee3fca77db0f37f09bc8",
+      "public/sitemap.xml": "4b02121313ff1574c644f8725f533ba3",
+      "security_spec.md": "2f04fd756a1c8f8dcff59f64abb0a87b",
+      "src/App.tsx": "a049a64cffd9e525057c3b5825ad7bc8",
+      "src/assets/forest-battle-refined.png": "9cdbc906cbae8bff646e214c7d75909d",
+      "src/assets/forest-battle.jpg": "6d451de552a0ff1e01608560b2d06d3f",
+      "src/assets/images/arena_moonlit_bridge_1798252152636.jpg": "e26b85325f0d64b196bdb8f325f3ba8e",
+      "src/assets/images/battle_arena_twilight_1798250658506.jpg": "2daa711aab695fdfa1f9bc9200fb0019",
+      "src/assets/images/intro_hero_horizon_1798250657497.jpg": "fe66314317d72a3f1c4d1e398ad84775",
+      "src/assets/images/intro_torii_sanctuary_1798250656871.jpg": "96ea17f047ded965ba8e0ea9dacc0e30",
+      "src/assets/images/portrait_iyori_1798248702192.jpg": "7d11861031f4186199f010f87790d102",
+      "src/assets/images/portrait_jafu_1798248702167.jpg": "ab9df6bfd9f2f1119d29542a1ffbfbb1",
+      "src/assets/images/portrait_kagaribi_1798248699767.jpg": "ac0743d4c23376c2c0bfeccde589906a",
+      "src/assets/images/portrait_shiden_1798248702832.jpg": "f30ae404554424b625e7a5b1303c16f0",
+      "src/assets/images/shrine_azure_storm_1798252152200.jpg": "c9e3312a93134e2bc5e4eb1982154518",
+      "src/assets/images/shrine_crimson_gate_1798252152446.jpg": "e2f70bd9174464e7e3e25cdc2f8d0531",
+      "src/assets/images/shrine_jade_temple_1798252153116.jpg": "ce264222d0b836769d7eee04094de496",
+      "src/assets/ninja-roster-refined.png": "23c8007bd97ccef09c9257a70d3d3d85",
+      "src/assets/ninja-roster.jpg": "972515ea89d04062d7588ec10ac67677",
+      "src/assets/portrait-gaara.jpg": "da6cc691e29053c2addaca3203ec9199",
+      "src/assets/portrait-hinata.jpg": "0e51d946a061111583f63a69fa44fe03",
+      "src/assets/portrait-itachi.jpg": "0ab47ac9b3de3869ebca86a60c155fad",
+      "src/assets/portrait-kakashi.jpg": "91a192eb2d14814b0dac79e8d0074d45",
+      "src/assets/portrait-lee.jpg": "5da56d1e10ad715d9f355a4442c6102a",
+      "src/assets/portrait-naruto.jpg": "7d0f2443b075746e1f94c49c087c6a59",
+      "src/assets/portrait-sakura.jpg": "1933a4a575e390ad06d4f0c952eb7838",
+      "src/assets/portrait-sasuke.jpg": "643e067efe91d8413abc0889f87c8b57",
+      "src/assets/shinobi-village-map.jpg": "e1d5cb4d99d8a646ace0858ec6cc754b",
+      "src/components/CinematicIntro.tsx": "d3bebb57778593ff8501289988c3ce17",
+      "src/components/KineticTitle.tsx": "fbc7d7f3d01810919300c0ea4a81b899",
+      "src/components/SakuraCanvas.tsx": "87169b80298cd40449ae297390711178",
+      "src/components/ShinobiLogoMark.tsx": "f2a6441ae2db153008e7abf2d824dc04",
+      "src/components/ambient-atmosphere.tsx": "ebbcb6a568ff4c3530e66041265bb015",
+      "src/components/auth-dialog.tsx": "2f350188db9b0fc3226729b113af504a",
+      "src/components/auth-provider.tsx": "f511f42f759561c907f399f163378b9c",
+      "src/components/bag-panel.tsx": "d6dc26500b1ce09c9c92f5c1b0e14625",
+      "src/components/bonds-panel.tsx": "341f0c0ddade8bd4ea08f975683c74b2",
+      "src/components/campaign-battle.tsx": "d0ccaaa224c88f96515add61014ff044",
+      "src/components/chakra-particle-canvas.tsx": "42120b2e9b331c426ba3085ef030352d",
+      "src/components/combat-effects.tsx": "a807cf0900687b15d8d65cf1318fde5f",
+      "src/components/dojo-duel.tsx": "80f71b284f8f0ae8931f107f36ab6b1f",
+      "src/components/elemental-mastery-panel.tsx": "e8281d7362ea7ae697823e81a8b3b1bf",
+      "src/components/error-boundary.tsx": "15bb86745472c71753c6c2f75a52a428",
+      "src/components/expeditions-panel.tsx": "f02680cb9a10bf0cfe81aac1e07f620f",
+      "src/components/extra-minigames.tsx": "82aac62fbee4f1e024ec247497ae0f21",
+      "src/components/forge-panel.tsx": "e628d5274d65d8eaca7866def3c7fa2e",
+      "src/components/formations-bar.tsx": "649bb4fffe07dce9f220eb90970ed933",
+      "src/components/income-simulator-card.tsx": "0584c73be7c269bcd52d76c574551a8f",
+      "src/components/login-calendar-panel.tsx": "39c984671c610d4f711ba874821db569",
+      "src/components/merchant-panel.tsx": "eb51547162b2744417c3fcc96cc1fe90",
+      "src/components/ninja-compare-modal.tsx": "2c5ca69e55a78d299e2972b6d0bae598",
+      "src/components/ninja-hub.tsx": "aff74244358825fa5471394928fb2d84",
+      "src/components/ninja-portrait.tsx": "6ff4e89f0c67c4aca301ba397c9c90cb",
+      "src/components/offline-report-modal.tsx": "a669d7349e3c8666f522cc0526ca8673",
+      "src/components/pixel-shinobi.tsx": "9578b1392c2d72674a16b606dfbb5b54",
+      "src/components/portrait-gallery-panel.tsx": "b42444d009f4dbf687b14bb579b596d2",
+      "src/components/prestige-panel.tsx": "aed7908e05fb96a4cba5ce83118eb19d",
+      "src/components/ready-rewards-bar.tsx": "4c1ea1949c794bd5ef979eff05862b65",
+      "src/components/records-panel.tsx": "d549ad8a1d483e00fb6ef5beac02f828",
+      "src/components/rpg-world.tsx": "4c58f41fe6b24a502b3e0693c1e2bb9d",
+      "src/components/scroll-reveal.tsx": "ab0a239be3a8f8c4a3e63a81aa9c06a1",
+      "src/components/season-pass-panel.tsx": "b7a34e788860407559028763052e5678",
+      "src/components/shadow-tower-panel.tsx": "d77992e1b53b48eb57e5bd4efe60d890",
+      "src/components/story-chronicles-panel.tsx": "3bfe9dbf5c79f2482ce40b9564fd657b",
+      "src/components/summon-multi-reveal.tsx": "022d1c23938de0cba05725ea4caeaec5",
+      "src/components/summon-ritual.tsx": "9e603882be3bfe1e59d72d07c97c7676",
+      "src/components/summon-shrines.tsx": "a243e1ce5a269785d37824e4f3cc2634",
+      "src/components/survival-panel.tsx": "e83160cfec5552a9d4a87ddcd44acb28",
+      "src/components/synergy-guide-modal.tsx": "f1a60105c4b54950f4359473bda0083e",
+      "src/components/talent-tree.tsx": "7309b44bf8beaada97fc2f2acf50f920",
+      "src/components/ui/button.tsx": "0ab32e4f77580fbfb02ff71e0cc46bb7",
+      "src/components/ui/dialog.tsx": "ba029311d6c83580589f5009ca77e392",
+      "src/components/ui/input.tsx": "d7131e5a1c6dd077b1e2b92e1c6f9c9f",
+      "src/components/ui/progress.tsx": "cf82f641d589797c557311d6cce868bb",
+      "src/components/ui/tooltip.tsx": "59aadbdb083ec0649cfa1543265a281b",
+      "src/components/weekly-raid-panel.tsx": "93f3f65e845a58304725aafbdf439ec5",
+      "src/components/world-map.tsx": "ae68e9aa50f2f5448f0337fe280387e9",
+      "src/hooks/use-game-progress.ts": "c4d3d4c32ea8e09f39546ab246cb6766",
+      "src/hooks/use-game-sound.ts": "7fc34829e6bf809637f8be9edb7d66e6",
+      "src/index.css": "3f77ced9ebc8c856787fa5c701f21cf9",
+      "src/lib/auto-jutsu.ts": "03d6910c2653d30b55ae15a756906a32",
+      "src/lib/bonds.ts": "1f0fe8a655444d6c6b3771d0917c6be0",
+      "src/lib/campaign-battles.ts": "d6f45ee415208c186671aaf549dd2a44",
+      "src/lib/captain-passives.ts": "48bf2de991d909b16fcbf6a1cdc0d097",
+      "src/lib/clan-seals.ts": "7d72cad273489f647aaa5efce11e80b8",
+      "src/lib/cloud-sync.ts": "36e98b6f41d036faf5a7ae1be7473290",
+      "src/lib/duel.ts": "59985f15c9aaf14c6ea051b6793350e1",
+      "src/lib/elemental-mastery.ts": "2586bdf0e04100a3acda0b4419bb8ef3",
+      "src/lib/expeditions.ts": "c7e6c265c00822564af5e779a44b7793",
+      "src/lib/favorites.ts": "a9ddc5e0fbc8dad9428cde4aa1074353",
+      "src/lib/firebase.ts": "7191632005d9bdfe0c1774804cb33787",
+      "src/lib/forge.ts": "bfadcc638731690cc192a82defda1d48",
+      "src/lib/formations.ts": "1c55b2292fc442e8d1bb9a2a024b7303",
+      "src/lib/game-actions.ts": "909d16e77c0d5580a0d33116a050a99d",
+      "src/lib/game-save.ts": "4182ac0c3f458b90378d7878bb21dbd6",
+      "src/lib/game-sound.ts": "cf7d488b7ed663c5f4e4ca5699f6445e",
+      "src/lib/game.ts": "049483d4de0ae38a3083e7873d932061",
+      "src/lib/intro-audio.ts": "2507ae1c7b1910ad77ab10bcc3972081",
+      "src/lib/login-calendar.ts": "3a205a8f952e7d23913b47931028002b",
+      "src/lib/merchant.ts": "d4dae7ef6cf995326e0f9650d3ffb5ed",
+      "src/lib/prestige.ts": "ce76e170f27e39dfed4522167398c446",
+      "src/lib/records.ts": "2b7e0a5603f9316b1b6190c2a5e8d545",
+      "src/lib/rpg.ts": "242b39d2d9450cce0f91356695ab73bb",
+      "src/lib/season-pass.ts": "b7eab9254097aec87fa6c8de8819e594",
+      "src/lib/shadow-tower.ts": "481ca6b49935b06f2d82d38477fcb98e",
+      "src/lib/story-chronicles.ts": "82c08a7dc2af53f892081fb2c6bb2bd3",
+      "src/lib/summon-history.ts": "d240320f361b4aab701309ea8d9ee0c4",
+      "src/lib/survival.ts": "f150dae96a3c449a7b8ce0ea680e4ef9",
+      "src/lib/talents.ts": "9a7825de688a0cb27b4e972c44622952",
+      "src/lib/utils.ts": "d9837f38cc05303254571985e3164050",
+      "src/lib/weekly-raid.ts": "e75c0bae03d8eba349a1f46fc844779e",
+      "src/main.tsx": "62c86b9b59be1069bb3ce522924f2d9d",
+      "src/utils/soundFx.ts": "d73d2ad3ef50559551762725beb14d89",
+      "tsconfig.json": "c9ce11f97b614219001b418db5fe4190",
+      "vite.config.ts": "b82a5fdf7f4562cf335cf0644f19b5ad"
+    },
+    "pipeline_version": 8
+  },
+  "tokens": {
+    "color": [
+      {
+        "name": "--background",
+        "raw": "oklch(0.155 0.009 165)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--foreground",
+        "raw": "oklch(0.95 0.008 90)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--card",
+        "raw": "oklch(0.205 0.011 165)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--card-foreground",
+        "raw": "oklch(0.95 0.008 90)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--popover",
+        "raw": "oklch(0.23 0.012 165)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--popover-foreground",
+        "raw": "oklch(0.95 0.008 90)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--primary",
+        "raw": "oklch(0.78 0.145 73)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--primary-foreground",
+        "raw": "oklch(0.18 0.025 70)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--secondary",
+        "raw": "oklch(0.27 0.014 165)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--secondary-foreground",
+        "raw": "oklch(0.95 0.008 90)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--muted",
+        "raw": "oklch(0.24 0.012 165)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--muted-foreground",
+        "raw": "oklch(0.65 0.018 155)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--accent",
+        "raw": "oklch(0.3 0.025 165)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--accent-foreground",
+        "raw": "oklch(0.95 0.008 90)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--destructive",
+        "raw": "oklch(0.64 0.19 29)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--destructive-foreground",
+        "raw": "oklch(0.95 0.008 90)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--border",
+        "raw": "oklch(0.33 0.018 150 / 65%)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--input",
+        "raw": "oklch(0.33 0.018 150 / 65%)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--ring",
+        "raw": "oklch(0.78 0.145 73)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--success",
+        "raw": "oklch(0.75 0.13 158)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--chakra",
+        "raw": "oklch(0.77 0.12 217)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--epic",
+        "raw": "oklch(0.72 0.13 305)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--chart-1",
+        "raw": "oklch(0.646 0.222 41.116)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--chart-2",
+        "raw": "oklch(0.6 0.118 184.704)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--chart-3",
+        "raw": "oklch(0.398 0.07 227.392)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--chart-4",
+        "raw": "oklch(0.828 0.189 84.429)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--chart-5",
+        "raw": "oklch(0.769 0.188 70.08)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--sidebar",
+        "raw": "oklch(0.984 0.003 247.858)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--sidebar-foreground",
+        "raw": "oklch(0.129 0.042 264.695)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--sidebar-primary",
+        "raw": "oklch(0.208 0.042 265.755)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--sidebar-primary-foreground",
+        "raw": "oklch(0.984 0.003 247.858)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--sidebar-accent",
+        "raw": "oklch(0.968 0.007 247.896)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--sidebar-accent-foreground",
+        "raw": "oklch(0.208 0.042 265.755)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--sidebar-border",
+        "raw": "oklch(0.929 0.013 255.508)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--sidebar-ring",
+        "raw": "oklch(0.704 0.04 256.788)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--hub-accent",
+        "raw": "oklch(0.78 0.145 73)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--portrait-accent",
+        "raw": "oklch(0.75 0.17 215)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--portrait-cloak",
+        "raw": "oklch(0.24 0.06 245)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--reveal-accent",
+        "raw": "oklch(0.78 0.145 73)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--hybrid-forest",
+        "raw": "oklch(0.28 0.065 158)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--hybrid-night",
+        "raw": "oklch(0.12 0.025 250)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--fx-color",
+        "raw": "oklch(0.77 0.12 217)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--fx-accent",
+        "raw": "oklch(0.78 0.145 73)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--cutin-color",
+        "raw": "#38bdf8",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--cutin-accent",
+        "raw": "#fde68a",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--sr-accent",
+        "raw": "oklch(0.84 0.16 86)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--sr-glow",
+        "raw": "oklch(0.84 0.16 86 / 45%)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--st-accent",
+        "raw": "oklch(0.84 0.16 86)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--ms-accent",
+        "raw": "oklch(0.76 0.18 295)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--el-accent",
+        "raw": "oklch(0.69 0.2 32)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--seal-ring",
+        "raw": "oklch(0.78 0.145 73)",
+        "source": "src/index.css"
+      }
+    ],
+    "typography": [
+      {
+        "name": "--font-body",
+        "raw": "'DM Sans', sans-serif",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--font-display",
+        "raw": "'Barlow Condensed', sans-serif",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--font-mythic",
+        "raw": "'Cinzel', Georgia, serif",
+        "source": "src/index.css"
+      }
+    ],
+    "radius": [
+      {
+        "name": "--radius-sm",
+        "raw": "calc(var(--radius) - 4px)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--radius-md",
+        "raw": "calc(var(--radius) - 2px)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--radius-xl",
+        "raw": "calc(var(--radius) + 4px)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--radius-2xl",
+        "raw": "calc(var(--radius) + 8px)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--radius-3xl",
+        "raw": "calc(var(--radius) + 12px)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--radius-4xl",
+        "raw": "calc(var(--radius) + 16px)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--radius",
+        "raw": "0.5rem",
+        "source": "src/index.css"
+      }
+    ],
+    "shadow": [
+      {
+        "name": "--shadow-panel",
+        "raw": "0 12px 36px oklch(0.05 0 0 / 20%)",
+        "source": "src/index.css"
+      }
+    ],
+    "other": [
+      {
+        "name": "--scene-shade",
+        "raw": "linear-gradient(180deg, oklch(0.1 0.025 155 / 48%) 0%, transparent 32%, transparent 57%, oklch(0.12 0.018 155 / 94%) 100%)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--banner-shade",
+        "raw": "linear-gradient(90deg, oklch(0.12 0.015 165 / 95%), oklch(0.12 0.015 165 / 24%))",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--shrine-shade",
+        "raw": "linear-gradient(0deg, var(--background) 0%, color-mix(in oklch, var(--background) 88%, transparent) 38%, transparent 80%)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--hybrid-gold-soft",
+        "raw": "color-mix(in oklch, var(--primary) 62%, var(--foreground))",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--hybrid-edge",
+        "raw": "color-mix(in oklch, var(--primary) 34%, var(--border))",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--hybrid-panel",
+        "raw": "linear-gradient(145deg,\n    color-mix(in oklch, var(--card) 94%, var(--background)),\n    color-mix(in oklch, var(--background) 96%, var(--card)))",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--hybrid-glow",
+        "raw": "0 0 26px color-mix(in oklch, var(--primary) 10%, transparent)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--hybrid-ember",
+        "raw": "color-mix(in oklch, var(--destructive) 76%, var(--primary))",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--hybrid-focus",
+        "raw": "color-mix(in oklch, var(--chakra) 82%, var(--foreground))",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--dx",
+        "raw": "-42px",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--dy",
+        "raw": "-24px",
+        "source": "src/index.css"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "CinematicIntro",
+      "file": "src/components/CinematicIntro",
+      "import_path": "",
+      "props": [
+        {
+          "name": "isOpen",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "soundEnabled",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "onToggleSound",
+          "type": "function",
+          "required": true
+        },
+        {
+          "name": "onComplete",
+          "type": "function",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "KineticTitle",
+      "file": "src/components/KineticTitle",
+      "import_path": "",
+      "props": [
+        {
+          "name": "animateKey",
+          "type": "number",
+          "default": "0"
+        },
+        {
+          "name": "size",
+          "type": "enum",
+          "values": [
+            "hero",
+            "intro"
+          ],
+          "default": "intro"
+        },
+        {
+          "name": "accentTint",
+          "type": "any",
+          "default": "crimson"
+        }
+      ]
+    },
+    {
+      "name": "SakuraCanvas",
+      "file": "src/components/SakuraCanvas",
+      "import_path": "",
+      "props": [
+        {
+          "name": "active",
+          "type": "boolean",
+          "default": "true"
+        },
+        {
+          "name": "density",
+          "type": "number",
+          "default": "36"
+        },
+        {
+          "name": "accentTint",
+          "type": "enum",
+          "values": [
+            "crimson",
+            "azure",
+            "amber"
+          ],
+          "default": "crimson"
+        }
+      ]
+    },
+    {
+      "name": "ShinobiLogoMark",
+      "file": "src/components/ShinobiLogoMark",
+      "import_path": "",
+      "props": [
+        {
+          "name": "size",
+          "type": "enum",
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "default": "lg"
+        },
+        {
+          "name": "animateKey",
+          "type": "number",
+          "default": "0"
+        },
+        {
+          "name": "animated",
+          "type": "boolean",
+          "default": "true"
+        },
+        {
+          "name": "accentTint",
+          "type": "any",
+          "default": "crimson"
+        }
+      ]
+    },
+    {
+      "name": "AmbientAtmosphere",
+      "file": "src/components/ambient-atmosphere",
+      "import_path": ""
+    },
+    {
+      "name": "AuthDialog",
+      "file": "src/components/auth-dialog",
+      "import_path": ""
+    },
+    {
+      "name": "AuthProvider",
+      "file": "src/components/auth-provider",
+      "import_path": ""
+    },
+    {
+      "name": "BagPanel",
+      "file": "src/components/bag-panel",
+      "import_path": ""
+    },
+    {
+      "name": "BondsPanel",
+      "file": "src/components/bonds-panel",
+      "import_path": ""
+    },
+    {
+      "name": "CampaignBattle",
+      "file": "src/components/campaign-battle",
+      "import_path": ""
+    },
+    {
+      "name": "ChakraParticleCanvas",
+      "file": "src/components/chakra-particle-canvas",
+      "import_path": ""
+    },
+    {
+      "name": "SoundToggle",
+      "file": "src/components/combat-effects",
+      "import_path": ""
+    },
+    {
+      "name": "ClickImpact",
+      "file": "src/components/combat-effects",
+      "import_path": ""
+    },
+    {
+      "name": "FloatingDamageLayer",
+      "file": "src/components/combat-effects",
+      "import_path": ""
+    },
+    {
+      "name": "StageBanner",
+      "file": "src/components/combat-effects",
+      "import_path": ""
+    },
+    {
+      "name": "UltimateCutIn",
+      "file": "src/components/combat-effects",
+      "import_path": ""
+    },
+    {
+      "name": "DojoDuel",
+      "file": "src/components/dojo-duel",
+      "import_path": ""
+    },
+    {
+      "name": "ElementalMasteryPanel",
+      "file": "src/components/elemental-mastery-panel",
+      "import_path": ""
+    },
+    {
+      "name": "ErrorBoundary",
+      "file": "src/components/error-boundary",
+      "import_path": "",
+      "props": [
+        {
+          "name": "children",
+          "type": "any",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "ExpeditionsPanel",
+      "file": "src/components/expeditions-panel",
+      "import_path": "",
+      "props": [
+        {
+          "name": "state",
+          "type": "any",
+          "required": true
+        },
+        {
+          "name": "act",
+          "type": "function",
+          "required": true
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "notify",
+          "type": "function",
+          "required": true
+        },
+        {
+          "name": "onGoSummon",
+          "type": "function",
+          "required": true
+        },
+        {
+          "name": "onScrollReveal",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "name": "ExtraMinigames",
+      "file": "src/components/extra-minigames",
+      "import_path": ""
+    },
+    {
+      "name": "ForgePanel",
+      "file": "src/components/forge-panel",
+      "import_path": ""
+    },
+    {
+      "name": "FormationsBar",
+      "file": "src/components/formations-bar",
+      "import_path": ""
+    },
+    {
+      "name": "IncomeSimulatorCard",
+      "file": "src/components/income-simulator-card",
+      "import_path": ""
+    },
+    {
+      "name": "LoginCalendarPanel",
+      "file": "src/components/login-calendar-panel",
+      "import_path": ""
+    },
+    {
+      "name": "MerchantPanel",
+      "file": "src/components/merchant-panel",
+      "import_path": ""
+    },
+    {
+      "name": "NinjaCompareModal",
+      "file": "src/components/ninja-compare-modal",
+      "import_path": ""
+    },
+    {
+      "name": "NinjaHub",
+      "file": "src/components/ninja-hub",
+      "import_path": ""
+    },
+    {
+      "name": "NinjaPortrait",
+      "file": "src/components/ninja-portrait",
+      "import_path": ""
+    },
+    {
+      "name": "OfflineReportModal",
+      "file": "src/components/offline-report-modal",
+      "import_path": ""
+    },
+    {
+      "name": "PixelShinobi",
+      "file": "src/components/pixel-shinobi",
+      "import_path": ""
+    },
+    {
+      "name": "ClanSealBadge",
+      "file": "src/components/portrait-gallery-panel",
+      "import_path": ""
+    },
+    {
+      "name": "PortraitGalleryPanel",
+      "file": "src/components/portrait-gallery-panel",
+      "import_path": ""
+    },
+    {
+      "name": "PrestigePanel",
+      "file": "src/components/prestige-panel",
+      "import_path": ""
+    },
+    {
+      "name": "ReadyRewardsBar",
+      "file": "src/components/ready-rewards-bar",
+      "import_path": ""
+    },
+    {
+      "name": "RecordsPanel",
+      "file": "src/components/records-panel",
+      "import_path": ""
+    },
+    {
+      "name": "RpgOverview",
+      "file": "src/components/rpg-world",
+      "import_path": ""
+    },
+    {
+      "name": "CharacterPanel",
+      "file": "src/components/rpg-world",
+      "import_path": ""
+    },
+    {
+      "name": "VillagePanel",
+      "file": "src/components/rpg-world",
+      "import_path": ""
+    },
+    {
+      "name": "ScrollRevealModal",
+      "file": "src/components/scroll-reveal",
+      "import_path": ""
+    },
+    {
+      "name": "ScrollFrame",
+      "file": "src/components/scroll-reveal",
+      "import_path": ""
+    },
+    {
+      "name": "SeasonPassPanel",
+      "file": "src/components/season-pass-panel",
+      "import_path": ""
+    },
+    {
+      "name": "ShadowTowerPanel",
+      "file": "src/components/shadow-tower-panel",
+      "import_path": ""
+    },
+    {
+      "name": "StoryChroniclesPanel",
+      "file": "src/components/story-chronicles-panel",
+      "import_path": ""
+    },
+    {
+      "name": "SummonMultiReveal",
+      "file": "src/components/summon-multi-reveal",
+      "import_path": ""
+    },
+    {
+      "name": "SummonRitual",
+      "file": "src/components/summon-ritual",
+      "import_path": ""
+    },
+    {
+      "name": "SummonShrines",
+      "file": "src/components/summon-shrines",
+      "import_path": ""
+    },
+    {
+      "name": "SurvivalPanel",
+      "file": "src/components/survival-panel",
+      "import_path": ""
+    },
+    {
+      "name": "SynergyGuideModal",
+      "file": "src/components/synergy-guide-modal",
+      "import_path": ""
+    },
+    {
+      "name": "TalentTree",
+      "file": "src/components/talent-tree",
+      "import_path": ""
+    },
+    {
+      "name": "Button",
+      "file": "src/components/ui/button",
+      "import_path": "",
+      "props": [
+        {
+          "name": "variant",
+          "type": "enum",
+          "values": [
+            "default",
+            "destructive",
+            "outline",
+            "secondary",
+            "ghost",
+            "link"
+          ],
+          "default": "default"
+        },
+        {
+          "name": "size",
+          "type": "enum",
+          "values": [
+            "default",
+            "sm",
+            "lg",
+            "icon"
+          ],
+          "default": "default"
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "default": "false"
+        }
+      ]
+    },
+    {
+      "name": "Dialog",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "DialogPortal",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "DialogOverlay",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "DialogTrigger",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "DialogClose",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "DialogContent",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "DialogHeader",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "DialogFooter",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "DialogTitle",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "DialogDescription",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "Input",
+      "file": "src/components/ui/input",
+      "import_path": ""
+    },
+    {
+      "name": "Progress",
+      "file": "src/components/ui/progress",
+      "import_path": ""
+    },
+    {
+      "name": "Tooltip",
+      "file": "src/components/ui/tooltip",
+      "import_path": ""
+    },
+    {
+      "name": "TooltipTrigger",
+      "file": "src/components/ui/tooltip",
+      "import_path": ""
+    },
+    {
+      "name": "TooltipContent",
+      "file": "src/components/ui/tooltip",
+      "import_path": ""
+    },
+    {
+      "name": "TooltipProvider",
+      "file": "src/components/ui/tooltip",
+      "import_path": ""
+    },
+    {
+      "name": "WeeklyRaidPanel",
+      "file": "src/components/weekly-raid-panel",
+      "import_path": ""
+    },
+    {
+      "name": "WorldMap",
+      "file": "src/components/world-map",
+      "import_path": ""
+    }
+  ],
+  "assets": [
+    {
+      "file": "src/assets/forest-battle-refined.png",
+      "kind": "image",
+      "format": "png"
+    },
+    {
+      "file": "src/assets/forest-battle.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/images/arena_moonlit_bridge_1798252152636.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/images/battle_arena_twilight_1798250658506.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/images/intro_hero_horizon_1798250657497.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/images/intro_torii_sanctuary_1798250656871.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/images/portrait_iyori_1798248702192.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/images/portrait_jafu_1798248702167.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/images/portrait_kagaribi_1798248699767.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/images/portrait_shiden_1798248702832.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/images/shrine_azure_storm_1798252152200.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/images/shrine_crimson_gate_1798252152446.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/images/shrine_jade_temple_1798252153116.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/ninja-roster-refined.png",
+      "kind": "image",
+      "format": "png"
+    },
+    {
+      "file": "src/assets/ninja-roster.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/portrait-gaara.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/portrait-hinata.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/portrait-itachi.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/portrait-kakashi.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/portrait-lee.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/portrait-naruto.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/portrait-sakura.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/portrait-sasuke.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/shinobi-village-map.jpg",
+      "kind": "image",
+      "format": "jpg"
+    }
+  ]
+}
