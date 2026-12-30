@@ -1,6 +1,65 @@
-import { createRpgState, playerPower, type RpgState } from './rpg';
+import { WEEKLY_RAID_MILESTONES, createRpgState, guildIdleBonus, guildLevel, guildNextLevelXp, guildPowerBonus, isoWeekKey, playerPower, type RpgState } from './rpg';
+import type { ActiveExpedition } from './expeditions';
 import { getNinjaTalentBonuses, getTeamTalentBonuses, type TalentNodeId } from './talents';
-export type Ninja = { id: number; name: string; role: string; element: string; rarity: string; level: number; power: number; portrait: number; grade?: number; talents?: Partial<Record<TalentNodeId, number>> };
+import { getPrestigeStats, type RelicId } from './prestige';
+export { WEEKLY_RAID_MILESTONES, guildIdleBonus, guildLevel, guildNextLevelXp, guildPowerBonus, isoWeekKey };
+export type GuildProgress = {
+  xp: number;
+  lastContributionKey?: string;
+  weekKey?: string;
+  weeklyBossWins?: number;
+  weeklyClaims?: number[];
+};
+export type TeamSynergy = { label: string; description: string; bonusPct: number };
+export function getTeamSynergies(team: Ninja[]): TeamSynergy[] {
+  const active = team.slice(0, 4);
+  if (!active.length) return [];
+  const synergies: TeamSynergy[] = [];
+  const elements = new Map<string, number>();
+  const roles = new Set<string>();
+  let eliteCount = 0;
+  for (const n of active) {
+    elements.set(n.element, (elements.get(n.element) ?? 0) + 1);
+    roles.add(n.role);
+    if (n.rarity === 'SSR' || n.rarity === 'UR') eliteCount++;
+  }
+  const elementBonuses: Record<string, { label: string; pct: number }> = {
+    Feu: { label: 'Ardeur Écarlate', pct: 6 },
+    Foudre: { label: 'Célérité d’Éclair', pct: 6 },
+    Terre: { label: 'Bastion Tellurique', pct: 5 },
+    Vent: { label: 'Courant d’Azur', pct: 6 },
+    Taijutsu: { label: 'Corps d’Acier', pct: 6 },
+  };
+  for (const [el, count] of elements.entries()) {
+    if (count >= 2 && elementBonuses[el]) {
+      const b = elementBonuses[el];
+      synergies.push({ label: b.label, description: `${count}× ${el}`, bonusPct: b.pct });
+    }
+  }
+  if (elements.size >= 4) {
+    synergies.push({ label: 'Harmonie des 4 Voies', description: '4 éléments distincts', bonusPct: 12 });
+  }
+  if (eliteCount >= 3) {
+    synergies.push({ label: 'Élite du Village', description: `${eliteCount}× SSR/UR`, bonusPct: 8 });
+  }
+  if (roles.size >= 3) {
+    synergies.push({ label: 'Formation Équilibrée', description: `${roles.size} rôles`, bonusPct: 5 });
+  }
+  return synergies;
+}
+export type Ninja = {
+  id: number;
+  name: string;
+  role: string;
+  element: string;
+  rarity: string;
+  level: number;
+  power: number;
+  portrait: number;
+  grade?: number;
+  transcendence?: number;
+  talents?: Partial<Record<TalentNodeId, number>>;
+};
 export const initialNinjas: Ninja[] = [
   { id: 1, name: 'Naruto', role: 'Attaquant', element: 'Vent', rarity: 'SSR', level: 12, power: 1240, portrait: 0 },
   { id: 2, name: 'Sasuke', role: 'Assassin', element: 'Foudre', rarity: 'SSR', level: 10, power: 1180, portrait: 1 },
@@ -16,19 +75,16 @@ export const ninjaCatalog: Ninja[] = [...initialNinjas,
   { id: 10, name: 'Iyori', role: 'Guérisseuse', element: 'Terre', rarity: 'SSR', level: 1, power: 200, portrait: 9 },
   { id: 11, name: 'Jafū', role: 'Renégat', element: 'Vent', rarity: 'SSR', level: 1, power: 200, portrait: 10 },
   { id: 12, name: 'Shiden', role: 'Éclaireur', element: 'Foudre', rarity: 'UR', level: 1, power: 200, portrait: 11 },
-  { id: 13, name: 'Jiraiya', role: 'Ermite', element: 'Feu', rarity: 'SSR', level: 1, power: 200, portrait: 12 },
-  { id: 14, name: 'Tsunade', role: 'Guérisseuse', element: 'Terre', rarity: 'SSR', level: 1, power: 200, portrait: 13 },
-  { id: 15, name: 'Orochimaru', role: 'Tacticien', element: 'Vent', rarity: 'SSR', level: 1, power: 200, portrait: 14 },
-  { id: 16, name: 'Minato', role: 'Éclaireur', element: 'Foudre', rarity: 'UR', level: 1, power: 200, portrait: 15 },
 ];
 export const summonPools = [
-  { id: 'legends', name: 'Ninjas légendaires', subtitle: 'Jiraiya · Tsunade · Orochimaru · Minato', portraits: [12, 13, 14, 15], featured: 15 },
   { id: 'leaf', name: 'Volonté de la Feuille', subtitle: 'Les liens de Konoha', portraits: [0, 1, 2, 3, 4, 7], featured: 4 },
   { id: 'sand', name: 'Gardiens du Sable', subtitle: 'Terre, défense et détermination', portraits: [2, 4, 5, 7], featured: 5 },
   { id: 'shadow', name: 'Ombres légendaires', subtitle: 'Illusions et maîtres de la foudre', portraits: [1, 3, 6, 7, 8, 9, 10, 11], featured: 6 },
 ] as const;
 export type SummonPoolId = typeof summonPools[number]['id'];
 export const PITY_THRESHOLD = 40;
+export const MULTI_SUMMON_COUNT = 10;
+export const MULTI_SUMMON_COST = 1350; // 10% discount vs 1500
 export function summonFromPool(s: GameState, poolId: SummonPoolId, roll: number): GameState {
   const pool = summonPools.find(p => p.id === poolId);
   if (!pool || !Number.isFinite(roll) || roll < 0 || roll >= 1 || s.ninjas.length >= 10000) return s;
@@ -40,6 +96,50 @@ export function summonFromPool(s: GameState, poolId: SummonPoolId, roll: number)
   const recruited = recruitNinja(s, template, Math.max(0, ...s.ninjas.map(n => n.id)) + 1);
   return recruited === s ? s : { ...recruited, pity: portrait === pool.featured ? 0 : pity + 1 };
 }
+export function summonTenFromPool(
+  s: GameState,
+  poolId: SummonPoolId,
+  rolls: number[]
+): { state: GameState; pulled: { portrait: number; isNew: boolean; isPity: boolean; newGrade?: number }[] } {
+  const pool = summonPools.find(p => p.id === poolId);
+  if (!pool || s.gems < MULTI_SUMMON_COST || s.ninjas.length >= 10000) {
+    return { state: s, pulled: [] };
+  }
+  let next: GameState = { ...s, gems: s.gems - MULTI_SUMMON_COST };
+  const pulled: { portrait: number; isNew: boolean; isPity: boolean; newGrade?: number }[] = [];
+  for (let i = 0; i < MULTI_SUMMON_COUNT; i++) {
+    const rawRoll = rolls[i] ?? Math.random();
+    const roll = Number.isFinite(rawRoll) && rawRoll >= 0 && rawRoll < 1 ? rawRoll : 0;
+    const pity = next.pity ?? 0;
+    const guaranteed = pity + 1 >= PITY_THRESHOLD;
+    const portrait = guaranteed ? pool.featured : pool.portraits[Math.floor(roll * pool.portraits.length)];
+    const template = ninjaCatalog.find(n => n.portrait === portrait);
+    if (!template) continue;
+    const twin = next.ninjas.find(n => n.portrait === template.portrait);
+    if (twin) {
+      const newGrade = (twin.grade ?? 0) + 1;
+      next = {
+        ...next,
+        summons: next.summons + 1,
+        pity: portrait === pool.featured ? 0 : pity + 1,
+        ninjas: next.ninjas.map(n =>
+          n.id === twin.id ? { ...n, grade: newGrade, power: Math.round(n.power * 1.08) } : n
+        ),
+      };
+      pulled.push({ portrait: template.portrait, isNew: false, isPity: guaranteed, newGrade });
+    } else {
+      const id = Math.max(0, ...next.ninjas.map(n => n.id)) + 1;
+      next = {
+        ...next,
+        summons: next.summons + 1,
+        pity: portrait === pool.featured ? 0 : pity + 1,
+        ninjas: [...next.ninjas, { ...template, id, level: 1, power: 200 }],
+      };
+      pulled.push({ portrait: template.portrait, isNew: true, isPity: guaranteed });
+    }
+  }
+  return { state: next, pulled };
+}
 export const MANUAL_ATTACK_COOLDOWN = 300;
 export const TRAIN_CHAKRA_COST = 60;
 export function manualAttack(s: GameState, now: number, lastAttack: number, marketPower = 0) {
@@ -47,6 +147,11 @@ export function manualAttack(s: GameState, now: number, lastAttack: number, mark
   return { state: resolveAttack(s, false, marketPower), lastAttack: now };
 }
 export const upgradeCost = (level: number) => level * 40;
+export const totalUpgradeCost = (level: number, count: number): number => {
+  let total = 0;
+  for (let i = 0; i < count; i++) total += upgradeCost(level + i);
+  return total;
+};
 export const battleDamage = (power: number, ultimate = false, mult = 1) => Math.round(power / 95) * (ultimate ? 4 : 1) * mult;
 export const enemyHealth = (stage: number) => 300 + stage * 60;
 export const stageReward = (stage: number) => 180 + stage * 20;
@@ -105,12 +210,71 @@ export const SKILLS: Record<string, SkillDef> = {
   Vent: { name: 'Lame Cyclone', kanji: '風', cost: 40, mult: 2.2, cd: 9000, minLevel: 6 },
   Taijutsu: { name: 'Danse des Cent Poings', kanji: '拳', cost: 30, mult: 1.8, cd: 7000, minLevel: 4 },
 };
+const STAGE_ELEMENTS = ['Feu', 'Foudre', 'Terre', 'Vent', 'Taijutsu'] as const;
+export type ElementName = (typeof STAGE_ELEMENTS)[number];
+export const ELEMENT_WEAKNESS: Record<ElementName, ElementName> = {
+  Feu: 'Vent',
+  Vent: 'Foudre',
+  Foudre: 'Terre',
+  Terre: 'Taijutsu',
+  Taijutsu: 'Feu',
+};
+export function getStageEnemyAffinity(stage: number): {
+  element: ElementName;
+  weakness: ElementName;
+  kanji: string;
+  weakKanji: string;
+} {
+  const element = STAGE_ELEMENTS[Math.abs(stage - 1) % STAGE_ELEMENTS.length] ?? 'Feu';
+  const weakness = ELEMENT_WEAKNESS[element];
+  return {
+    element,
+    weakness,
+    kanji: SKILLS[element]?.kanji ?? '炎',
+    weakKanji: SKILLS[weakness]?.kanji ?? '風',
+  };
+}
 export function evolutionPath(ninja: Ninja): { rarity: string; medals: number; level: number } | null {
   if (ninja.rarity === 'SR') return { rarity: 'SSR', medals: 12, level: 15 };
   if (ninja.rarity === 'SSR') return { rarity: 'UR', medals: 30, level: 30 };
   return null;
 }
-export type Achievement = { id: string; name: string; target: number; metric: 'wins' | 'stage' | 'summons' | 'upgrades' | 'campaign' | 'games' | 'ninjas'; gems: number };
+export const TRANSCENDENCE_MAX = 5;
+export const TRANSCENDENCE_ROMAN = ['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ'] as const;
+export function transcendenceCost(currentRank: number): { grades: number; medals: number; gold: number } {
+  const rank = Math.max(0, Math.min(TRANSCENDENCE_MAX - 1, currentRank));
+  return {
+    grades: 2 + rank,
+    medals: 6 + rank * 4,
+    gold: 4000 * (rank + 1),
+  };
+}
+export function getTranscendenceBonuses(ninja: Pick<Ninja, 'rarity' | 'transcendence'>): {
+  rank: number;
+  powerPct: number;
+  ultPct: number;
+  crest: string;
+} {
+  const rank =
+    ninja.rarity === 'UR'
+      ? Math.max(0, Math.min(TRANSCENDENCE_MAX, ninja.transcendence ?? 0))
+      : 0;
+  return {
+    rank,
+    powerPct: rank * 18,
+    ultPct: rank * 6,
+    crest: rank > 0 ? TRANSCENDENCE_ROMAN[rank - 1] ?? 'Ⅰ' : '',
+  };
+}
+export function canTranscendNinja(ninja: Ninja, medals: number, gold: number): boolean {
+  if (ninja.rarity !== 'UR') return false;
+  const rank = ninja.transcendence ?? 0;
+  if (rank >= TRANSCENDENCE_MAX) return false;
+  const cost = transcendenceCost(rank);
+  const hasMaterial = (ninja.grade ?? 0) >= cost.grades || medals >= cost.medals;
+  return hasMaterial && gold >= cost.gold;
+}
+export type Achievement = { id: string; name: string; target: number; metric: 'wins' | 'stage' | 'summons' | 'upgrades' | 'campaign' | 'games'; gems: number };
 export const ACHIEVEMENTS: Achievement[] = [
   { id: 'wins-10', name: 'Premier sang', target: 10, metric: 'wins', gems: 50 },
   { id: 'wins-100', name: 'Cent victoires', target: 100, metric: 'wins', gems: 150 },
@@ -124,12 +288,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'campaign-25', name: 'Le Shōgun d’Argile vaincu', target: 25, metric: 'campaign', gems: 400 },
   { id: 'campaign-30', name: 'La Matriarche des Cendres vaincue', target: 30, metric: 'campaign', gems: 500 },
   { id: 'games-10', name: 'Dix défis du dojo', target: 10, metric: 'games', gems: 80 },
-  { id: 'codex-4', name: 'Rassemblement Genin', target: 4, metric: 'ninjas', gems: 80 },
-  { id: 'codex-8', name: 'Section d’élite de Konoha', target: 8, metric: 'ninjas', gems: 150 },
-  { id: 'codex-16', name: 'Les 16 Légendes de l’Ombre', target: 16, metric: 'ninjas', gems: 500 },
 ];
 export function achievementProgress(s: GameState, a: Achievement): number {
-  if (a.metric === 'ninjas') return s.ninjas.length;
   if (a.metric === 'wins') return s.wins;
   if (a.metric === 'stage') return s.stage;
   if (a.metric === 'summons') return s.summons;
@@ -157,43 +317,70 @@ export type GameState = {
   lastLoginKey?: string;
   guildBosses?: number;
   guildBossKey?: string;
+  guild?: GuildProgress;
   hunts?: { spirits: string[]; rogues: string[] };
+  expeditions?: ActiveExpedition[];
+  prestige?: {
+    seals: number;
+    ascensions: number;
+    spentSeals?: number;
+    relics?: Partial<Record<RelicId, number>>;
+  };
   rpg: RpgState;
 };
+export function teamPowerBreakdown(s: GameState, marketPower = 0) {
+  const active = s.ninjas.slice(0, 4);
+  const rawTeamBase = active.reduce((sum, n) => sum + n.power, 0);
+  const teamBase = active.reduce((sum, n) => {
+    const tBonus = getNinjaTalentBonuses(n);
+    const trBonus = getTranscendenceBonuses(n);
+    return sum + Math.round(n.power * (1 + (tBonus.powerPct + trBonus.powerPct) / 100));
+  }, 0);
+  const transcendUltBonus = active.reduce((sum, n) => sum + getTranscendenceBonuses(n).ultPct, 0);
+  const talentPowerBonus = Math.max(0, teamBase - rawTeamBase);
+  const teamTalents = getTeamTalentBonuses(active);
+  const heroBase = playerPower(s.rpg);
+  const base = teamBase + heroBase + Math.max(0, marketPower);
+  const synergies = getTeamSynergies(active);
+  const synergyPct = synergies.reduce((sum, syn) => sum + syn.bonusPct, 0);
+  const guildPct = Math.round(guildPowerBonus(s.guild?.xp ?? 0) * 100);
+  const prestigePct = getPrestigeStats(s).powerBonusPct;
+  const total = Math.round(base * (1 + (synergyPct + guildPct + prestigePct) / 100));
+  return { teamBase, talentPowerBonus, teamTalents, transcendUltBonus, heroBase, base, synergies, synergyPct, guildPct, prestigePct, total };
+}
+export function effectiveTeamPower(s: GameState, marketPower = 0): number {
+  return teamPowerBreakdown(s, marketPower).total;
+}
 export function createGameState(): GameState {
-  return { ninjas: initialNinjas.map(n => ({ ...n })), gold: 12480, gems: 850, chakra: 0, stage: 1, health: enemyHealth(1), wins: 0, upgrades: 0, summons: 0, seconds: 0, idleGold: 240, idleChakra: 120, claimed: false, missionClaimed: false, profile: { codename: 'Shinobi', title: 'Genin prometteur', emblem: 'leaf', accent: 'gold' }, minigames: { reflexBest: 0, scrollScore: 0 }, campaign: { progress: 0 }, items: {}, pity: 0, achievements: [], loginStreak: 0, lastLoginKey: '', rpg: createRpgState() };
-}
-/** A ninja's power once its unlocked talents are applied. */
-export const ninjaPower = (n: Ninja): number => Math.round(n.power * (1 + getNinjaTalentBonuses(n).powerPct / 100));
-export interface CodexBonuses {
-  damagePct: number;
-  chakraRegenPct: number;
-  idleLootPct: number;
-  ultimatePct: number;
-}
-export function getCodexBonuses(count: number): CodexBonuses {
-  return {
-    damagePct: count >= 4 ? 0.05 : 0,
-    chakraRegenPct: count >= 8 ? 0.10 : 0,
-    idleLootPct: count >= 12 ? 0.15 : 0,
-    ultimatePct: count >= 16 ? 0.25 : 0,
-  };
-}
-/** Active team (first four) with talents, the hero and owned market equipment. */
-export function teamPower(s: GameState, marketPower = 0): number {
-  const base = s.ninjas.slice(0, 4).reduce((sum, n) => sum + ninjaPower(n), playerPower(s.rpg));
-  const codex = getCodexBonuses(s.ninjas.length);
-  return Math.round((base + Math.max(0, marketPower)) * (1 + codex.damagePct));
+  return { ninjas: initialNinjas.map(n => ({ ...n })), gold: 12480, gems: 850, chakra: 0, stage: 1, health: enemyHealth(1), wins: 0, upgrades: 0, summons: 0, seconds: 0, idleGold: 240, idleChakra: 120, claimed: false, missionClaimed: false, profile: { codename: 'Shinobi', title: 'Genin prometteur', emblem: 'leaf', accent: 'gold' }, minigames: { reflexBest: 0, scrollScore: 0 }, campaign: { progress: 0 }, items: {}, pity: 0, achievements: [], loginStreak: 0, lastLoginKey: '', guild: { xp: 0, weeklyBossWins: 0, weeklyClaims: [] }, rpg: createRpgState() };
 }
 export function resolveAttack(s: GameState, ultimate = false, marketPower = 0, mult = 1): GameState {
+  const power = effectiveTeamPower(s, marketPower);
   const talents = getTeamTalentBonuses(s.ninjas.slice(0, 4));
-  const codex = getCodexBonuses(s.ninjas.length);
-  const ultBonus = ultimate ? (1 + talents.ultimatePct / 100) * (1 + codex.ultimatePct) : 1;
-  const health = s.health - battleDamage(teamPower(s, marketPower), ultimate, mult * ultBonus);
-  return health <= 0 ? { ...s, stage: s.stage + 1, health: enemyHealth(s.stage + 1), gold: s.gold + Math.round(stageReward(s.stage) * (1 + talents.goldPct / 100)), chakra: s.chakra + 8 + talents.chakraOnWin, wins: s.wins + 1, rpg: { ...s.rpg, xp: s.rpg.xp + 40, dailyWins: s.rpg.dailyWins + 1 } } : { ...s, health };
+  const transcendUltPct = s.ninjas.slice(0, 4).reduce((sum, n) => sum + getTranscendenceBonuses(n).ultPct, 0);
+  const prestige = getPrestigeStats(s);
+  const ultMult = ultimate ? 1 + (talents.ultimatePct + prestige.ultimateBonusPct + transcendUltPct) / 100 : 1;
+  const health = s.health - battleDamage(power, ultimate, mult * ultMult);
+  if (health <= 0) {
+    const goldGain = Math.round(stageReward(s.stage) * (1 + talents.goldPct / 100) * prestige.goldMultiplier);
+    const chakraGain = 8 + talents.chakraOnWin + prestige.chakraOnWinBonus;
+    return {
+      ...s,
+      stage: s.stage + 1,
+      health: enemyHealth(s.stage + 1),
+      gold: s.gold + goldGain,
+      chakra: s.chakra + chakraGain,
+      wins: s.wins + 1,
+      rpg: { ...s.rpg, xp: s.rpg.xp + 40, dailyWins: s.rpg.dailyWins + 1 },
+    };
+  }
+  return { ...s, health };
 }
 export function claimLoot(s: GameState): GameState {
-  return { ...s, gold: s.gold + s.idleGold, chakra: s.chakra + s.idleChakra, idleGold: 0, idleChakra: 0, seconds: 0, claimed: true, rpg: { ...s.rpg, dailyLoot: true } };
+  const prestige = getPrestigeStats(s);
+  const goldGain = Math.round(s.idleGold * prestige.goldMultiplier * prestige.idleMultiplier);
+  const chakraGain = Math.round(s.idleChakra * prestige.idleMultiplier);
+  return { ...s, gold: s.gold + goldGain, chakra: s.chakra + chakraGain, idleGold: 0, idleChakra: 0, seconds: 0, claimed: true, rpg: { ...s.rpg, dailyLoot: true } };
 }
 export function recruitNinja(s: GameState, template: Ninja, id: number): GameState {
   if (s.gems < 150) return s;

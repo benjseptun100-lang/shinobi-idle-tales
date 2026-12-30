@@ -1,0 +1,210 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net — deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isEmblem(val) {
+      return val is string && (val == 'leaf' || val == 'flame' || val == 'moon');
+    }
+
+    function isAccent(val) {
+      return val is string && (val == 'gold' || val == 'cyan' || val == 'green');
+    }
+
+    // Blueprint validators
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'codename', 'title', 'emblem', 'accent', 'guildId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'codename', 'title', 'emblem', 'accent', 'guildId', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.codename is string && data.codename.size() >= 1 && data.codename.size() <= 24
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 40
+        && isEmblem(data.emblem)
+        && isAccent(data.accent)
+        && data.guildId is string && data.guildId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'providerIds', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'providerIds', 'updatedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.email is string && data.email.size() <= 254
+        && data.providerIds is list && data.providerIds.size() <= 10
+        && (data.providerIds.size() == 0 || data.providerIds[0] is string)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGameSave(data, userId) {
+      return data.keys().hasAll(['uid', 'version', 'savedAt', 'state', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'version', 'savedAt', 'state', 'updatedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.version is int && data.version == 1
+        && data.savedAt is int && data.savedAt >= 0
+        && data.state is map
+        && data.state.keys().hasAll(['ninjas', 'gold', 'gems', 'stage', 'health', 'wins'])
+        && data.state.ninjas is list && data.state.ninjas.size() >= 4 && data.state.ninjas.size() <= 200
+        && data.state.gold is number && data.state.gold >= 0
+        && data.state.gems is number && data.state.gems >= 0
+        && data.state.stage is int && data.state.stage >= 1
+        && data.state.health is number && data.state.health > 0
+        && data.state.wins is int && data.state.wins >= 0
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCloudGuild(data) {
+      return data.keys().hasAll(['ownerId', 'name', 'motto', 'emblem', 'visibility', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'name', 'motto', 'emblem', 'visibility', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 3 && data.name.size() <= 40
+        && data.motto is string && data.motto.size() >= 1 && data.motto.size() <= 140
+        && isEmblem(data.emblem)
+        && data.visibility is string && data.visibility == 'public'
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data, userId) {
+      return data.keys().hasAll(['uid', 'codename', 'title', 'emblem', 'level', 'power', 'wins', 'stage', 'visibility', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'codename', 'title', 'emblem', 'level', 'power', 'wins', 'stage', 'visibility', 'updatedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.codename is string && data.codename.size() >= 1 && data.codename.size() <= 24
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 40
+        && isEmblem(data.emblem)
+        && data.level is int && data.level >= 1 && data.level <= 9999
+        && data.power is int && data.power >= 0 && data.power <= 1000000000
+        && data.wins is int && data.wins >= 0 && data.wins <= 100000000
+        && data.stage is int && data.stage >= 1 && data.stage <= 1000000
+        && data.visibility is string && data.visibility == 'public'
+        && data.updatedAt is timestamp;
+    }
+
+    // /users/{userId} — Non-PII profile, owner-only
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['codename', 'title', 'emblem', 'accent', 'guildId', 'updatedAt']);
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId);
+
+      // /users/{userId}/private/info — Strictly isolated PII
+      match /private/{docId} {
+        allow get: if isValidId(userId) && docId == 'info' && isOwner(userId);
+        allow list: if false;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && docId == 'info'
+          && isValidUserPrivateInfo(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && docId == 'info'
+          && isValidUserPrivateInfo(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'providerIds', 'updatedAt']);
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && docId == 'info';
+      }
+
+      // /users/{userId}/saves/main — Native Map game save
+      match /saves/{saveId} {
+        allow get: if isValidId(userId) && saveId == 'main' && isOwner(userId);
+        allow list: if false;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && saveId == 'main'
+          && isValidGameSave(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && saveId == 'main'
+          && isValidGameSave(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['version', 'savedAt', 'state', 'updatedAt']);
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && saveId == 'main';
+      }
+    }
+
+    // /guilds/{guildId} — Shared public guilds
+    match /guilds/{guildId} {
+      allow get: if isSignedIn() && isValidId(guildId) && (resource == null || resource.data.visibility == 'public');
+      allow list: if isSignedIn() && existing().visibility == 'public';
+      allow create: if isVerified()
+        && isValidId(guildId)
+        && isValidCloudGuild(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(guildId)
+        && isValidCloudGuild(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'motto', 'emblem', 'updatedAt']);
+      allow delete: if isVerified() && isValidId(guildId) && existing().ownerId == request.auth.uid;
+    }
+
+    // /leaderboards/{userId} — Public non-PII rankings
+    match /leaderboards/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (resource == null || resource.data.visibility == 'public' || userId == request.auth.uid);
+      allow list: if isSignedIn() && existing().visibility == 'public';
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['codename', 'title', 'emblem', 'level', 'power', 'wins', 'stage', 'updatedAt']);
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId);
+    }
+  }
+}

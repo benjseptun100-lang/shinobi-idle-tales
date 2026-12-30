@@ -1,1 +1,0 @@
-ALTER TABLE public.guild_members ADD CONSTRAINT guild_members_one_guild_per_player UNIQUE (user_id);
