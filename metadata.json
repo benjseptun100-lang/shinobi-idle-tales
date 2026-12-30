@@ -1,0 +1,6 @@
+{
+  "name": "Shinobi Idle Chronicles",
+  "description": "Introduction cinématique interactive, forge d'illustrations haute résolution et stratège tactique pour Shinobi Idle Chronicles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

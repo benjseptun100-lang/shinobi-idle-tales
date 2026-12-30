@@ -1,0 +1,100 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil non sensible du joueur (sans e-mail ni PII).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "codename": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "emblem": { "type": "string", "enum": ["leaf", "flame", "moon"] },
+        "accent": { "type": "string", "enum": ["gold", "cyan", "green"] },
+        "guildId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "codename", "title", "emblem", "accent", "guildId", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Données personnelles isolées (PII), accessibles uniquement par le propriétaire.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "providerIds": { "type": "array", "description": "Fournisseurs d'authentification liés (max 10)." },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "providerIds", "updatedAt"]
+    },
+    "GameSaveDoc": {
+      "title": "GameSaveDoc",
+      "description": "Sauvegarde cloud du jeu Shinobi Idle Chronicles stockée en map native.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "version": { "type": "integer", "enum": [1] },
+        "savedAt": { "type": "integer" },
+        "state": { "type": "object", "description": "État complet du jeu validé côté client par Zod." },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "version", "savedAt", "state", "updatedAt"]
+    },
+    "CloudGuild": {
+      "title": "CloudGuild",
+      "description": "Guilde communautaire partagée (métadonnées publiques sans PII).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "motto": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "emblem": { "type": "string", "enum": ["leaf", "flame", "moon"] },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "motto", "emblem", "visibility", "createdAt", "updatedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Entrée publique du classement (sans e-mail ni PII).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "codename": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "emblem": { "type": "string", "enum": ["leaf", "flame", "moon"] },
+        "level": { "type": "integer" },
+        "power": { "type": "integer" },
+        "wins": { "type": "integer" },
+        "stage": { "type": "integer" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "codename", "title", "emblem", "level", "power", "wins", "stage", "visibility", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Profil principal du joueur, lecture/écriture strictement réservées au propriétaire vérifié."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Informations personnelles isolées (docId='info'), strictement réservées au propriétaire."
+    },
+    "/users/{userId}/saves/{saveId}": {
+      "schema": { "$ref": "#/entities/GameSaveDoc" },
+      "description": "Sauvegarde cloud du joueur (saveId='main'), strictement réservée au propriétaire vérifié."
+    },
+    "/guilds/{guildId}": {
+      "schema": { "$ref": "#/entities/CloudGuild" },
+      "description": "Guildes publiques partagées, visibles par les joueurs connectés et modifiables uniquement par leur créateur."
+    },
+    "/leaderboards/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Classement public sans PII, visible par les joueurs connectés et modifiable uniquement par son propriétaire vérifié."
+    }
+  }
+}

@@ -1,92 +1,308 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useServerFn } from '@tanstack/react-start';
-import { supabase } from '@/integrations/supabase/client';
-import { createGameState, type GameState } from '@/lib/game';
-import { parseSave, saveKey, type GameSave } from '@/lib/game-save';
-import { restoreIdle } from '@/lib/rpg';
-import { createActionRuntime, executeGameAction, initialActionResult, type ActionResult, type GameAction } from '@/lib/game-actions';
-import { gameAction } from '@/utils/game.functions';
-import { getPaymentEnvironment } from '@/lib/payments';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useAuth } from "@/src/components/auth-provider";
+import { loadCloudSave, syncUserDocuments } from "@/src/lib/cloud-sync";
+import { createGameState, type GameState } from "@/src/lib/game";
+import { chooseSave, parseSave, saveKey, type GameSave } from "@/src/lib/game-save";
+import { restoreIdle } from "@/src/lib/rpg";
+import {
+  createActionRuntime,
+  executeGameAction,
+  initialActionResult,
+  type ActionResult,
+  type GameAction,
+} from "@/src/lib/game-actions";
 
-function readGuest(): GameSave | null {
-  try { const text = localStorage.getItem(saveKey(null)); return text ? parseSave(JSON.parse(text)) : null; } catch { return null; }
+const CLOUD_SYNC_DEBOUNCE_MS = 45_000;
+const MY_GUILD_STORAGE_KEY = "shinobi-local-my-guild-v1";
+
+function readLocal(userId: string | null): GameSave | null {
+  try {
+    const text = localStorage.getItem(saveKey(userId));
+    return text ? parseSave(JSON.parse(text)) : null;
+  } catch {
+    return null;
+  }
 }
+
+function readGuildId(): string {
+  try {
+    return localStorage.getItem(MY_GUILD_STORAGE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
 export function useGameProgress() {
+  const { user, authReady } = useAuth();
   const [state, setState] = useState<GameState>(createGameState);
   const [ready, setReady] = useState(false);
-  const [userId, setUserId] = useState<string | null>(null);
-  const [status, setStatus] = useState('Chargement de la sauvegarde…');
+  const [status, setStatus] = useState("Chargement de la sauvegarde…");
   const [busy, setBusy] = useState(false);
   const [clock, setClock] = useState(() => createActionRuntime(0));
+
   const result = useRef<ActionResult>(initialActionResult(0));
-  const identity = useRef<string | null | undefined>(undefined);
-  const epoch = useRef(0);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const queued = useRef(0);
-  const invoke = useServerFn(gameAction);
+  const cloudDirtyRef = useRef(false);
+  const cloudTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cloudSyncingRef = useRef(false);
+  const loadedUidRef = useRef<string | null>(null);
+  const activeUidRef = useRef<string | null>(null);
 
-  const perform = useCallback(async (action: GameAction): Promise<ActionResult | null> => {
-    const id = identity.current;
-    if (id === undefined || queued.current >= 10) return null;
-    const generation = epoch.current;
-    queued.current++;
-    if (action.type !== 'sync') setBusy(true);
-    const requestId = crypto.randomUUID();
-    const work = queue.current.catch(() => {}).then(async () => {
-      if (epoch.current !== generation || identity.current !== id) return null;
+  activeUidRef.current = user?.uid ?? null;
+
+  const pushToCloud = useCallback(
+    async (force = false): Promise<boolean> => {
+      if (!user || !user.emailVerified) return false;
+      if (cloudSyncingRef.current) return false;
+      if (!force && !cloudDirtyRef.current) return false;
+
+      cloudSyncingRef.current = true;
+      cloudDirtyRef.current = false;
+      setStatus("Synchronisation cloud…");
       try {
-        let next: ActionResult;
-        if (id) {
-          const input = { data: { action, requestId, environment: getPaymentEnvironment() } };
-          try { next = await invoke(input); }
-          catch { next = await invoke(input); } // Same request ID: an ambiguous response never duplicates rewards.
-        } else {
-          next = executeGameAction(result.current.state, result.current.runtime, action, Date.now());
-          try { localStorage.setItem(saveKey(null), JSON.stringify({ version: 1, savedAt: next.serverNow, state: next.state })); } catch { /* Optional storage. */ }
-        }
-        if (epoch.current !== generation || identity.current !== id) return null;
-        result.current = next; setState(next.state); setClock(next.runtime); setReady(true);
-        setStatus(id ? 'Progression vérifiée dans le Cloud' : 'Sauvegarde sur cet appareil');
-        return next;
+        const snapshot: GameSave = {
+          version: 1,
+          savedAt: result.current.serverNow || Date.now(),
+          state: result.current.state,
+        };
+        await syncUserDocuments(user, snapshot, readGuildId());
+        setStatus(`Cloud synchronisé · ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`);
+        return true;
       } catch {
-        if (epoch.current === generation) setStatus(id ? 'Cloud indisponible · Actions connectées en attente' : 'Stockage de l’appareil indisponible');
-        return null;
+        cloudDirtyRef.current = true;
+        setStatus("Cloud indisponible · sauvegarde locale active");
+        return false;
+      } finally {
+        cloudSyncingRef.current = false;
       }
-    });
-    queue.current = work;
-    try { return await work; }
-    finally { queued.current--; if (queued.current === 0) setBusy(false); }
-  }, [invoke]);
+    },
+    [user]
+  );
+
+  const scheduleCloudSync = useCallback(() => {
+    if (!user || !user.emailVerified) return;
+    cloudDirtyRef.current = true;
+    if (cloudTimerRef.current) return;
+    cloudTimerRef.current = setTimeout(() => {
+      cloudTimerRef.current = null;
+      void pushToCloud(false);
+    }, CLOUD_SYNC_DEBOUNCE_MS);
+  }, [pushToCloud, user]);
 
   useEffect(() => {
-    let active = true;
-    const transition = (id: string | null) => {
-      if (!active || identity.current === id) return;
-      identity.current = id; epoch.current++; setUserId(id); setReady(false);
-      // Connected players never restore or import device/guest balances.
-      const guest = id ? null : readGuest();
-      const now = Date.now();
-      result.current = { state: guest ? restoreIdle(guest.state, guest.savedAt, now) : createGameState(), runtime: createActionRuntime(now), message: '', serverNow: now };
-      setState(result.current.state);
-      setClock(result.current.runtime);
-      setStatus(id ? 'Restauration de votre aventure…' : 'Sauvegarde sur cet appareil');
-      if (!id) setReady(true);
-      else void perform({ type: 'sync' });
+    return () => {
+      if (cloudTimerRef.current) {
+        clearTimeout(cloudTimerRef.current);
+        cloudTimerRef.current = null;
+      }
     };
-    void supabase.auth.getSession().then(({ data }) => transition(data.session?.user.id ?? null));
-    const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (['SIGNED_IN', 'SIGNED_OUT', 'INITIAL_SESSION'].includes(event)) transition(session?.user.id ?? null);
-    });
-    return () => { active = false; epoch.current++; identity.current = undefined; data.subscription.unsubscribe(); };
+  }, []);
+
+  const perform = useCallback(
+    async (action: GameAction): Promise<ActionResult | null> => {
+      if (queued.current >= 10) return null;
+      queued.current++;
+      if (action.type !== "sync") setBusy(true);
+
+      const work = queue.current
+        .catch(() => {})
+        .then(async () => {
+          try {
+            const next = executeGameAction(
+              result.current.state,
+              result.current.runtime,
+              action,
+              Date.now()
+            );
+            const storageKey = saveKey(activeUidRef.current);
+            try {
+              localStorage.setItem(
+                storageKey,
+                JSON.stringify({ version: 1, savedAt: next.serverNow, state: next.state })
+              );
+            } catch {
+              // Optional localStorage
+            }
+            result.current = next;
+            setState(next.state);
+            setClock(next.runtime);
+            setReady(true);
+            if (!activeUidRef.current) {
+              setStatus("Sauvegarde locale active");
+            }
+            if (action.type !== "sync") {
+              scheduleCloudSync();
+            }
+            return next;
+          } catch {
+            setStatus("Stockage de l’appareil indisponible");
+            return null;
+          }
+        });
+
+      queue.current = work;
+      try {
+        return (await work) as ActionResult | null;
+      } finally {
+        queued.current--;
+        if (queued.current === 0) setBusy(false);
+      }
+    },
+    [scheduleCloudSync]
+  );
+
+  // Initial local load
+  useEffect(() => {
+    const guest = readLocal(null);
+    const now = Date.now();
+    result.current = {
+      state: guest ? restoreIdle(guest.state, guest.savedAt, now) : createGameState(),
+      runtime: createActionRuntime(now),
+      message: "",
+      serverNow: now,
+    };
+    setState(result.current.state);
+    setClock(result.current.runtime);
+    setStatus("Sauvegarde locale active");
+    setReady(true);
+  }, []);
+
+  // Cloud load & merge once per authenticated verified user
+  useEffect(() => {
+    if (!authReady) return;
+    if (!user) {
+      loadedUidRef.current = null;
+      setStatus("Sauvegarde locale active");
+      return;
+    }
+    if (!user.emailVerified) {
+      setStatus("Vérifiez votre e-mail pour activer le cloud");
+      return;
+    }
+    if (loadedUidRef.current === user.uid) return;
+    loadedUidRef.current = user.uid;
+
+    let cancelled = false;
+    (async () => {
+      setStatus("Chargement de la sauvegarde cloud…");
+      const now = Date.now();
+      const localSave = readLocal(user.uid) ?? readLocal(null);
+      let cloudSave: GameSave | null = null;
+      try {
+        cloudSave = await loadCloudSave(user.uid);
+      } catch {
+        if (!cancelled) setStatus("Cloud indisponible · sauvegarde locale active");
+        return;
+      }
+      if (cancelled) return;
+
+      const best = chooseSave(localSave, cloudSave);
+      if (best) {
+        const restoredState = restoreIdle(best.state, Math.min(best.savedAt, now), now);
+        const nextRuntime = createActionRuntime(now);
+        result.current = {
+          state: restoredState,
+          runtime: nextRuntime,
+          message: "",
+          serverNow: now,
+        };
+        try {
+          localStorage.setItem(
+            saveKey(user.uid),
+            JSON.stringify({ version: 1, savedAt: now, state: restoredState })
+          );
+        } catch {
+          // Optional
+        }
+        setState(restoredState);
+        setClock(nextRuntime);
+      }
+
+      if (!cloudSave || (localSave && localSave.savedAt > cloudSave.savedAt)) {
+        cloudDirtyRef.current = true;
+        await pushToCloud(true);
+      } else {
+        setStatus("Cloud connecté et à jour");
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authReady, pushToCloud, user]);
+
+  const sync = useCallback(async () => {
+    await perform({ type: "sync" });
   }, [perform]);
 
-  const sync = useCallback(async () => { await perform({ type: 'sync' }); }, [perform]);
+  const syncCloudNow = useCallback(async () => {
+    await perform({ type: "sync" });
+    return await pushToCloud(true);
+  }, [perform, pushToCloud]);
+
   useEffect(() => {
-    const timer = setInterval(() => { if (!queued.current && document.visibilityState !== 'hidden') void sync(); }, userId ? 3000 : 1000);
-    const flush = () => { if (document.visibilityState === 'hidden' && !queued.current) void sync(); };
-    document.addEventListener('visibilitychange', flush);
-    window.addEventListener('pagehide', flush);
-    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', flush); window.removeEventListener('pagehide', flush); };
-  }, [sync, userId]);
-  return { state, runtime: clock, act: perform, ready, busy, userId, status, sync };
+    const timer = setInterval(() => {
+      if (!queued.current && document.visibilityState !== "hidden") {
+        void sync();
+      }
+    }, 1000);
+    const flush = () => {
+      if (document.visibilityState === "hidden" && !queued.current) {
+        void sync();
+        if (cloudDirtyRef.current) {
+          void pushToCloud(false);
+        }
+      }
+    };
+    document.addEventListener("visibilitychange", flush);
+    window.addEventListener("pagehide", flush);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", flush);
+      window.removeEventListener("pagehide", flush);
+    };
+  }, [pushToCloud, sync]);
+
+  const importSave = useCallback(
+    (save: GameSave) => {
+      const now = Date.now();
+      const restoredState = restoreIdle(save.state, Math.min(save.savedAt, now), now);
+      const nextRuntime = createActionRuntime(now);
+      const next: ActionResult = {
+        state: restoredState,
+        runtime: nextRuntime,
+        message: "Sauvegarde importée avec succès !",
+        serverNow: now,
+      };
+      try {
+        localStorage.setItem(
+          saveKey(activeUidRef.current),
+          JSON.stringify({ version: 1, savedAt: now, state: restoredState })
+        );
+      } catch {
+        // Optional localStorage
+      }
+      result.current = next;
+      setState(restoredState);
+      setClock(nextRuntime);
+      setStatus("Sauvegarde importée");
+      setReady(true);
+      scheduleCloudSync();
+    },
+    [scheduleCloudSync]
+  );
+
+  return {
+    state,
+    runtime: clock,
+    act: perform,
+    ready,
+    busy,
+    userId: user?.uid ?? null,
+    status,
+    sync,
+    syncCloudNow,
+    importSave,
+  };
 }
