@@ -14,7 +14,7 @@ RPG idle tactique shinobi développé avec **React 19**, **Vite**, **Tailwind CS
 ## Démarrage local
 
 ```bash
-npm install
+npm cinstall
 npm run dev
 ```
 
