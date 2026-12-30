@@ -2,7 +2,7 @@
   "meta": {
     "name": "Shinobi Idle Tales",
     "package": "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "framework": "react",
     "css_framework": "tailwind",
     "starter_template": "custom_design_system_tailwind",
@@ -16,6 +16,8 @@
       ".github/copilot-instructions.md": "8912cbcd165c04a781a44ccf1d63054b",
       ".github/workflows/ci.yml": "cda852e62300b2a4ba8cad9d378dff94",
       ".gitignore": "1b7e2e424a327eaee3dfbe3fe907118e",
+      ".lovable/meta.yaml": "954a981e8847ec1692669dbb04ae9ae9",
+      ".lovable/sources.yaml": "214973b35ac1bef60efef96de630e4f8",
       "README.md": "5e7c1e4990afc25b098f68d1c0a8c343",
       "favicon.ico": "1af402480b919fa3b5b6509dec89762d",
       "firebase-applet-config.json": "4d34e557cf8bac5824143898277ddaca",
