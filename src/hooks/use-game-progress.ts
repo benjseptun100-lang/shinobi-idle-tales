@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/src/components/auth-provider";
 import { loadCloudSave, syncUserDocuments } from "@/src/lib/cloud-sync";
 import { createGameState, type GameState } from "@/src/lib/game";
-import { chooseSave, parseSave, saveKey, type GameSave } from "@/src/lib/game-save";
+import { chooseAccountSave, parseSave, saveKey, type GameSave } from "@/src/lib/game-save";
 import { restoreIdle } from "@/src/lib/rpg";
 import {
   createActionRuntime,
@@ -39,6 +39,7 @@ export function useGameProgress() {
   const [status, setStatus] = useState("Chargement de la sauvegarde…");
   const [busy, setBusy] = useState(false);
   const [clock, setClock] = useState(() => createActionRuntime(0));
+  const [cloudLoadAttempt, setCloudLoadAttempt] = useState(0);
 
   const result = useRef<ActionResult>(initialActionResult(0));
   const queue = useRef<Promise<unknown>>(Promise.resolve());
@@ -48,12 +49,15 @@ export function useGameProgress() {
   const cloudSyncingRef = useRef(false);
   const loadedUidRef = useRef<string | null>(null);
   const activeUidRef = useRef<string | null>(null);
+  const hydratedUidRef = useRef<string | null | undefined>(undefined);
 
-  activeUidRef.current = user?.uid ?? null;
+  // Unverified accounts keep playing as guests; no account save is written yet.
+  activeUidRef.current = user?.emailVerified ? user.uid : null;
 
   const pushToCloud = useCallback(
     async (force = false): Promise<boolean> => {
       if (!user || !user.emailVerified) return false;
+      if (hydratedUidRef.current !== user.uid || activeUidRef.current !== user.uid) return false;
       if (cloudSyncingRef.current) return false;
       if (!force && !cloudDirtyRef.current) return false;
 
@@ -101,6 +105,8 @@ export function useGameProgress() {
 
   const perform = useCallback(
     async (action: GameAction): Promise<ActionResult | null> => {
+      const actionUid = activeUidRef.current;
+      if (hydratedUidRef.current !== actionUid) return null;
       if (queued.current >= 10) return null;
       queued.current++;
       if (action.type !== "sync") setBusy(true);
@@ -108,6 +114,7 @@ export function useGameProgress() {
       const work = queue.current
         .catch(() => {})
         .then(async () => {
+          if (activeUidRef.current !== actionUid || hydratedUidRef.current !== actionUid) return null;
           try {
             const next = executeGameAction(
               result.current.state,
@@ -115,7 +122,7 @@ export function useGameProgress() {
               action,
               Date.now()
             );
-            const storageKey = saveKey(activeUidRef.current);
+            const storageKey = saveKey(actionUid);
             try {
               localStorage.setItem(
                 storageKey,
@@ -171,33 +178,47 @@ export function useGameProgress() {
   // Cloud load & merge once per authenticated verified user
   useEffect(() => {
     if (!authReady) return;
-    if (!user) {
-      loadedUidRef.current = null;
-      setStatus("Sauvegarde locale active");
-      return;
+    if (cloudTimerRef.current) {
+      clearTimeout(cloudTimerRef.current);
+      cloudTimerRef.current = null;
     }
-    if (!user.emailVerified) {
-      setStatus("Vérifiez votre e-mail pour activer le cloud");
+    if (!user || !user.emailVerified) {
+      loadedUidRef.current = null;
+      cloudDirtyRef.current = false;
+      const guest = readLocal(null);
+      const now = Date.now();
+      result.current = {
+        state: guest ? restoreIdle(guest.state, guest.savedAt, now) : createGameState(),
+        runtime: createActionRuntime(now), message: "", serverNow: now,
+      };
+      hydratedUidRef.current = null;
+      setState(result.current.state);
+      setClock(result.current.runtime);
+      setReady(true);
+      setStatus(user ? "Sauvegarde locale active · vérifiez votre e-mail pour activer le cloud" : "Sauvegarde locale active");
       return;
     }
     if (loadedUidRef.current === user.uid) return;
-    loadedUidRef.current = user.uid;
+    hydratedUidRef.current = undefined;
+    cloudDirtyRef.current = false;
+    setReady(false);
 
     let cancelled = false;
     (async () => {
       setStatus("Chargement de la sauvegarde cloud…");
       const now = Date.now();
-      const localSave = readLocal(user.uid) ?? readLocal(null);
+      const localSave = readLocal(user.uid);
+      const guestSave = readLocal(null);
       let cloudSave: GameSave | null = null;
       try {
         cloudSave = await loadCloudSave(user.uid);
       } catch {
-        if (!cancelled) setStatus("Cloud indisponible · sauvegarde locale active");
+        if (!cancelled) setStatus("Chargement du compte impossible · reconnectez-vous au réseau ou relancez la synchronisation");
         return;
       }
       if (cancelled) return;
 
-      const best = chooseSave(localSave, cloudSave);
+      const best = chooseAccountSave(localSave, guestSave, cloudSave);
       if (best) {
         const restoredState = restoreIdle(best.state, Math.min(best.savedAt, now), now);
         const nextRuntime = createActionRuntime(now);
@@ -217,7 +238,14 @@ export function useGameProgress() {
         }
         setState(restoredState);
         setClock(nextRuntime);
+      } else {
+        result.current = { state: createGameState(), runtime: createActionRuntime(now), message: "", serverNow: now };
+        setState(result.current.state);
+        setClock(result.current.runtime);
       }
+      hydratedUidRef.current = user.uid;
+      loadedUidRef.current = user.uid;
+      setReady(true);
 
       if (!cloudSave || (localSave && localSave.savedAt > cloudSave.savedAt)) {
         cloudDirtyRef.current = true;
@@ -230,16 +258,26 @@ export function useGameProgress() {
     return () => {
       cancelled = true;
     };
-  }, [authReady, pushToCloud, user]);
+  }, [authReady, cloudLoadAttempt, pushToCloud, user]);
+
+  useEffect(() => {
+    const retry = () => setCloudLoadAttempt(attempt => attempt + 1);
+    window.addEventListener("online", retry);
+    return () => window.removeEventListener("online", retry);
+  }, []);
 
   const sync = useCallback(async () => {
     await perform({ type: "sync" });
   }, [perform]);
 
   const syncCloudNow = useCallback(async () => {
+    if (user?.emailVerified && hydratedUidRef.current !== user.uid) {
+      setCloudLoadAttempt(attempt => attempt + 1);
+      return false;
+    }
     await perform({ type: "sync" });
     return await pushToCloud(true);
-  }, [perform, pushToCloud]);
+  }, [perform, pushToCloud, user]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -266,6 +304,7 @@ export function useGameProgress() {
 
   const importSave = useCallback(
     (save: GameSave) => {
+      if (hydratedUidRef.current !== activeUidRef.current) return;
       const now = Date.now();
       const restoredState = restoreIdle(save.state, Math.min(save.savedAt, now), now);
       const nextRuntime = createActionRuntime(now);
@@ -297,7 +336,7 @@ export function useGameProgress() {
     state,
     runtime: clock,
     act: perform,
-    ready,
+    ready: ready && authReady && hydratedUidRef.current === activeUidRef.current,
     busy,
     userId: user?.uid ?? null,
     status,

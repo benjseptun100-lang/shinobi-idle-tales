@@ -18,7 +18,8 @@ const ninjaSchema = z.object({
   rarity: z.string(),
   level: counter.min(1),
   power: counter,
-  portrait: counter.max(11),
+  // Portraits 12–15 were recruitable in earlier releases. Keep owned heroes intact.
+  portrait: counter.max(15),
   grade: counter.optional(),
   transcendence: counter.max(5).optional(),
   talents: talentsSchema.optional(),
@@ -118,5 +119,9 @@ export function chooseSave(local: GameSave | null, cloud: GameSave | null): Game
   if (!local) return cloud;
   if (!cloud) return local;
   return local.savedAt > cloud.savedAt ? local : cloud;
+}
+/** Guest progress belongs to the device, not to an existing account. */
+export function chooseAccountSave(account: GameSave | null, guest: GameSave | null, cloud: GameSave | null): GameSave | null {
+  return chooseSave(account, cloud) ?? guest;
 }
 export const saveKey = (userId: string | null) => `shinobi-progress-v1:${userId ?? 'guest'}`;

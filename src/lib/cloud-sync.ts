@@ -66,11 +66,14 @@ export async function loadCloudSave(uid: string): Promise<GameSave | null> {
     const snap = await getDoc(doc(db, 'users', uid, 'saves', 'main'));
     if (!snap.exists()) return null;
     const data = snap.data();
-    return parseSave({
+    const save = parseSave({
       version: data.version,
       savedAt: data.savedAt,
       state: data.state,
     });
+    // An unreadable document is not an empty account: never replace it with a starter save.
+    if (!save) throw new Error('Sauvegarde cloud incompatible ; aucune écriture effectuée.');
+    return save;
   } catch (error) {
     handleFirestoreError(error, OperationType.GET, path);
   }
