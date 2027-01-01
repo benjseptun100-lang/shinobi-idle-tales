@@ -91,6 +91,12 @@ import { ClanSealBadge } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-
 import { ClickImpact } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
 ```
 
+### Constants
+
+```ts
+import { Constants } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
+```
+
 ### Dialog
 
 ```ts
