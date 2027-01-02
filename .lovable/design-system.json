@@ -2,7 +2,7 @@
   "meta": {
     "name": "Shinobi Idle Tales",
     "package": "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "framework": "react",
     "css_framework": "tailwind",
     "starter_template": "custom_design_system_tailwind",
@@ -11,12 +11,14 @@
     ],
     "source_type": "local",
     "source_manifest": {
-      "#enrichment": "a983ca08c170e62e727287557a91cf7109394859884279c73100993599f9d830",
+      "#enrichment": "a57534f42415859c5219afd572f9151a5a415c4f6539e50f5cd96869c7f2ff22",
       ".gitattributes": "90b1cdf685a143e88afe3aa9970d7a7a",
       ".github/copilot-instructions.md": "8912cbcd165c04a781a44ccf1d63054b",
       ".github/workflows/ci.yml": "cda852e62300b2a4ba8cad9d378dff94",
       ".gitignore": "1b7e2e424a327eaee3dfbe3fe907118e",
       ".lovable/meta.yaml": "954a981e8847ec1692669dbb04ae9ae9",
+      ".lovable/migrate-external-project/ledger.json": "40fe6510d707bbd1fb3a69640295d765",
+      ".lovable/north-star/north-star.md": "917bc6b2707ee8c5b0dae91fdae5fbdf",
       ".lovable/sources.yaml": "214973b35ac1bef60efef96de630e4f8",
       "AGENTS.md": "aecfed9257afde7557187477b0596030",
       "README.md": "5e7c1e4990afc25b098f68d1c0a8c343",
@@ -29,28 +31,76 @@
       "firestore.rules": "8b6b2171eafeff2e3ad9edb377ebc6f1",
       "index.html": "bcb45326c4a384f279cbae638661fb45",
       "metadata.json": "7934889de7f4058c797c1aa228dc8dab",
-      "package.json": "fc93564df42df036c621cb5a1519dffd",
+      "package.json": "1f7e0d4a3015324be0ef0e94897258ad",
       "public/assets/aistudio/1FD3EC9C-5F46-4C2E-9F30-EA2BCDCFE75C_03b018f8.png": "7b9dd5ac980ae862edc345b5631fd0b6",
       "public/favicon.ico": "1af402480b919fa3b5b6509dec89762d",
       "public/favicon.svg": "116bdc21b459132253b2ac87b4d579f6",
       "public/robots.txt": "3439e218cee8ee3fca77db0f37f09bc8",
       "public/sitemap.xml": "4b02121313ff1574c644f8725f533ba3",
-      "roadmap.md": "430ad538a372688e23be0f11f86928dd",
+      "roadmap.md": "7d868f754015d7ee93bd17b80a82878a",
       "security_spec.md": "2f04fd756a1c8f8dcff59f64abb0a87b",
-      "src/App.tsx": "a049a64cffd9e525057c3b5825ad7bc8",
+      "src/App.tsx": "31a2c0634544c8bcc965ed50626d242e",
       "src/assets/forest-battle-refined.png": "9cdbc906cbae8bff646e214c7d75909d",
       "src/assets/forest-battle.jpg": "6d451de552a0ff1e01608560b2d06d3f",
+      "src/assets/images/alchemy_banner_1798919350693.jpg.asset.json": "4025021fe2f9c23a7578157bad268df0",
+      "src/assets/images/arena_frozen_peak_1798824888785.jpg.asset.json": "10af5e7a62849be27445e01237e3a1e2",
       "src/assets/images/arena_moonlit_bridge_1798252152636.jpg": "e26b85325f0d64b196bdb8f325f3ba8e",
+      "src/assets/images/arena_sky_citadel_1798919352255.jpg.asset.json": "081d6de893e58614d61cc00d4793ee51",
+      "src/assets/images/arena_volcanic_shrine_1798824888171.jpg.asset.json": "74edadedbb0a78b1f248ba71608de750",
+      "src/assets/images/armory_banner_1798918912887.jpg.asset.json": "3bb66e8322ce42cdc45facb744f4f994",
+      "src/assets/images/artifacts_codex_banner_1798922276547.jpg.asset.json": "64b246db94cd9181c3eee7a8afc8e339",
       "src/assets/images/battle_arena_twilight_1798250658506.jpg": "2daa711aab695fdfa1f9bc9200fb0019",
+      "src/assets/images/bench_camp_banner_1798922454441.jpg.asset.json": "962af4bb37a29cd279ef8c0a9d9087dd",
+      "src/assets/images/bestiary_banner_1798919351970.jpg.asset.json": "9c40bc8c6bd2a8dac560220b275f4aeb",
+      "src/assets/images/boss_crimson_kitsune_1798919352978.jpg.asset.json": "e5dd1b67cb072a9ae4af655da53ec523",
+      "src/assets/images/boss_susanoo_warlord_1798919352312.jpg.asset.json": "e52dd3866af7b79bd098a8cd27c3e64f",
+      "src/assets/images/chronicles_banner_1798921828650.jpg.asset.json": "ca43c700b9e05faebf41262491df6a14",
+      "src/assets/images/dojo_duel_banner_1798921829706.jpg.asset.json": "e26e4518750703d0a478834edc63e11f",
+      "src/assets/images/enemy_boss_1798824731282.jpg.asset.json": "0b259cf4000ec5efd3fe2a1fed5689b4",
+      "src/assets/images/enemy_golden_1798824733427.jpg.asset.json": "6f86176ea422bc55b1f36977f0b5e7a2",
+      "src/assets/images/enemy_renegade_1798824732900.jpg.asset.json": "5f0de95d99a26ecc93689cf6c31a7c99",
+      "src/assets/images/enemy_shadow_1798824733757.jpg.asset.json": "d122157e0603ea333241d1cc6e2fbff1",
+      "src/assets/images/eq_artifact_relic_1798919368677.jpg.asset.json": "87b8536a131e9402636a1bba25bc2eed",
+      "src/assets/images/eq_artifact_scroll_1798919368391.jpg.asset.json": "696e3541e008bea5a7ec61e2521ef3f7",
+      "src/assets/images/eq_weapon_blade_1798919367881.jpg.asset.json": "ac8f29526f5611c1ae025cc3531d963e",
+      "src/assets/images/eq_weapon_kunai_1798919367184.jpg.asset.json": "9005bc2f11c80742ea9087e90c7c15fb",
+      "src/assets/images/expeditions_banner_1798921468212.jpg.asset.json": "8d651ba7acce55f7863aacff5d55503b",
+      "src/assets/images/five_shadows_banner_1798921828321.jpg.asset.json": "094dbfc67ecd8ae6a98c6c13756251ba",
+      "src/assets/images/greenhouse_banner_1798919351220.jpg.asset.json": "2f8e77d40c43c04c963524e17cbbd921",
+      "src/assets/images/guild_hall_banner_1798919742990.jpg.asset.json": "e0a4747aaa1436cc5b63e2c0e8489621",
       "src/assets/images/intro_hero_horizon_1798250657497.jpg": "fe66314317d72a3f1c4d1e398ad84775",
       "src/assets/images/intro_torii_sanctuary_1798250656871.jpg": "96ea17f047ded965ba8e0ea9dacc0e30",
+      "src/assets/images/mastery_talents_banner_1798921829308.jpg.asset.json": "134bebcd4f474f7bdd4902130db9848a",
+      "src/assets/images/ninja_deidara_1798922454436.jpg.asset.json": "18414b53a68602a0200519eca97f0a12",
+      "src/assets/images/ninja_guy_1798922454980.jpg.asset.json": "b08c399a4e191e9692e04e6f295bfd10",
+      "src/assets/images/ninja_hashirama_1798919366339.jpg.asset.json": "79cae86b1301555b9da530e07316f1f2",
+      "src/assets/images/ninja_jiraiya_1798918895585.jpg.asset.json": "848d82246e70b01b76a2c8f8e2279697",
+      "src/assets/images/ninja_kisame_1798922454241.jpg.asset.json": "274bc8600d0f84f712a1505c2e45846b",
+      "src/assets/images/ninja_madara_1798918912050.jpg.asset.json": "bf94c430c91ff5ff1cc5c15135357c39",
+      "src/assets/images/ninja_minato_1798918897353.jpg.asset.json": "0a3d1d8c1152857cbdea43b0ac5879d5",
+      "src/assets/images/ninja_obito_1798919366682.jpg.asset.json": "0ea0590b9cebaa97d6a20b386cdd27d4",
+      "src/assets/images/ninja_orochimaru_1798922031562.jpg.asset.json": "2e81fcf0eff0de2c7c7363fafc309c49",
+      "src/assets/images/ninja_pain_1798922029698.jpg.asset.json": "5cfe39aa1dc3a0cc31d69130c619d151",
+      "src/assets/images/ninja_shikamaru_1798922031905.jpg.asset.json": "2a6797fa731540ee09e41902340323c1",
+      "src/assets/images/ninja_tsunade_1798918896776.jpg.asset.json": "6424e9d6a5abdaac9c8c8ad3118cfbc4",
       "src/assets/images/portrait_iyori_1798248702192.jpg": "7d11861031f4186199f010f87790d102",
       "src/assets/images/portrait_jafu_1798248702167.jpg": "ab9df6bfd9f2f1119d29542a1ffbfbb1",
       "src/assets/images/portrait_kagaribi_1798248699767.jpg": "ac0743d4c23376c2c0bfeccde589906a",
       "src/assets/images/portrait_shiden_1798248702832.jpg": "f30ae404554424b625e7a5b1303c16f0",
+      "src/assets/images/prestige_banner_1798921468001.jpg.asset.json": "17505f570b8cc1ca798fdd20b7cce89e",
+      "src/assets/images/pvp_arena_banner_1798922029791.jpg.asset.json": "3da5597319452536c586212a2c6dad7f",
+      "src/assets/images/recycler_forge_banner_1798922454969.jpg.asset.json": "ac6f01cb124cbd33722372bb3b3a139f",
+      "src/assets/images/rhythm_seals_banner_1798922454539.jpg.asset.json": "6d9529ee57453819a5e309eecfdb97fb",
+      "src/assets/images/season_market_banner_1798921469835.jpg.asset.json": "5a612e249fbd2ce5256b715df0c60308",
+      "src/assets/images/shadow_tower_banner_1798921468451.jpg.asset.json": "248fc143a7709b64c8618c741140fbaf",
       "src/assets/images/shrine_azure_storm_1798252152200.jpg": "c9e3312a93134e2bc5e4eb1982154518",
       "src/assets/images/shrine_crimson_gate_1798252152446.jpg": "e2f70bd9174464e7e3e25cdc2f8d0531",
       "src/assets/images/shrine_jade_temple_1798252153116.jpg": "ce264222d0b836769d7eee04094de496",
+      "src/assets/images/shrine_legend_gate_1798918914124.jpg.asset.json": "3d9f6862a054358a5d821c815cbba267",
+      "src/assets/images/survival_arena_banner_1798921468038.jpg.asset.json": "71dc5b1b79a7ceb9988658f43c25c44a",
+      "src/assets/images/village_doctrines_banner_1798922276326.jpg.asset.json": "8fb90c96d454acdbf7fe07c28e82cf6a",
+      "src/assets/images/weekly_raid_banner_1798921466898.jpg.asset.json": "d44a9eb770b1ac16ed3bc6192031397d",
+      "src/assets/imported/image_197ef69d.png.asset.json": "1774d97f023c3214b9c964a5470ff2ad",
       "src/assets/ninja-roster-refined.png": "23c8007bd97ccef09c9257a70d3d3d85",
       "src/assets/ninja-roster.jpg": "972515ea89d04062d7588ec10ac67677",
       "src/assets/portrait-gaara.jpg": "da6cc691e29053c2addaca3203ec9199",
@@ -62,94 +112,135 @@
       "src/assets/portrait-sakura.jpg": "1933a4a575e390ad06d4f0c952eb7838",
       "src/assets/portrait-sasuke.jpg": "643e067efe91d8413abc0889f87c8b57",
       "src/assets/shinobi-village-map.jpg": "e1d5cb4d99d8a646ace0858ec6cc754b",
-      "src/components/CinematicIntro.tsx": "d3bebb57778593ff8501289988c3ce17",
+      "src/components/CinematicIntro.tsx": "2a6bcdc6ba119ba8799f34e209e2e3cb",
       "src/components/KineticTitle.tsx": "fbc7d7f3d01810919300c0ea4a81b899",
       "src/components/SakuraCanvas.tsx": "87169b80298cd40449ae297390711178",
       "src/components/ShinobiLogoMark.tsx": "f2a6441ae2db153008e7abf2d824dc04",
+      "src/components/active-bonuses-modal.tsx": "6d6989a9fb4070c172f1cffe31f37d74",
+      "src/components/alchemy-panel.tsx": "9fe8dabaff2b6c99a7d9e490b1b25aeb",
       "src/components/ambient-atmosphere.tsx": "ebbcb6a568ff4c3530e66041265bb015",
-      "src/components/auth-dialog.tsx": "2f350188db9b0fc3226729b113af504a",
-      "src/components/auth-provider.tsx": "f511f42f759561c907f399f163378b9c",
-      "src/components/bag-panel.tsx": "d6dc26500b1ce09c9c92f5c1b0e14625",
-      "src/components/bonds-panel.tsx": "341f0c0ddade8bd4ea08f975683c74b2",
-      "src/components/campaign-battle.tsx": "d0ccaaa224c88f96515add61014ff044",
+      "src/components/artifact-codex-panel.tsx": "2c50faf3368263236ab7c5f5561796b5",
+      "src/components/auth-dialog.tsx": "85c84847554d2757c4cc698f1dbf8e77",
+      "src/components/auth-provider.tsx": "1d513bfae4136ad7b860f51c7e5155f7",
+      "src/components/bag-panel.tsx": "e2bbe9ef1497dbbac4298c25593b108a",
+      "src/components/bench-training-panel.tsx": "a3137c2372c02ea12e459df7fbc9aff9",
+      "src/components/bestiary-panel.tsx": "0e082f392f0741a7c7bd0fcd6b746d63",
+      "src/components/bonds-panel.tsx": "72788eb9c01a61ee9954ccb57cb80ed5",
+      "src/components/campaign-battle.tsx": "e89cfa4cdf9c12f38ac039acb44cd969",
       "src/components/chakra-particle-canvas.tsx": "42120b2e9b331c426ba3085ef030352d",
-      "src/components/combat-effects.tsx": "a807cf0900687b15d8d65cf1318fde5f",
-      "src/components/dojo-duel.tsx": "80f71b284f8f0ae8931f107f36ab6b1f",
-      "src/components/elemental-mastery-panel.tsx": "e8281d7362ea7ae697823e81a8b3b1bf",
+      "src/components/chapter-curtain.tsx": "7f3fff8bcf2d67f5df1faecd3df51a3f",
+      "src/components/chest-reward-overlay.tsx": "94e1dcca00e64c3dc9ac1ba403e2d855",
+      "src/components/combat-effects.tsx": "bd4cd6c458a9c4fb99da56b92a5129af",
+      "src/components/dojo-duel.tsx": "d877839cf4c2bb638b3b9173038f855a",
+      "src/components/elemental-mastery-panel.tsx": "9535794876fc4544647d959f90d0bbe2",
       "src/components/error-boundary.tsx": "15bb86745472c71753c6c2f75a52a428",
-      "src/components/expeditions-panel.tsx": "f02680cb9a10bf0cfe81aac1e07f620f",
-      "src/components/extra-minigames.tsx": "82aac62fbee4f1e024ec247497ae0f21",
-      "src/components/forge-panel.tsx": "e628d5274d65d8eaca7866def3c7fa2e",
+      "src/components/expeditions-panel.tsx": "4c34f9ae3a589d503e4947b2e7196f60",
+      "src/components/extra-minigames.tsx": "e0b7658bf1e4292dccce28a92dd07381",
+      "src/components/five-shadows-panel.tsx": "f0bffb4753dfa60fb0d5740372a961d8",
+      "src/components/forge-panel.tsx": "71489de3d941f7717ceb973b459cbaac",
       "src/components/formations-bar.tsx": "649bb4fffe07dce9f220eb90970ed933",
+      "src/components/greenhouse-panel.tsx": "bc2a321471fe18c8257152fe46b7aa34",
+      "src/components/hero-roster-filter.tsx": "f3aefc82c0cc5e68a88f85203b992b88",
+      "src/components/honor-titles-panel.tsx": "04dfecf061b4b2153f9424b021fcf7b6",
       "src/components/income-simulator-card.tsx": "0584c73be7c269bcd52d76c574551a8f",
-      "src/components/login-calendar-panel.tsx": "39c984671c610d4f711ba874821db569",
-      "src/components/merchant-panel.tsx": "eb51547162b2744417c3fcc96cc1fe90",
+      "src/components/live-income-ticker.tsx": "27f95663ee50d488bc1ee513987d98d2",
+      "src/components/login-calendar-panel.tsx": "84204d8fda9b2886f563b33fb4f0fcbb",
+      "src/components/merchant-panel.tsx": "5f528ab2aa90d45a56a965e8a993f841",
       "src/components/ninja-compare-modal.tsx": "2c5ca69e55a78d299e2972b6d0bae598",
-      "src/components/ninja-hub.tsx": "aff74244358825fa5471394928fb2d84",
-      "src/components/ninja-portrait.tsx": "6ff4e89f0c67c4aca301ba397c9c90cb",
-      "src/components/offline-report-modal.tsx": "a669d7349e3c8666f522cc0526ca8673",
+      "src/components/ninja-hub.tsx": "e019bd140de41b89822a485e41ef1af9",
+      "src/components/ninja-portrait.tsx": "bc6d663a40a1c95cb7a6098d96e20d5c",
+      "src/components/offline-report-modal.tsx": "a7879d7b25aef8f8cb1b379b6128aaab",
       "src/components/pixel-shinobi.tsx": "9578b1392c2d72674a16b606dfbb5b54",
-      "src/components/portrait-gallery-panel.tsx": "b42444d009f4dbf687b14bb579b596d2",
-      "src/components/prestige-panel.tsx": "aed7908e05fb96a4cba5ce83118eb19d",
-      "src/components/ready-rewards-bar.tsx": "4c1ea1949c794bd5ef979eff05862b65",
-      "src/components/records-panel.tsx": "d549ad8a1d483e00fb6ef5beac02f828",
-      "src/components/rpg-world.tsx": "4c58f41fe6b24a502b3e0693c1e2bb9d",
+      "src/components/portrait-gallery-panel.tsx": "d4db5d555b255c8c2fb9c86bd9a4d961",
+      "src/components/prestige-panel.tsx": "f1556e892f147dc59d4ccfbd225918e8",
+      "src/components/pvp-arena-panel.tsx": "58fb81d8ede9d9030f345aed806b3155",
+      "src/components/ready-rewards-bar.tsx": "30462236f66d866050bb6379f0a6ca34",
+      "src/components/records-panel.tsx": "16dc0fcc5582e5201c1466963811de69",
+      "src/components/recycler-panel.tsx": "21be47d70c6dffa7389517a6d329d81e",
+      "src/components/rhythm-seals-panel.tsx": "5bbaf1118e696c11c7bbeb390b188b02",
+      "src/components/rpg-world.tsx": "9331ac2059f98030e1f4166092e67e86",
       "src/components/scroll-reveal.tsx": "ab0a239be3a8f8c4a3e63a81aa9c06a1",
-      "src/components/season-pass-panel.tsx": "b7a34e788860407559028763052e5678",
-      "src/components/shadow-tower-panel.tsx": "d77992e1b53b48eb57e5bd4efe60d890",
-      "src/components/story-chronicles-panel.tsx": "3bfe9dbf5c79f2482ce40b9564fd657b",
-      "src/components/summon-multi-reveal.tsx": "022d1c23938de0cba05725ea4caeaec5",
-      "src/components/summon-ritual.tsx": "9e603882be3bfe1e59d72d07c97c7676",
-      "src/components/summon-shrines.tsx": "a243e1ce5a269785d37824e4f3cc2634",
-      "src/components/survival-panel.tsx": "e83160cfec5552a9d4a87ddcd44acb28",
+      "src/components/season-pass-panel.tsx": "15c8539c55ea7db595bade7e01249ea3",
+      "src/components/seasonal-shop-panel.tsx": "ac13c85888901bdd680e70b7e9da1bab",
+      "src/components/secret-achievements-panel.tsx": "5503d3ab4c8664e1b8c5f2c3c546c8aa",
+      "src/components/shadow-tower-panel.tsx": "3036a0e63ac6ae6f5d18e9a7eab49623",
+      "src/components/shrine-chakra-canvas.tsx": "9fd99382e3d6cb1c6f2e744873e90411",
+      "src/components/smart-upgrade-banner.tsx": "159048168b99686deeebed1cbfb24e93",
+      "src/components/story-chronicles-panel.tsx": "de0a96f010ee13da1d493547422c4a5f",
+      "src/components/summon-multi-reveal.tsx": "beea6332dcb62c2459bdfcaca3d62b21",
+      "src/components/summon-ritual.tsx": "9bbfa9006589f3f49e5bd5956a9a7e0a",
+      "src/components/summon-shrines.tsx": "76c3d71938b1bededafe2cefa65d3708",
+      "src/components/survival-panel.tsx": "05107406b101b8b41844e2591afdff63",
       "src/components/synergy-guide-modal.tsx": "f1a60105c4b54950f4359473bda0083e",
-      "src/components/talent-tree.tsx": "7309b44bf8beaada97fc2f2acf50f920",
+      "src/components/talent-tree.tsx": "b3b61cb09b5ee4427b1607ad0999146c",
       "src/components/ui/button.tsx": "0ab32e4f77580fbfb02ff71e0cc46bb7",
       "src/components/ui/dialog.tsx": "ba029311d6c83580589f5009ca77e392",
       "src/components/ui/input.tsx": "d7131e5a1c6dd077b1e2b92e1c6f9c9f",
       "src/components/ui/progress.tsx": "cf82f641d589797c557311d6cce868bb",
       "src/components/ui/tooltip.tsx": "59aadbdb083ec0649cfa1543265a281b",
-      "src/components/weekly-raid-panel.tsx": "93f3f65e845a58304725aafbdf439ec5",
-      "src/components/world-map.tsx": "ae68e9aa50f2f5448f0337fe280387e9",
+      "src/components/village-doctrines-panel.tsx": "20eff73f8b43929d3220446db0d7aa53",
+      "src/components/weekly-raid-panel.tsx": "3924e25f61ad24a685d27221c8a72b5c",
+      "src/components/world-map.tsx": "745300e3456caf6e08e694de3ffe0fd7",
       "src/hooks/use-game-progress.test.tsx": "c858f43d0924f6f766e1fbf1f245e478",
-      "src/hooks/use-game-progress.ts": "b54413b6522c84fe4e609fe3df6cc58f",
+      "src/hooks/use-game-progress.ts": "b35f2e025177eb6aa524a7f04c76086e",
       "src/hooks/use-game-sound.ts": "7fc34829e6bf809637f8be9edb7d66e6",
-      "src/index.css": "3f77ced9ebc8c856787fa5c701f21cf9",
+      "src/index.css": "6b6fc6d6a0b98b1fb3d07bc3db614ade",
       "src/integrations/supabase/client.ts": "81eb3f5d34f92397bff4e54e74a9efb7",
       "src/integrations/supabase/previewAuthStorage.ts": "7cdafad5272902b4d6c93a03ff5e7f6d",
       "src/integrations/supabase/types.ts": "bb5c72a5ab07ab80a1665b43e6b81b14",
+      "src/lib/alchemy.ts": "22d79124cd883bcd3875201547904583",
+      "src/lib/ambient-audio.ts": "2b6d003455de3480829d4e21f9ca789a",
+      "src/lib/arena-weather.ts": "0a2a0a35a06abf4dc60fdfdc21ee8dcf",
+      "src/lib/artifact-codex.ts": "7985af6067bff87f8e02716582675238",
       "src/lib/auto-jutsu.ts": "03d6910c2653d30b55ae15a756906a32",
-      "src/lib/bonds.ts": "1f0fe8a655444d6c6b3771d0917c6be0",
+      "src/lib/bench-training.ts": "0de0f7d8274ef3b90f3cdfd7e9e725d8",
+      "src/lib/bestiary.ts": "a122b7e8d284f360db6d571d4be23fd6",
+      "src/lib/bonds.ts": "61132a7c4a72c1dcf7ff18cd00ba18e7",
       "src/lib/campaign-battles.ts": "d6f45ee415208c186671aaf549dd2a44",
-      "src/lib/captain-passives.ts": "48bf2de991d909b16fcbf6a1cdc0d097",
+      "src/lib/captain-passives.ts": "200a9d090eb1bc362dcadd4403b04419",
+      "src/lib/chime-audio.ts": "5dbb5e01c10607681cefba0beebbbbec",
       "src/lib/clan-seals.ts": "7d72cad273489f647aaa5efce11e80b8",
-      "src/lib/cloud-sync.test.ts": "577e0570634b9d728be0b8baad8e168e",
-      "src/lib/cloud-sync.ts": "94f90fa64f91816a268f9db31a4c5128",
+      "src/lib/cloud-sync.test.ts": "895d0f84dda85c0ce53875d09e504d90",
+      "src/lib/cloud-sync.ts": "712636f5d970759ec2fb7a2103f5c7d6",
       "src/lib/duel.ts": "59985f15c9aaf14c6ea051b6793350e1",
       "src/lib/elemental-mastery.ts": "2586bdf0e04100a3acda0b4419bb8ef3",
+      "src/lib/elemental-reactions.ts": "55450abe6103484fe45c91f8273e1edf",
+      "src/lib/equipment-art.ts": "2808a63c2b9e1c4eae442cb53d21da10",
       "src/lib/expeditions.ts": "c7e6c265c00822564af5e779a44b7793",
       "src/lib/favorites.ts": "a9ddc5e0fbc8dad9428cde4aa1074353",
       "src/lib/firebase.ts": "7191632005d9bdfe0c1774804cb33787",
-      "src/lib/forge.ts": "bfadcc638731690cc192a82defda1d48",
+      "src/lib/five-shadows.ts": "de9eb1eb7294cbad00a96988f7f60f20",
+      "src/lib/forge.ts": "50410c39294274ef221ef48f2d79643c",
       "src/lib/formations.ts": "1c55b2292fc442e8d1bb9a2a024b7303",
-      "src/lib/game-actions.ts": "909d16e77c0d5580a0d33116a050a99d",
-      "src/lib/game-save.test.ts": "ce788e01d72610fbd6c387be08879377",
-      "src/lib/game-save.ts": "950b6af5c8250249eb29da71e9e538cd",
+      "src/lib/game-actions.ts": "ad374bd04588fdd4c6533a4fd3709011",
+      "src/lib/game-save.test.ts": "2fee40cba10e02127df5025e4a1062f7",
+      "src/lib/game-save.ts": "c4b41e6fea89076c28bcc7a0d3da2a58",
       "src/lib/game-sound.ts": "cf7d488b7ed663c5f4e4ca5699f6445e",
-      "src/lib/game.ts": "049483d4de0ae38a3083e7873d932061",
-      "src/lib/intro-audio.ts": "2507ae1c7b1910ad77ab10bcc3972081",
-      "src/lib/login-calendar.ts": "3a205a8f952e7d23913b47931028002b",
+      "src/lib/game.ts": "9fd8138db211d3ae6de36212bbb583fc",
+      "src/lib/greenhouse.ts": "4f9bffa3b04f311088f4e8f207784ad8",
+      "src/lib/honor-titles.ts": "dd15e01a7c598f55d43162cf8652cc7b",
+      "src/lib/intro-audio.ts": "ab14218a318ede99cef758062cbae31d",
+      "src/lib/login-calendar.ts": "055f9936e2d34a8635000b8046d3f048",
       "src/lib/merchant.ts": "d4dae7ef6cf995326e0f9650d3ffb5ed",
+      "src/lib/next-best-upgrade.ts": "0f9ccbd2642435056a6ebdf5c1301e3e",
       "src/lib/prestige.ts": "ce76e170f27e39dfed4522167398c446",
+      "src/lib/pvp-arena.ts": "79588f3e681b99061a83841bc88bbf67",
       "src/lib/records.ts": "2b7e0a5603f9316b1b6190c2a5e8d545",
-      "src/lib/rpg.ts": "242b39d2d9450cce0f91356695ab73bb",
+      "src/lib/rpg.ts": "4db99e16d67df1a2bea0e60235fe7a94",
       "src/lib/season-pass.ts": "b7eab9254097aec87fa6c8de8819e594",
+      "src/lib/seasonal-shop.ts": "6d04eaa72dd37e78254ecc9e7eb91970",
+      "src/lib/secret-achievements.ts": "6a02dcb8f8bc4a99a74edabef133b2d7",
       "src/lib/shadow-tower.ts": "481ca6b49935b06f2d82d38477fcb98e",
+      "src/lib/shinobi-lore.ts": "1b2ce8599568e7b1bb8ad57ae0fcdb74",
+      "src/lib/star-tier.ts": "4e1677ac28cb793c188176b9955ddd79",
       "src/lib/story-chronicles.ts": "82c08a7dc2af53f892081fb2c6bb2bd3",
       "src/lib/summon-history.ts": "d240320f361b4aab701309ea8d9ee0c4",
       "src/lib/survival.ts": "f150dae96a3c449a7b8ce0ea680e4ef9",
       "src/lib/talents.ts": "9a7825de688a0cb27b4e972c44622952",
+      "src/lib/team-stance.ts": "0f009989a621aa72316348bd9db222fd",
       "src/lib/utils.ts": "d9837f38cc05303254571985e3164050",
+      "src/lib/veteran-affinity.ts": "422a91fa7b0cb57e357eacae33b0322f",
+      "src/lib/village-doctrines.ts": "a692eaa15cd702f7ba014cfac34c0a89",
       "src/lib/weekly-raid.ts": "e75c0bae03d8eba349a1f46fc844779e",
       "src/main.tsx": "62c86b9b59be1069bb3ce522924f2d9d",
       "src/test/setup.ts": "4fceb461cc14071195f1a3bf143ddcd6",
@@ -418,6 +509,63 @@
         "name": "--seal-ring",
         "raw": "oklch(0.78 0.145 73)",
         "source": "src/index.css"
+      },
+      {
+        "name": "--obs-bg",
+        "raw": "#0c1017",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--obs-surface",
+        "raw": "#121822",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--obs-surface-elevated",
+        "raw": "#171f2c",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--obs-border",
+        "raw": "rgba(255, 255, 255, 0.075)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--obs-border-strong",
+        "raw": "rgba(255, 255, 255, 0.14)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--obs-gold",
+        "raw": "#d9b15f",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--obs-gold-soft",
+        "raw": "rgba(217, 177, 95, 0.16)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--obs-ink",
+        "raw": "#f1f3f7",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--obs-ink-muted",
+        "raw": "#98a2b3",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--obs-ink-dim",
+        "raw": "#737e91",
+        "source": "src/index.css"
+      }
+    ],
+    "spacing": [
+      {
+        "name": "--obs-surface-inset",
+        "raw": "#0f141d",
+        "source": "src/index.css"
       }
     ],
     "typography": [
@@ -434,6 +582,11 @@
       {
         "name": "--font-mythic",
         "raw": "'Cinzel', Georgia, serif",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--obs-gold-line",
+        "raw": "rgba(217, 177, 95, 0.36)",
         "source": "src/index.css"
       }
     ],
@@ -472,12 +625,32 @@
         "name": "--radius",
         "raw": "0.5rem",
         "source": "src/index.css"
+      },
+      {
+        "name": "--obs-radius-panel",
+        "raw": "16px",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--obs-radius-control",
+        "raw": "10px",
+        "source": "src/index.css"
       }
     ],
     "shadow": [
       {
         "name": "--shadow-panel",
         "raw": "0 12px 36px oklch(0.05 0 0 / 20%)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--obs-shadow-card",
+        "raw": "0 10px 30px rgba(4, 7, 13, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.04)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--obs-shadow-float",
+        "raw": "0 18px 46px rgba(2, 5, 10, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.06)",
         "source": "src/index.css"
       }
     ],
@@ -535,6 +708,26 @@
       {
         "name": "--dy",
         "raw": "-24px",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--intro-px",
+        "raw": "0",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--intro-py",
+        "raw": "0",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--intro-gx",
+        "raw": "50%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--intro-gy",
+        "raw": "50%",
         "source": "src/index.css"
       }
     ]
@@ -653,8 +846,23 @@
       ]
     },
     {
+      "name": "ActiveBonusesModal",
+      "file": "src/components/active-bonuses-modal",
+      "import_path": ""
+    },
+    {
+      "name": "AlchemyPanel",
+      "file": "src/components/alchemy-panel",
+      "import_path": ""
+    },
+    {
       "name": "AmbientAtmosphere",
       "file": "src/components/ambient-atmosphere",
+      "import_path": ""
+    },
+    {
+      "name": "ArtifactCodexPanel",
+      "file": "src/components/artifact-codex-panel",
       "import_path": ""
     },
     {
@@ -673,6 +881,23 @@
       "import_path": ""
     },
     {
+      "name": "BenchTrainingPanel",
+      "file": "src/components/bench-training-panel",
+      "import_path": ""
+    },
+    {
+      "name": "BestiaryPanel",
+      "file": "src/components/bestiary-panel",
+      "import_path": "",
+      "props": [
+        {
+          "name": "kills",
+          "type": "any",
+          "required": true
+        }
+      ]
+    },
+    {
       "name": "BondsPanel",
       "file": "src/components/bonds-panel",
       "import_path": ""
@@ -685,6 +910,16 @@
     {
       "name": "ChakraParticleCanvas",
       "file": "src/components/chakra-particle-canvas",
+      "import_path": ""
+    },
+    {
+      "name": "ChapterCurtain",
+      "file": "src/components/chapter-curtain",
+      "import_path": ""
+    },
+    {
+      "name": "ChestRewardOverlay",
+      "file": "src/components/chest-reward-overlay",
       "import_path": ""
     },
     {
@@ -776,6 +1011,11 @@
       "import_path": ""
     },
     {
+      "name": "FiveShadowsPanel",
+      "file": "src/components/five-shadows-panel",
+      "import_path": ""
+    },
+    {
       "name": "ForgePanel",
       "file": "src/components/forge-panel",
       "import_path": ""
@@ -786,8 +1026,28 @@
       "import_path": ""
     },
     {
+      "name": "GreenhousePanel",
+      "file": "src/components/greenhouse-panel",
+      "import_path": ""
+    },
+    {
+      "name": "HeroRosterFilter",
+      "file": "src/components/hero-roster-filter",
+      "import_path": ""
+    },
+    {
+      "name": "HonorTitlesPanel",
+      "file": "src/components/honor-titles-panel",
+      "import_path": ""
+    },
+    {
       "name": "IncomeSimulatorCard",
       "file": "src/components/income-simulator-card",
+      "import_path": ""
+    },
+    {
+      "name": "LiveIncomeTicker",
+      "file": "src/components/live-income-ticker",
       "import_path": ""
     },
     {
@@ -841,6 +1101,11 @@
       "import_path": ""
     },
     {
+      "name": "PvpArenaPanel",
+      "file": "src/components/pvp-arena-panel",
+      "import_path": ""
+    },
+    {
       "name": "ReadyRewardsBar",
       "file": "src/components/ready-rewards-bar",
       "import_path": ""
@@ -848,6 +1113,16 @@
     {
       "name": "RecordsPanel",
       "file": "src/components/records-panel",
+      "import_path": ""
+    },
+    {
+      "name": "RecyclerPanel",
+      "file": "src/components/recycler-panel",
+      "import_path": ""
+    },
+    {
+      "name": "RhythmSealsPanel",
+      "file": "src/components/rhythm-seals-panel",
       "import_path": ""
     },
     {
@@ -881,8 +1156,28 @@
       "import_path": ""
     },
     {
+      "name": "SeasonalShopPanel",
+      "file": "src/components/seasonal-shop-panel",
+      "import_path": ""
+    },
+    {
+      "name": "SecretAchievementsPanel",
+      "file": "src/components/secret-achievements-panel",
+      "import_path": ""
+    },
+    {
       "name": "ShadowTowerPanel",
       "file": "src/components/shadow-tower-panel",
+      "import_path": ""
+    },
+    {
+      "name": "ShrineChakraCanvas",
+      "file": "src/components/shrine-chakra-canvas",
+      "import_path": ""
+    },
+    {
+      "name": "SmartUpgradeBanner",
+      "file": "src/components/smart-upgrade-banner",
       "import_path": ""
     },
     {
@@ -1037,6 +1332,11 @@
       "import_path": ""
     },
     {
+      "name": "VillageDoctrinesPanel",
+      "file": "src/components/village-doctrines-panel",
+      "import_path": ""
+    },
+    {
       "name": "WeeklyRaidPanel",
       "file": "src/components/weekly-raid-panel",
       "import_path": ""
@@ -1064,14 +1364,158 @@
       "format": "jpg"
     },
     {
+      "file": "src/assets/images/alchemy_banner_1798919350693.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/arena_frozen_peak_1798824888785.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
       "file": "src/assets/images/arena_moonlit_bridge_1798252152636.jpg",
       "kind": "image",
       "format": "jpg"
     },
     {
+      "file": "src/assets/images/arena_sky_citadel_1798919352255.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/arena_volcanic_shrine_1798824888171.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/armory_banner_1798918912887.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/artifacts_codex_banner_1798922276547.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
       "file": "src/assets/images/battle_arena_twilight_1798250658506.jpg",
       "kind": "image",
       "format": "jpg"
+    },
+    {
+      "file": "src/assets/images/bench_camp_banner_1798922454441.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/bestiary_banner_1798919351970.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/boss_crimson_kitsune_1798919352978.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/boss_susanoo_warlord_1798919352312.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/chronicles_banner_1798921828650.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/dojo_duel_banner_1798921829706.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/enemy_boss_1798824731282.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/enemy_golden_1798824733427.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/enemy_renegade_1798824732900.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/enemy_shadow_1798824733757.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/eq_artifact_relic_1798919368677.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/eq_artifact_scroll_1798919368391.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/eq_weapon_blade_1798919367881.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/eq_weapon_kunai_1798919367184.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/expeditions_banner_1798921468212.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/five_shadows_banner_1798921828321.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/greenhouse_banner_1798919351220.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/guild_hall_banner_1798919742990.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
     },
     {
       "file": "src/assets/images/intro_hero_horizon_1798250657497.jpg",
@@ -1082,6 +1526,84 @@
       "file": "src/assets/images/intro_torii_sanctuary_1798250656871.jpg",
       "kind": "image",
       "format": "jpg"
+    },
+    {
+      "file": "src/assets/images/mastery_talents_banner_1798921829308.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/ninja_deidara_1798922454436.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/ninja_guy_1798922454980.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/ninja_hashirama_1798919366339.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/ninja_jiraiya_1798918895585.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/ninja_kisame_1798922454241.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/ninja_madara_1798918912050.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/ninja_minato_1798918897353.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/ninja_obito_1798919366682.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/ninja_orochimaru_1798922031562.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/ninja_pain_1798922029698.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/ninja_shikamaru_1798922031905.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/ninja_tsunade_1798918896776.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
     },
     {
       "file": "src/assets/images/portrait_iyori_1798248702192.jpg",
@@ -1104,6 +1626,42 @@
       "format": "jpg"
     },
     {
+      "file": "src/assets/images/prestige_banner_1798921468001.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/pvp_arena_banner_1798922029791.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/recycler_forge_banner_1798922454969.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/rhythm_seals_banner_1798922454539.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/season_market_banner_1798921469835.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/shadow_tower_banner_1798921468451.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
       "file": "src/assets/images/shrine_azure_storm_1798252152200.jpg",
       "kind": "image",
       "format": "jpg"
@@ -1117,6 +1675,36 @@
       "file": "src/assets/images/shrine_jade_temple_1798252153116.jpg",
       "kind": "image",
       "format": "jpg"
+    },
+    {
+      "file": "src/assets/images/shrine_legend_gate_1798918914124.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/survival_arena_banner_1798921468038.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/village_doctrines_banner_1798922276326.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/images/weekly_raid_banner_1798921466898.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/imported/image_197ef69d.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
     },
     {
       "file": "src/assets/ninja-roster-refined.png",

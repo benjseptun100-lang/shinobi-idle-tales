@@ -59,6 +59,16 @@ Apply with any color utility: `bg-<name>`, `text-<name>`, `border-<name>`, `ring
 | `ms-accent` | `--ms-accent` |
 | `el-accent` | `--el-accent` |
 | `seal-ring` | `--seal-ring` |
+| `obs-bg` | `--obs-bg` |
+| `obs-surface` | `--obs-surface` |
+| `obs-surface-elevated` | `--obs-surface-elevated` |
+| `obs-border` | `--obs-border` |
+| `obs-border-strong` | `--obs-border-strong` |
+| `obs-gold` | `--obs-gold` |
+| `obs-gold-soft` | `--obs-gold-soft` |
+| `obs-ink` | `--obs-ink` |
+| `obs-ink-muted` | `--obs-ink-muted` |
+| `obs-ink-dim` | `--obs-ink-dim` |
 
 ## Typography
 
@@ -69,6 +79,15 @@ Typography classes (`font-*` for families, `text-*` for sizes):
 | `font-body` | `--font-body` |
 | `font-display` | `--font-display` |
 | `font-mythic` | `--font-mythic` |
+| — | `--obs-gold-line` |
+
+## Spacing
+
+Apply with any spacing utility: `p-<name>`, `m-<name>`, `gap-<name>`, `space-<name>`, `w-<name>`, `h-<name>`, etc.
+
+| Name | CSS variable |
+|---|---|
+| — | `--obs-surface-inset` |
 
 ## Border Radius
 
@@ -83,6 +102,8 @@ Border-radius classes:
 | `rounded-3xl` | `--radius-3xl` |
 | `rounded-4xl` | `--radius-4xl` |
 | `rounded` | `--radius` |
+| — | `--obs-radius-panel` |
+| — | `--obs-radius-control` |
 
 ## Shadows
 
@@ -91,6 +112,8 @@ Box-shadow classes:
 | Class | CSS variable |
 |---|---|
 | `shadow-panel` | `--shadow-panel` |
+| — | `--obs-shadow-card` |
+| — | `--obs-shadow-float` |
 
 ## Other
 
@@ -109,4 +132,8 @@ Reference via `var(--name)` in inline styles or CSS.
 | `--hybrid-focus` |
 | `--dx` |
 | `--dy` |
+| `--intro-px` |
+| `--intro-py` |
+| `--intro-gx` |
+| `--intro-gy` |
 

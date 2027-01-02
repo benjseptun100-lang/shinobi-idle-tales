@@ -2,10 +2,28 @@
 
 Component catalog for **Shinobi Idle Tales**. Import all components from `@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90`.
 
+### ActiveBonusesModal
+
+```ts
+import { ActiveBonusesModal } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
+```
+
+### AlchemyPanel
+
+```ts
+import { AlchemyPanel } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
+```
+
 ### AmbientAtmosphere
 
 ```ts
 import { AmbientAtmosphere } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
+```
+
+### ArtifactCodexPanel
+
+```ts
+import { ArtifactCodexPanel } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
 ```
 
 ### AuthDialog
@@ -25,6 +43,24 @@ import { AuthProvider } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5
 ```ts
 import { BagPanel } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
 ```
+
+### BenchTrainingPanel
+
+```ts
+import { BenchTrainingPanel } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
+```
+
+### BestiaryPanel
+
+```ts
+import { BestiaryPanel } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
+```
+
+**Props:**
+
+| Prop | Type | Default |
+|---|---|---|
+| `kills` | any | `—` |
 
 ### BondsPanel
 
@@ -58,10 +94,22 @@ import { CampaignBattle } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184
 import { ChakraParticleCanvas } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
 ```
 
+### ChapterCurtain
+
+```ts
+import { ChapterCurtain } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
+```
+
 ### CharacterPanel
 
 ```ts
 import { CharacterPanel } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
+```
+
+### ChestRewardOverlay
+
+```ts
+import { ChestRewardOverlay } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
 ```
 
 ### CinematicIntro
@@ -204,6 +252,12 @@ import { ExpeditionsPanel } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-81
 import { ExtraMinigames } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
 ```
 
+### FiveShadowsPanel
+
+```ts
+import { FiveShadowsPanel } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
+```
+
 ### FloatingDamageLayer
 
 ```ts
@@ -220,6 +274,24 @@ import { ForgePanel } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cf
 
 ```ts
 import { FormationsBar } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
+```
+
+### GreenhousePanel
+
+```ts
+import { GreenhousePanel } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
+```
+
+### HeroRosterFilter
+
+```ts
+import { HeroRosterFilter } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
+```
+
+### HonorTitlesPanel
+
+```ts
+import { HonorTitlesPanel } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
 ```
 
 ### IncomeSimulatorCard
@@ -247,6 +319,12 @@ import { KineticTitle } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5
 | `animateKey` | number | `0` |
 | `size` | hero · intro | `intro` |
 | `accentTint` | any | `crimson` |
+
+### LiveIncomeTicker
+
+```ts
+import { LiveIncomeTicker } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
+```
 
 ### LoginCalendarPanel
 
@@ -308,6 +386,12 @@ import { PrestigePanel } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-
 import { Progress } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
 ```
 
+### PvpArenaPanel
+
+```ts
+import { PvpArenaPanel } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
+```
+
 ### ReadyRewardsBar
 
 ```ts
@@ -318,6 +402,18 @@ import { ReadyRewardsBar } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-818
 
 ```ts
 import { RecordsPanel } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
+```
+
+### RecyclerPanel
+
+```ts
+import { RecyclerPanel } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
+```
+
+### RhythmSealsPanel
+
+```ts
+import { RhythmSealsPanel } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
 ```
 
 ### RpgOverview
@@ -358,6 +454,18 @@ import { ScrollRevealModal } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8
 import { SeasonPassPanel } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
 ```
 
+### SeasonalShopPanel
+
+```ts
+import { SeasonalShopPanel } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
+```
+
+### SecretAchievementsPanel
+
+```ts
+import { SecretAchievementsPanel } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
+```
+
 ### ShadowTowerPanel
 
 ```ts
@@ -378,6 +486,18 @@ import { ShinobiLogoMark } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-818
 | `animateKey` | number | `0` |
 | `animated` | boolean | `true` |
 | `accentTint` | any | `crimson` |
+
+### ShrineChakraCanvas
+
+```ts
+import { ShrineChakraCanvas } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
+```
+
+### SmartUpgradeBanner
+
+```ts
+import { SmartUpgradeBanner } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
+```
 
 ### SoundToggle
 
@@ -461,6 +581,12 @@ import { TooltipTrigger } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184
 
 ```ts
 import { UltimateCutIn } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
+```
+
+### VillageDoctrinesPanel
+
+```ts
+import { VillageDoctrinesPanel } from "@ws-ghsolzpohzirvbvshiwn/2a13eb0a-bdd0-4c57-8184-5cfc8350dd90"
 ```
 
 ### VillagePanel
