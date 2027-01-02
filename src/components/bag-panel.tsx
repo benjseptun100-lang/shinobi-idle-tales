@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Flame, Hammer, ScrollText, Search, Shield, Sparkles, Star, X } from 'lucide-react';
+import seasonMarketBannerAsset from "@/src/assets/images/season_market_banner_1798921469835.jpg.asset.json";
+const seasonMarketBanner = seasonMarketBannerAsset.url;
 import { Button } from '@/src/components/ui/button';
 import type { GameState } from '@/src/lib/game';
 import type { ActionResult, GameAction } from '@/src/lib/game-actions';
@@ -187,10 +189,27 @@ export function BagPanel({
 
   return (
     <section className={`bag-panel ${compact ? 'is-compact' : ''}`} aria-label="Sac et alchimie">
-      <div className="section-heading">
-        <h2>Votre sac</h2>
-        <span>{rareScrolls + scrolls + potions + medals} objets</span>
-      </div>
+      {!compact ? (
+        <div className="panel-art-banner is-gold">
+          <img src={seasonMarketBanner} alt="" className="panel-art-banner-img" loading="lazy" decoding="async" aria-hidden="true" />
+          <div className="panel-art-banner-scrim" aria-hidden="true" />
+          <div className="panel-art-banner-content">
+            <div>
+              <span className="eyebrow">Inventaire du Clan</span>
+              <h2>Votre sac</h2>
+              <p className="panel-art-banner-sub">
+                Parchemins, fioles et médailles d’éveil prêts à être utilisés.
+              </p>
+            </div>
+            <strong>{rareScrolls + scrolls + potions + medals} objets</strong>
+          </div>
+        </div>
+      ) : (
+        <div className="section-heading">
+          <h2>Votre sac</h2>
+          <span>{rareScrolls + scrolls + potions + medals} objets</span>
+        </div>
+      )}
 
       {/* Quick Search & Favorites Bar */}
       <div className="search-fav-toolbar">

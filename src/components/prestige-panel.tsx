@@ -17,6 +17,8 @@ import {
   isPrestigeEligible,
   type RelicId,
 } from '@/src/lib/prestige';
+import prestigeBannerAsset from "@/src/assets/images/prestige_banner_1798921468001.jpg.asset.json";
+const prestigeBanner = prestigeBannerAsset.url;
 import type { ScrollRevealPayload } from './scroll-reveal';
 
 export function PrestigePanel({
@@ -79,17 +81,29 @@ export function PrestigePanel({
   }
 
   return (
-    <section className="prestige-panel">
+    <section className="prestige-panel is-luminous">
+      <div className="panel-art-banner is-celestial">
+        <img src={prestigeBanner} alt="Sanctuaire du Phénix Doré" loading="eager" />
+        <div className="panel-art-veil" aria-hidden="true" />
+        <div className="panel-art-caption">
+          <span className="eyebrow">Héritage permanent</span>
+          <strong>Sceau du Clan · Relance</strong>
+        </div>
+        <div className="banner-timer-corner">
+          <Sparkles size={12} />
+          <span>{stats.availableSeals} sceau{stats.availableSeals > 1 ? 'x' : ''}</span>
+        </div>
+      </div>
+
       <div className="prestige-head">
-        <div className="prestige-seal-emblem" aria-hidden="true">
+        <div className="prestige-seal-emblem is-pulse-gold" aria-hidden="true">
           <span>印</span>
         </div>
         <div>
-          <span className="eyebrow">Héritage permanent</span>
-          <h2>Sceau du Clan · Relance</h2>
+          <span className="eyebrow">Ascension #{stats.ascensions + 1}</span>
+          <h2>Multiplicateurs éternels</h2>
           <p>
-            Relancez votre aventure pour graver des Sceaux permanents offrant un multiplicateur de ryō
-            et de puissance à chaque nouvelle boucle.
+            +{stats.goldBonusPct}% ryō · +{stats.powerBonusPct}% puissance · +{projected} sceau{projected > 1 ? 'x' : ''} à la relance
           </p>
         </div>
       </div>
@@ -221,7 +235,7 @@ export function PrestigePanel({
       ) : (
         <div className="prestige-action-row">
           <Button
-            className="prestige-cta"
+            className="prestige-cta btn-luminous is-gold"
             disabled={busy}
             onClick={() => {
               onSound('ui');

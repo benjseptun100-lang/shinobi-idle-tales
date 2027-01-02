@@ -22,7 +22,7 @@ describe('account save selection', () => {
 });
 
 describe('legacy legendary save compatibility', () => {
-  it.each([12, 13, 14, 15])('preserves owned portrait %s and progress through load and import', (portrait) => {
+  it.each([12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23])('preserves owned portrait %s and progress through load and import', (portrait) => {
     const old = save(100);
     old.state.wins = 700;
     old.state.ninjas.push({ ...old.state.ninjas[0], id: portrait + 1, portrait, name: 'Ancien légendaire', level: 45, power: 9000 });
@@ -31,7 +31,7 @@ describe('legacy legendary save compatibility', () => {
   });
   it('still rejects unsupported portraits', () => {
     const invalid = save(100);
-    invalid.state.ninjas[0].portrait = 16;
+    invalid.state.ninjas[0].portrait = 24;
     expect(parseSave(invalid)).toBeNull();
   });
 });

@@ -88,7 +88,27 @@ export function getLoginCalendarStatus(state: LoginCalendarState, now = Date.now
   const nextDay = Math.min(7, effectiveClaimed + 1);
   const canClaim = !claimedToday;
   const reward = LOGIN_CALENDAR_REWARDS[nextDay - 1] ?? LOGIN_CALENDAR_REWARDS[0];
-  return { today, claimedToday, effectiveClaimed, nextDay, canClaim, reward, gap };
+  const streakCount = claimedToday ? effectiveClaimed : effectiveClaimed;
+  // +10% bonus ryō/gems/chakra per consecutive day in the active cycle (up to +70% on Day 7)
+  const streakBonusPct = Math.min(70, Math.max(0, (nextDay - 1) * 10));
+  const daysToGrandChest = Math.max(0, 7 - (claimedToday ? effectiveClaimed : effectiveClaimed));
+  return {
+    today,
+    claimedToday,
+    effectiveClaimed,
+    nextDay,
+    canClaim,
+    reward,
+    gap,
+    streakCount,
+    streakBonusPct,
+    daysToGrandChest,
+  };
+}
+
+export function getStreakBonusLabel(nextDay: number): string {
+  const pct = Math.min(70, Math.max(0, (nextDay - 1) * 10));
+  return pct > 0 ? `+${pct} % bonus série` : 'Début de série';
 }
 
 export function markLoginCalendarClaimed(prev: LoginCalendarState, now = Date.now()): LoginCalendarState {

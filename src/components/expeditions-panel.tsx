@@ -24,6 +24,8 @@ import {
 import type { GameState, Ninja } from '@/src/lib/game';
 import type { ActionResult, GameAction } from '@/src/lib/game-actions';
 import { playerLevel } from '@/src/lib/rpg';
+import expeditionsBannerAsset from "@/src/assets/images/expeditions_banner_1798921468212.jpg.asset.json";
+const expeditionsBanner = expeditionsBannerAsset.url;
 import { ninjaPortraits } from './ninja-portrait';
 import type { ScrollRevealPayload, ScrollRewardLine } from './scroll-reveal';
 
@@ -137,7 +139,20 @@ export function ExpeditionsPanel({
     pickedSquad.length <= selectedMission.maxNinjas;
 
   return (
-    <section className="expeditions-panel" aria-label="Expéditions secondaires">
+    <section className="expeditions-panel is-luminous" aria-label="Expéditions secondaires">
+      <div className="panel-art-banner is-gold">
+        <img src={expeditionsBanner} alt="Col des expéditions" loading="eager" />
+        <div className="panel-art-veil" aria-hidden="true" />
+        <div className="panel-art-caption">
+          <span className="eyebrow">Éclaireurs · {activeExpeditions.length}/{MAX_ACTIVE_EXPEDITIONS} actives</span>
+          <strong>Expéditions Shinobi</strong>
+        </div>
+        <div className="banner-timer-corner">
+          <Compass size={12} />
+          <span>{availableNinjas.length}/{inactiveCount} dispo.</span>
+        </div>
+      </div>
+
       {/* Summary Header */}
       <div className="exp-summary-grid">
         <div className="exp-stat-card accent-gold">

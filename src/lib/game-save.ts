@@ -19,7 +19,7 @@ const ninjaSchema = z.object({
   level: counter.min(1),
   power: counter,
   // Portraits 12–15 were recruitable in earlier releases. Keep owned heroes intact.
-  portrait: counter.max(15),
+  portrait: counter.max(23),
   grade: counter.optional(),
   transcendence: counter.max(5).optional(),
   talents: talentsSchema.optional(),

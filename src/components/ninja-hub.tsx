@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { HonorTitlesPanel } from "@/src/components/honor-titles-panel";
+import type { HonorTitleCtx } from "@/src/lib/honor-titles";
 import {
   Check,
   Cloud,
+  Contrast,
+  Crown,
   Download,
   Flame,
   Gamepad2,
@@ -19,6 +23,7 @@ import {
   Target,
   Trash2,
   Trophy,
+  Type,
   Upload,
   Users,
   Volume2,
@@ -57,6 +62,9 @@ import { CHAKRA_FX_META, type ChakraFxMode } from "./chakra-particle-canvas";
 import { SEASON_ATMOSPHERE_OPTIONS, type SeasonAtmosphereId } from "./ambient-atmosphere";
 import { PortraitGalleryPanel } from "./portrait-gallery-panel";
 import { WorldMap } from "./world-map";
+import { PvpArenaPanel } from "./pvp-arena-panel";
+import guildHallBannerAsset from "@/src/assets/images/guild_hall_banner_1798919742990.jpg.asset.json";
+const guildHallBanner = guildHallBannerAsset.url;
 import type { ClanCosmetics } from "@/src/lib/clan-seals";
 import type { GamePanelProps } from "./rpg-world";
 
@@ -130,9 +138,18 @@ export function NinjaHub({
   onChangeSeasonAtmosphere,
   soundEnabled = true,
   onToggleSound,
+  largeText = false,
+  onToggleLargeText,
+  highContrast = false,
+  onToggleHighContrast,
   onReplayIntro,
   cosmetics,
   onChangeCosmetics,
+  honorTitleLabel,
+  honorTitleId,
+  onEquipHonorTitle,
+  honorTitleCtx,
+  requestedSection,
 }: GamePanelProps & {
   userId?: string | null;
   onImportSave?: (save: GameSave) => void;
@@ -150,9 +167,21 @@ export function NinjaHub({
   onChangeSeasonAtmosphere?: (next: SeasonAtmosphereId) => void;
   soundEnabled?: boolean;
   onToggleSound?: () => void;
+  largeText?: boolean;
+  onToggleLargeText?: () => void;
+  highContrast?: boolean;
+  onToggleHighContrast?: () => void;
   onReplayIntro?: () => void;
   cosmetics?: ClanCosmetics;
   onChangeCosmetics?: (next: ClanCosmetics) => void;
+  honorTitleLabel?: string;
+  honorTitleId?: string;
+  onEquipHonorTitle?: (id: string) => void;
+  honorTitleCtx?: HonorTitleCtx;
+  requestedSection?: {
+    section: "profile" | "gallery" | "games" | "guild" | "ranking" | "arena" | "hunt" | "map";
+    nonce: number;
+  } | null;
 }) {
   const { user, providerLabels } = useAuth();
   const [codenameDraft, setCodenameDraft] = useState<string | null>(null);
@@ -163,11 +192,17 @@ export function NinjaHub({
     const name = codenameDraft?.trim();
     setCodenameDraft(null);
     if (name && name !== state.profile.codename) {
-      void act({ type: "profile", profile: { ...state.profile, codename: name } });
+      void act({ type: "profile", profile: { codename: name } });
     }
   };
 
-  const [section, setSection] = useState<"profile" | "gallery" | "games" | "guild" | "ranking" | "hunt" | "map">("profile");
+  const [section, setSection] = useState<"profile" | "gallery" | "games" | "guild" | "ranking" | "arena" | "hunt" | "map">("profile");
+
+  useEffect(() => {
+    if (requestedSection) {
+      setSection(requestedSection.section);
+    }
+  }, [requestedSection?.nonce, requestedSection?.section]);
   const [guilds, setGuilds] = useState<LocalGuild[]>(() => {
     try {
       const raw = localStorage.getItem(GUILD_STORAGE_KEY);
@@ -496,6 +531,13 @@ export function NinjaHub({
           Classement
         </Button>
         <Button
+          variant={section === "arena" ? "default" : "ghost"}
+          onClick={() => setSection("arena")}
+        >
+          <Swords />
+          Arène PvP
+        </Button>
+        <Button
           variant={section === "hunt" ? "default" : "ghost"}
           onClick={() => setSection("hunt")}
         >
@@ -520,7 +562,7 @@ export function NinjaHub({
             <div>
               <span className="eyebrow">Carte de shinobi</span>
               <h2>{state.profile.codename}</h2>
-              <p>{state.profile.title}</p>
+              <p>{honorTitleLabel || state.profile.title}</p>
             </div>
             <strong>{state.wins} victoires</strong>
           </div>
@@ -545,7 +587,7 @@ export function NinjaHub({
                   key={title}
                   variant={state.profile.title === title ? "default" : "outline"}
                   onClick={() =>
-                    void act({ type: "profile", profile: { ...state.profile, title } })
+                    void act({ type: "profile", profile: { title } })
                   }
                 >
                   {title}
@@ -563,7 +605,7 @@ export function NinjaHub({
                     variant={state.profile.emblem === key ? "default" : "outline"}
                     aria-label={`Emblème ${key}`}
                     onClick={() =>
-                      void act({ type: "profile", profile: { ...state.profile, emblem: key } })
+                      void act({ type: "profile", profile: { emblem: key } })
                     }
                   >
                     <Icon />
@@ -581,12 +623,22 @@ export function NinjaHub({
                   className={`swatch swatch-${color}`}
                   data-active={state.profile.accent === color}
                   onClick={() =>
-                    void act({ type: "profile", profile: { ...state.profile, accent: color } })
+                    void act({ type: "profile", profile: { accent: color } })
                   }
                 />
               ))}
             </div>
           </div>
+
+          {honorTitleCtx && honorTitleId && onEquipHonorTitle && (
+            <HonorTitlesPanel
+              ctx={honorTitleCtx}
+              equippedId={honorTitleId}
+              onEquip={onEquipHonorTitle}
+              onSound={(kind) => onSound?.(kind)}
+              compact
+            />
+          )}
 
           <div className="customizer">
             <span>Trophées de progression</span>
@@ -732,6 +784,28 @@ export function NinjaHub({
                     )}
                     Audio : {soundEnabled ? "Actif" : "Muet"}
                   </Button>
+                  {onToggleLargeText && (
+                    <Button
+                      size="sm"
+                      variant={largeText ? "secondary" : "outline"}
+                      aria-pressed={largeText}
+                      onClick={() => onToggleLargeText()}
+                    >
+                      <Type className="w-3.5 h-3.5" />
+                      Texte : {largeText ? "Agrandi" : "Standard"}
+                    </Button>
+                  )}
+                  {onToggleHighContrast && (
+                    <Button
+                      size="sm"
+                      variant={highContrast ? "secondary" : "outline"}
+                      aria-pressed={highContrast}
+                      onClick={() => onToggleHighContrast()}
+                    >
+                      <Contrast className="w-3.5 h-3.5" />
+                      Contraste : {highContrast ? "Renforcé" : "Standard"}
+                    </Button>
+                  )}
                   {onReplayIntro && (
                     <Button size="sm" variant="outline" onClick={onReplayIntro}>
                       <Play className="w-3.5 h-3.5" />
@@ -877,14 +951,57 @@ export function NinjaHub({
 
       {section === "guild" && (
         <div className="guild-layout">
+          <div className="panel-art-banner is-guild">
+            <img src={guildHallBanner} alt="Sanctuaire de l’Ordre" loading="eager" />
+            <div className="panel-art-veil" aria-hidden="true" />
+            <div className="panel-art-caption">
+              <span className="eyebrow">
+                {currentGuild ? `${currentGuild.name} · Niv. ${gLevel}` : "Sanctuaire des Ordres"}
+              </span>
+              <strong>
+                {currentGuild
+                  ? `+${Math.round(guildPowerBonus(gXp) * 100)} % puiss. · +${Math.round(guildIdleBonus(gXp) * 100)} % idle`
+                  : "Rejoignez un ordre pour vos raids"}
+              </strong>
+            </div>
+          </div>
+
+          <div className="guild-goals-strip" aria-label="Objectifs collectifs hebdomadaires">
+            <article className="guild-goal-card">
+              <small>Dons</small>
+              <strong>{contributedToday ? "1/1" : "0/1"}</strong>
+              <Progress value={contributedToday ? 100 : 0} />
+            </article>
+            <article className="guild-goal-card">
+              <small>Boss du jour</small>
+              <strong>{bossDoneToday ? "1/1" : "0/1"}</strong>
+              <Progress value={bossDoneToday ? 100 : 0} />
+            </article>
+            <article className="guild-goal-card">
+              <small>Raid hebdo</small>
+              <strong>{weeklyWins}/{WEEKLY_RAID_MILESTONES[WEEKLY_RAID_MILESTONES.length - 1]?.wins ?? 7}</strong>
+              <Progress
+                value={Math.min(
+                  100,
+                  (weeklyWins / Math.max(1, WEEKLY_RAID_MILESTONES[WEEKLY_RAID_MILESTONES.length - 1]?.wins ?? 7)) * 100
+                )}
+              />
+            </article>
+            <article className="guild-goal-card">
+              <small>Palier d’ordre</small>
+              <strong>Niv. {gLevel}</strong>
+              <Progress value={gLevel >= 10 ? 100 : ((gXp - gFloor) / Math.max(1, gNext - gFloor)) * 100} />
+            </article>
+          </div>
+
           <div className="guild-perks-card">
             <div className="guild-perks-top">
               <div>
                 <span className="eyebrow">
-                  {currentGuild ? `Ordre actif · ${currentGuild.name}` : "Aucun ordre rejoint"}
+                  {currentGuild ? currentGuild.name : "Aucun ordre"}
                 </span>
                 <h2>
-                  Niveau d’ordre {gLevel}
+                  Ordre · Niv. {gLevel}
                   {gLevel >= 10 ? " (MAX)" : ""}
                 </h2>
               </div>
@@ -906,39 +1023,36 @@ export function NinjaHub({
             </div>
             <Progress value={gLevel >= 10 ? 100 : ((gXp - gFloor) / Math.max(1, gNext - gFloor)) * 100} />
             <div className="guild-perks-stats">
-              <span>+{Math.round(guildPowerBonus(gXp) * 100)} % puissance d’équipe</span>
-              <span>+{Math.round(guildIdleBonus(gXp) * 100)} % récolte idle</span>
+              <span>+{Math.round(guildPowerBonus(gXp) * 100)} % puiss.</span>
+              <span>+{Math.round(guildIdleBonus(gXp) * 100)} % idle</span>
               <span>{gXp.toLocaleString("fr-FR")} / {gNext.toLocaleString("fr-FR")} XP</span>
             </div>
           </div>
 
           <div className="guild-quest">
-            <span className="eyebrow">Quête collective</span>
+            <span className="eyebrow">Quête du jour</span>
             <h2>Reconstruire le dojo</h2>
-            <p>
-              Offrez 500 ryō pour gagner +25 gemmes, +50 XP d’ordre et +40 XP de héros.
-            </p>
+            <p>500 ryō → +25 gemmes · +50 XP ordre · +40 XP héros</p>
             <Button
               disabled={busy || !guildId || state.gold < 500 || contributedToday}
               onClick={contribute}
             >
               <Check />
-              {contributedToday ? "Contribution faite" : "Contribuer 500 ryō"}
+              {contributedToday ? "Fait" : "Contribuer (500 ryō)"}
             </Button>
           </div>
 
           {guildId && (
             <div className="guild-quest">
-              <span className="eyebrow">Raid quotidien · Semaine {thisWeek}</span>
-              <h2>Le boss de guilde</h2>
+              <span className="eyebrow">Raid · S{thisWeek}</span>
+              <h2>Boss de guilde</h2>
               <p>
-                Niveau {(state.guildBosses ?? 0) + 1} · Puissance requise{" "}
-                {guildBossPower((state.guildBosses ?? 0) + 1).toLocaleString("fr-FR")} · Gemmes,
-                médailles, +35 XP d’ordre et progrès hebdomadaire.
+                Niv. {(state.guildBosses ?? 0) + 1} · Puiss.{" "}
+                {guildBossPower((state.guildBosses ?? 0) + 1).toLocaleString("fr-FR")} · +35 XP ordre
               </p>
               <Button variant="secondary" disabled={busy || bossDoneToday} onClick={raidBoss}>
                 <Swords />
-                {bossDoneToday ? "Vaincu aujourd’hui" : "Affronter le boss"}
+                {bossDoneToday ? "Vaincu" : "Combattre"}
               </Button>
             </div>
           )}
@@ -1032,7 +1146,7 @@ export function NinjaHub({
           <div className="section-heading mt-0">
             <h2>
               <Trophy size={16} className="inline mr-2 text-primary" />
-              Classement des shinobis
+              Classement cloud
             </h2>
             {user && (
               <Button size="sm" variant="outline" onClick={() => void refreshLeaderboard()} disabled={rankingLoading}>
@@ -1044,50 +1158,94 @@ export function NinjaHub({
           {!user ? (
             <div className="leaderboard-empty">
               <Cloud className="w-8 h-8 text-primary" />
-              <h3>Connectez-vous pour rejoindre le classement</h3>
-              <p>
-                Retrouvez les meilleurs shinobis en temps réel et sauvegardez automatiquement votre
-                progression avec Google, Apple ID, GitHub, Microsoft ou e-mail.
-              </p>
-              <Button onClick={onOpenAuth}>Se connecter / S’inscrire</Button>
+              <h3>Rejoignez le podium</h3>
+              <p>Connectez-vous pour synchroniser votre puissance en temps réel.</p>
+              <Button onClick={onOpenAuth}>Se connecter</Button>
             </div>
           ) : rankingLoading ? (
             <p className="text-sm text-muted-foreground py-8 text-center">
-              Chargement du classement…
+              Chargement…
             </p>
           ) : leaderboard.length === 0 ? (
             <p className="text-sm text-muted-foreground py-8 text-center">
-              Aucun classement disponible pour le moment. Synchronisez votre partie pour apparaître
-              en tête !
+              Aucun classement disponible.
             </p>
           ) : (
-            <div className="leaderboard-list">
-              {leaderboard.map((row, idx) => {
-                const Icon = emblems[row.emblem] ?? Leaf;
-                const isMe = row.uid === user.uid;
-                return (
-                  <article key={row.uid} className={`leaderboard-row ${isMe ? "is-me" : ""}`}>
-                    <span className="lb-rank">#{idx + 1}</span>
-                    <Icon className="lb-emblem" />
-                    <div className="lb-main">
-                      <strong>
+            <>
+              <div className="lb-podium" aria-label="Podium Top 3">
+                {[1, 0, 2].map((pos) => {
+                  const row = leaderboard[pos];
+                  if (!row) return null;
+                  const Icon = emblems[row.emblem] ?? Leaf;
+                  const isMe = row.uid === user.uid;
+                  const rankNum = pos + 1;
+                  return (
+                    <article
+                      key={row.uid}
+                      className={`lb-podium-slot rank-${rankNum} ${isMe ? "is-me" : ""}`}
+                    >
+                      <div className="lb-podium-crown" aria-hidden="true">
+                        {rankNum === 1 ? <Crown size={18} /> : <Trophy size={14} />}
+                      </div>
+                      <span className="lb-podium-rank">#{rankNum}</span>
+                      <div className="lb-podium-crest">
+                        <Icon size={rankNum === 1 ? 22 : 18} />
+                      </div>
+                      <strong className="lb-podium-name">
                         {row.codename}
                         {isMe ? <em className="lb-me-tag">Vous</em> : null}
                       </strong>
-                      <small>
-                        {row.title} · Niv. {row.level} · Étape {row.stage}
-                      </small>
-                    </div>
-                    <div className="lb-score">
-                      <strong>{row.power.toLocaleString("fr-FR")}</strong>
-                      <small>{row.wins} victoires</small>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
+                      <small className="lb-podium-title">{row.title}</small>
+                      <div className="lb-podium-power">{row.power.toLocaleString("fr-FR")}</div>
+                      <div className="lb-podium-pedestal" aria-hidden="true">
+                        <span>Niv. {row.level} · Ét. {row.stage}</span>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+
+              {leaderboard.length > 3 && (
+                <div className="leaderboard-list">
+                  {leaderboard.slice(3).map((row, idx) => {
+                    const Icon = emblems[row.emblem] ?? Leaf;
+                    const isMe = row.uid === user.uid;
+                    return (
+                      <article key={row.uid} className={`leaderboard-row ${isMe ? "is-me" : ""}`}>
+                        <span className="lb-rank">#{idx + 4}</span>
+                        <Icon className="lb-emblem" />
+                        <div className="lb-main">
+                          <strong>
+                            {row.codename}
+                            {isMe ? <em className="lb-me-tag">Vous</em> : null}
+                          </strong>
+                          <small>
+                            {row.title} · Niv. {row.level} · Ét. {row.stage}
+                          </small>
+                        </div>
+                        <div className="lb-score">
+                          <strong>{row.power.toLocaleString("fr-FR")}</strong>
+                          <small>{row.wins} vict.</small>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </>
           )}
         </div>
+      )}
+
+      {section === "arena" && (
+        <PvpArenaPanel
+          state={state}
+          act={act}
+          busy={busy}
+          notify={notify}
+          userId={user?.uid ?? null}
+          {...(onSound ? { onSound } : {})}
+        />
       )}
 
       {section === "map" && <WorldMap state={state} />}

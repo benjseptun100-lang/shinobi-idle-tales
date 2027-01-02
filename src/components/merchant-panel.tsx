@@ -12,6 +12,8 @@ import {
   type MerchantOffer,
   type MerchantState,
 } from '@/src/lib/merchant';
+import seasonMarketBannerAsset from "@/src/assets/images/season_market_banner_1798921469835.jpg.asset.json";
+const seasonMarketBanner = seasonMarketBannerAsset.url;
 import type { SoundKind } from '@/src/lib/game-sound';
 import type { ScrollRevealPayload } from './scroll-reveal';
 
@@ -84,19 +86,18 @@ export function MerchantPanel({
   };
 
   return (
-    <section className="merchant-panel" aria-label="Marchand itinérant quotidien">
-      <div className="merchant-head">
-        <div>
+    <section className="merchant-panel is-luminous" aria-label="Marchand itinérant quotidien">
+      <div className="panel-art-banner is-festival">
+        <img src={seasonMarketBanner} alt="Marché nocturne" loading="eager" />
+        <div className="panel-art-veil" aria-hidden="true" />
+        <div className="panel-art-caption">
           <span className="eyebrow">
-            <Store size={12} /> Étale nomade · Stock quotidien
+            <Store size={11} className="inline mr-1" /> Stock quotidien · {remaining} restante{remaining > 1 ? 's' : ''}
           </span>
-          <h2>Marchand itinérant</h2>
-          <small>
-            4 offres limitées par jour à prix cassés · {remaining} restante{remaining > 1 ? 's' : ''}.
-          </small>
+          <strong>Marchand itinérant</strong>
         </div>
-        <div className="merchant-timer" title="Prochain renouvellement des offres">
-          <Clock size={13} />
+        <div className="banner-timer-corner" title="Prochain renouvellement des offres">
+          <Clock size={12} />
           <span>{countdown}</span>
         </div>
       </div>

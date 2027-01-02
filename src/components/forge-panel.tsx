@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 import { Check, Flame, Hammer, Layers, Shield, Sparkles, Sword, ScrollText } from 'lucide-react';
+import armoryBannerAsset from "@/src/assets/images/armory_banner_1798918912887.jpg.asset.json";
+const armoryBanner = armoryBannerAsset.url;
 import { Button } from '@/src/components/ui/button';
 import type { GameState } from '@/src/lib/game';
 import type { ActionResult, GameAction } from '@/src/lib/game-actions';
@@ -17,6 +19,7 @@ import {
   type ForgeState,
 } from '@/src/lib/forge';
 import { getItem, playerLevel } from '@/src/lib/rpg';
+import { getEquipmentArt } from '@/src/lib/equipment-art';
 import type { SoundKind } from '@/src/lib/game-sound';
 import type { ScrollRevealPayload } from './scroll-reveal';
 
@@ -113,6 +116,25 @@ export function ForgePanel({
     if (res.message) notify(res.message);
   };
 
+  const handleEquipSet = async (weaponId: string, artifactId: string, setName: string) => {
+    if (busy) return;
+    const weapon = getItem(weaponId);
+    const artifact = getItem(artifactId);
+    if (!weapon || !artifact) return;
+    if (pLevel < Math.max(weapon.level, artifact.level)) {
+      notify(`Niveau ${Math.max(weapon.level, artifact.level)} requis pour équiper ${setName}.`);
+      return;
+    }
+    if (state.rpg.weapon !== weaponId) await act({ type: 'equip', id: weaponId });
+    if (state.rpg.artifact !== artifactId) await act({ type: 'equip', id: artifactId });
+    onSound?.('upgrade');
+    notify(`Set « ${setName} » équipé !`);
+  };
+
+  const ownedSetsCount = FORGE_SETS.filter(
+    (s) => state.rpg.inventory.includes(s.weaponId) && state.rpg.inventory.includes(s.artifactId)
+  ).length;
+
   return (
     <section className="forge-panel" aria-label="Forge, fusion et sets d’équipement">
       <div className="forge-head">
@@ -128,7 +150,21 @@ export function ForgePanel({
         </div>
         <div className="forge-stats-chip">
           <Layers size={14} />
-          <span>{forge.totalFused} fusion{forge.totalFused > 1 ? 's' : ''}</span>
+          <span>{forge.totalFused} fusion{forge.totalFused > 1 ? 's' : ''} · {ownedSetsCount}/{FORGE_SETS.length} sets</span>
+        </div>
+      </div>
+
+      <div className="armory-banner-card">
+        <img
+          src={armoryBanner}
+          alt="Atelier de forge shinobi avec armes et parchemins légendaires"
+          loading="lazy"
+          decoding="async"
+        />
+        <div className="armory-banner-veil" aria-hidden="true" />
+        <div className="armory-banner-copy">
+          <span className="eyebrow">Atelier des Maîtres</span>
+          <strong>Sets & Équipements Légendaires</strong>
         </div>
       </div>
 
@@ -162,6 +198,17 @@ export function ForgePanel({
                   <ScrollText size={11} /> {aName}
                 </span>
               </div>
+              {hasW && hasA && !isActive && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="forge-set-equip-btn"
+                  disabled={busy}
+                  onClick={() => void handleEquipSet(set.weaponId, set.artifactId, set.name)}
+                >
+                  <Sparkles size={12} /> Équiper le set
+                </Button>
+              )}
             </article>
           );
         })}
@@ -227,8 +274,15 @@ export function ForgePanel({
           const unlocked = pLevel >= item.level;
           const canCraft = unlocked && !busy && state.gold >= cost.gold && state.chakra >= cost.chakra;
           return (
-            <article key={item.id} className={`forge-craft-card rarity-${item.rarity === 'Épique' ? 'epic' : item.rarity === 'Rare' ? 'rare' : 'common'}`}>
+            <article key={item.id} className={`forge-craft-card rarity-${item.rarity === 'Légendaire' ? 'legend' : item.rarity === 'Épique' ? 'epic' : item.rarity === 'Rare' ? 'rare' : 'common'}`}>
               <div className="forge-craft-top">
+                <img
+                  src={getEquipmentArt(item.id, item.kind)}
+                  alt={item.name}
+                  className="eq-thumb-sm"
+                  loading="lazy"
+                  decoding="async"
+                />
                 <span className="eyebrow">
                   {item.rarity} · Niv. {item.level}
                 </span>

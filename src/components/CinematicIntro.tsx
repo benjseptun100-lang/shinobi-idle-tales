@@ -78,14 +78,14 @@ const WAYS: Array<{
 ];
 
 const HIGHLIGHTS = [
-  { icon: Flag, label: "30 étapes tactiques" },
-  { icon: Sparkles, label: "12 shinobis à éveiller" },
-  { icon: Shield, label: "Guildes & classement" },
+  { icon: Flag, label: "6 arènes & boss de chapitre" },
+  { icon: Sparkles, label: "24 shinobis à éveiller" },
+  { icon: Shield, label: "Tour, Raid & podium cloud" },
 ];
 
-const TIMELINE_END_MS = 4600;
-const TRIAD_AT_MS = 2050;
-const TITLE_AT_MS = 4200;
+const TIMELINE_END_MS = 4150;
+const TRIAD_AT_MS = 1850;
+const TITLE_AT_MS = 3850;
 
 function phaseAtTime(ms: number): IntroPhase {
   if (ms >= TITLE_AT_MS) return "title";
@@ -111,19 +111,34 @@ export function CinematicIntro({
   const [runKey, setRunKey] = useState(1);
   const [selectedWay, setSelectedWay] = useState<IntroAccentTint>("crimson");
   const [trackId, setTrackId] = useState<IntroTrackId>(() => loadIntroTrackId());
+  const [entered, setEntered] = useState(false);
 
   const elapsedRef = useRef(0);
   const lastFrameRef = useRef<number | null>(null);
   const completedRef = useRef(false);
   const skipTimerRef = useRef<number | null>(null);
-  const scoreHandleRef = useRef<{ stop: () => void } | null>(null);
+  const scoreHandleRef = useRef<{ stop: (fadeMs?: number) => void } | null>(null);
   const phaseRef = useRef<IntroPhase>("seal");
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const soundEnabledRef = useRef(soundEnabled);
   const trackIdRef = useRef<IntroTrackId>(trackId);
   trackIdRef.current = trackId;
 
-  const stopScore = useCallback(() => {
-    scoreHandleRef.current?.stop();
+  const handlePointerMove = useCallback((clientX: number, clientY: number) => {
+    const el = rootRef.current;
+    if (!el) return;
+    const w = window.innerWidth || 1;
+    const h = window.innerHeight || 1;
+    const nx = Math.max(-1, Math.min(1, (clientX / w) * 2 - 1));
+    const ny = Math.max(-1, Math.min(1, (clientY / h) * 2 - 1));
+    el.style.setProperty("--intro-px", nx.toFixed(3));
+    el.style.setProperty("--intro-py", ny.toFixed(3));
+    el.style.setProperty("--intro-gx", `${Math.round((clientX / w) * 100)}%`);
+    el.style.setProperty("--intro-gy", `${Math.round((clientY / h) * 100)}%`);
+  }, []);
+
+  const stopScore = useCallback((fadeMs = 0) => {
+    scoreHandleRef.current?.stop(fadeMs);
     scoreHandleRef.current = null;
   }, []);
 
@@ -155,13 +170,18 @@ export function CinematicIntro({
 
   const handleEnterGame = useCallback(() => {
     if (completedRef.current || skipTimerRef.current !== null) return;
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const exitMs = prefersReduced ? 140 : 720;
     phaseRef.current = "exiting";
     setPhase("exiting");
+    stopScore(prefersReduced ? 0 : 520);
     skipTimerRef.current = window.setTimeout(() => {
       skipTimerRef.current = null;
       finishOnce();
-    }, 420);
-  }, [finishOnce]);
+    }, exitMs);
+  }, [finishOnce, stopScore]);
 
   const handleJumpPhase = useCallback((target: "seal" | "triad" | "title") => {
     if (skipTimerRef.current !== null) {
@@ -204,20 +224,41 @@ export function CinematicIntro({
       setPhase("title");
       setPaused(true);
       setProgress(100);
-    } else {
-      elapsedRef.current = 0;
-      lastFrameRef.current = null;
-      phaseRef.current = "seal";
-      setPhase("seal");
-      setPaused(false);
-      setProgress(0);
-      if (soundEnabledRef.current) {
-        triggerScore(trackIdRef.current);
-      }
+      setEntered(true);
+      setRunKey((k) => k + 1);
+      return () => {
+        stopScore();
+        if (skipTimerRef.current !== null) {
+          window.clearTimeout(skipTimerRef.current);
+          skipTimerRef.current = null;
+        }
+      };
     }
+
+    elapsedRef.current = 0;
+    lastFrameRef.current = null;
+    phaseRef.current = "seal";
+    setPhase("seal");
+    setPaused(false);
+    setProgress(0);
+    setEntered(false);
     setRunKey((k) => k + 1);
 
+    if (soundEnabledRef.current) {
+      triggerScore(trackIdRef.current);
+    }
+
+    let rafOuter = 0;
+    let rafInner = 0;
+    rafOuter = window.requestAnimationFrame(() => {
+      rafInner = window.requestAnimationFrame(() => {
+        setEntered(true);
+      });
+    });
+
     return () => {
+      window.cancelAnimationFrame(rafOuter);
+      window.cancelAnimationFrame(rafInner);
       stopScore();
       if (skipTimerRef.current !== null) {
         window.clearTimeout(skipTimerRef.current);
@@ -290,19 +331,63 @@ export function CinematicIntro({
   const showTitle = phase === "title" || phase === "exiting";
   const activeWay = WAYS.find((w) => w.id === selectedWay) ?? WAYS[2];
 
+  const isExiting = phase === "exiting";
+  const showVeil = !entered || isExiting;
+
   return (
     <div
+      ref={rootRef}
       role="dialog"
       aria-modal="true"
       aria-label="Introduction cinématique de Shinobi Idle Chronicles"
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#080B12] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-        phase === "exiting" ? "pointer-events-none scale-[1.03] opacity-0" : "scale-100 opacity-100"
+      onPointerMove={(e) => handlePointerMove(e.clientX, e.clientY)}
+      onPointerLeave={() => handlePointerMove((window.innerWidth || 1) / 2, (window.innerHeight || 1) / 2)}
+      className={`intro-root fixed inset-0 z-50 flex h-[100dvh] w-full max-w-full flex-col items-center justify-center overflow-hidden bg-[#080B12] transition-opacity duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        isExiting
+          ? "pointer-events-none opacity-0"
+          : entered
+            ? "opacity-100"
+            : "opacity-0"
       }`}
     >
+      {/* Shoji Sliding Lattice Curtains (Opening & Closing Sanctuary Reveal) */}
+      <div
+        aria-hidden="true"
+        className={`intro-shoji-curtain is-left ${entered && !isExiting ? "is-open" : ""}`}
+      >
+        <span className="shoji-seal-half">忍</span>
+      </div>
+      <div
+        aria-hidden="true"
+        className={`intro-shoji-curtain is-right ${entered && !isExiting ? "is-open" : ""}`}
+      >
+        <span className="shoji-seal-half">傳</span>
+      </div>
+
+      {/* Cinematic Opening / Closing Fade Curtain */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 z-30 bg-[#05070D] transition-opacity ${
+          isExiting
+            ? "duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]"
+            : "duration-[780ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+        } ${showVeil ? "opacity-100" : "opacity-0"}`}
+      />
+
+      {/* Luminous Diagonal Cut Flash between Acts */}
+      <div
+        key={`act-slash-${phase}-${runKey}`}
+        aria-hidden="true"
+        className={`intro-act-slash tint-${selectedWay} ${phase === "exiting" ? "is-hidden" : ""}`}
+      />
+
+      {/* Pointer / Touch Responsive Specular Aura */}
+      <div aria-hidden="true" className={`intro-pointer-glow tint-${selectedWay}`} />
+
       {/* ACT I Backdrop: Moonlit Torii Sanctuary */}
       <div
         aria-hidden="true"
-        className={`absolute inset-0 transition-opacity duration-1000 ${
+        className={`intro-parallax-bg absolute inset-0 transition-opacity duration-700 ${
           phase === "seal" ? "opacity-100" : "opacity-0"
         }`}
       >
@@ -390,14 +475,14 @@ export function CinematicIntro({
       {/* ACT III Backdrop: Panoramic Shinobi Village Horizon */}
       <div
         aria-hidden="true"
-        className={`absolute inset-0 transition-opacity duration-1000 ${
+        className={`intro-parallax-bg absolute inset-0 transition-opacity duration-900 ${
           showTitle ? "opacity-100" : "opacity-0"
         }`}
       >
         <img
           src={heroHorizonArt}
           alt=""
-          className={`h-full w-full object-cover object-center transition-transform duration-[6000ms] ease-out ${
+          className={`h-full w-full object-cover object-center transition-transform duration-[5200ms] ease-out ${
             showTitle ? "scale-105" : "scale-100"
           }`}
         />
@@ -414,6 +499,14 @@ export function CinematicIntro({
               : "from-[#080B12]/95 via-[#080B12]/56 to-[#080B12]/54"
         }`}
       />
+      {/* Breathing horizon mist + opening anamorphic light flare */}
+      <div aria-hidden="true" className={`intro-horizon-mist tint-${selectedWay}`} />
+      <div key={`flare-${runKey}-${phase === "seal" ? "s" : "t"}`} aria-hidden="true" className="intro-anamorphic-sweep" />
+      {phase === "seal" && (
+        <div key={`kanji-${runKey}`} aria-hidden="true" className="intro-kanji-seal">
+          忍
+        </div>
+      )}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(8,11,18,0.08)_0%,rgba(8,11,18,0.72)_80%,rgba(8,11,18,0.92)_100%)]"
@@ -423,7 +516,7 @@ export function CinematicIntro({
       <SakuraCanvas active={isOpen} density={36} accentTint={showTitle ? selectedWay : "crimson"} />
 
       {/* Top Minimal Floating Controls (soundtrack selector + audio + skip) */}
-      <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-2 px-4 pt-[max(14px,env(safe-area-inset-top))] sm:px-6 sm:pt-5">
+      <div className="intro-dock-top absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-2 px-4 pt-[max(14px,env(safe-area-inset-top))] sm:px-6 sm:pt-5">
         <div
           role="group"
           aria-label="Suggestions de bande sonore rythmée"
@@ -478,10 +571,7 @@ export function CinematicIntro({
           {!showTitle && (
             <button
               type="button"
-              onClick={() => {
-                stopScore();
-                handleEnterGame();
-              }}
+              onClick={handleEnterGame}
               className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/20 bg-[#080B12]/72 px-4 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:border-amber-300/65 hover:bg-white/10 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Passer</span>
@@ -492,14 +582,14 @@ export function CinematicIntro({
       </div>
 
       {/* Center Stage */}
-      <div className="relative z-10 flex w-full max-w-4xl flex-col items-center justify-center px-5 pb-20 pt-14 sm:pb-24 text-center">
+      <div className="relative z-10 flex w-full max-w-4xl flex-col items-center justify-center overflow-hidden px-5 pb-20 pt-14 sm:pb-24 text-center">
         <div
-          className={`transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          className={`intro-emblem-stage intro-parallax-emblem ${
             showTriad
-              ? "scale-75 opacity-25"
+              ? "is-triad"
               : showTitle
-                ? "scale-[0.84] sm:scale-92 opacity-100"
-                : "scale-110 opacity-100"
+                ? "is-title"
+                : "is-seal"
           }`}
         >
           <ShinobiLogoMark
@@ -509,6 +599,9 @@ export function CinematicIntro({
             accentTint={showTitle ? selectedWay : "crimson"}
           />
         </div>
+
+        {/* Stable vertical slot so the emblem never jumps between Act I, II and III */}
+        <div className="intro-act-slot flex w-full flex-col items-center justify-start">
 
         {/* ACT I Hook · Dynamic Logo Wordmark Reveal */}
         {phase === "seal" && (
@@ -534,20 +627,23 @@ export function CinematicIntro({
 
         {/* ACT II Triad Callouts */}
         {showTriad && (
-          <div className="mt-4 grid w-full max-w-xl grid-cols-3 gap-2 sm:gap-6 px-2 text-center drop-shadow-[0_4px_18px_rgba(0,0,0,0.95)]">
-            <div className="flex flex-col items-center gap-1">
+          <div
+            key={`triad-labels-${runKey}`}
+            className="mt-4 grid w-full max-w-xl grid-cols-3 gap-2 sm:gap-6 px-2 text-center drop-shadow-[0_4px_18px_rgba(0,0,0,0.95)]"
+          >
+            <div className="intro-triad-item flex flex-col items-center gap-1" style={{ animationDelay: "120ms" }}>
               <Wind className="h-4 w-4 sm:h-5 sm:w-5 text-sky-300" />
               <span className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.16em] text-sky-200">
                 Vent d&apos;Azur
               </span>
             </div>
-            <div className="flex flex-col items-center gap-1">
+            <div className="intro-triad-item flex flex-col items-center gap-1" style={{ animationDelay: "260ms" }}>
               <Flame className="h-4 w-4 sm:h-5 sm:w-5 text-amber-300" />
               <span className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.16em] text-amber-200">
                 Flamme Solaire
               </span>
             </div>
-            <div className="flex flex-col items-center gap-1">
+            <div className="intro-triad-item flex flex-col items-center gap-1" style={{ animationDelay: "400ms" }}>
               <Shield className="h-4 w-4 sm:h-5 sm:w-5 text-rose-300" />
               <span className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.16em] text-rose-200">
                 Poing Écarlate
@@ -558,13 +654,17 @@ export function CinematicIntro({
 
         {/* ACT III Interactive Title Screen */}
         {showTitle && (
-          <div className="mt-1 sm:mt-2 flex w-full flex-col items-center anim-fade-up">
+          <div key={`title-stage-${runKey}`} className="mt-1 sm:mt-2 flex w-full flex-col items-center anim-fade-up">
             <KineticTitle animateKey={runKey} size="intro" accentTint={selectedWay} />
 
             {/* Game promise highlights (clean unboxed horizontal band) */}
             <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] sm:text-xs font-medium text-slate-200/95 drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
-              {HIGHLIGHTS.map(({ icon: Icon, label }) => (
-                <span key={label} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              {HIGHLIGHTS.map(({ icon: Icon, label }, idx) => (
+                <span
+                  key={label}
+                  className="intro-highlight-item inline-flex items-center gap-1.5 whitespace-nowrap"
+                  style={{ animationDelay: `${180 + idx * 95}ms` }}
+                >
                   <Icon className="h-3.5 w-3.5 text-amber-300 shrink-0" />
                   <span>{label}</span>
                 </span>
@@ -578,13 +678,14 @@ export function CinematicIntro({
                 aria-label="Choisir l'ambiance de votre voie"
                 className="grid w-full grid-cols-3 gap-2"
               >
-                {WAYS.map((way) => {
+                {WAYS.map((way, idx) => {
                   const Icon = way.icon;
                   const active = way.id === selectedWay;
                   return (
                     <button
                       key={way.id}
                       type="button"
+                      style={{ animationDelay: `${300 + idx * 80}ms` }}
                       onClick={() => {
                         setSelectedWay(way.id);
                         playChordFx(
@@ -596,9 +697,9 @@ export function CinematicIntro({
                           soundEnabledRef.current
                         );
                       }}
-                      className={`inline-flex min-h-[40px] flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 rounded-xl border px-2 py-2 text-[10px] sm:text-xs font-semibold backdrop-blur-md transition-all cursor-pointer ${
+                      className={`intro-way-card inline-flex min-h-[40px] flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 rounded-xl border px-2 py-2 text-[10px] sm:text-xs font-semibold backdrop-blur-md cursor-pointer ${
                         active
-                          ? way.activeClass
+                          ? `${way.activeClass} is-active`
                           : "border-white/15 bg-[#080B12]/65 text-slate-300 hover:border-white/35 hover:text-white"
                       }`}
                     >
@@ -608,31 +709,35 @@ export function CinematicIntro({
                   );
                 })}
               </div>
-              <p className="min-h-[20px] text-xs sm:text-sm text-slate-200/90 drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
+              <p
+                key={activeWay.id}
+                className="intro-tagline-swap min-h-[20px] text-xs sm:text-sm text-slate-200/90 drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]"
+              >
                 {activeWay.tagline}
               </p>
             </div>
 
             {/* Primary CTA */}
-            <div className="mt-5 flex items-center justify-center gap-3">
+            <div className="intro-cta-wrap mt-5 flex items-center justify-center gap-3">
               <button
                 type="button"
                 onClick={handleEnterGame}
-                className={`inline-flex min-h-[50px] items-center gap-2 rounded-xl px-7 sm:px-9 text-sm sm:text-base font-bold tracking-wide transition-all whitespace-nowrap shrink-0 cursor-pointer ${activeWay.ctaClass}`}
+                className={`intro-cta-btn inline-flex min-h-[50px] items-center gap-2 rounded-xl px-7 sm:px-9 text-sm sm:text-base font-bold tracking-wide whitespace-nowrap shrink-0 cursor-pointer ${activeWay.ctaClass}`}
               >
-                <span>Entrer dans le sanctuaire</span>
-                <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
+                <span className="relative z-10">Entrer dans le sanctuaire</span>
+                <ChevronRight className="intro-cta-arrow relative z-10 h-4 w-4 sm:h-5 sm:w-5" />
               </button>
             </div>
           </div>
         )}
+        </div>
       </div>
 
       {/* Sleek Bottom Timeline Dock */}
-      <div className="absolute inset-x-0 bottom-0 z-20 mx-auto flex w-full max-w-2xl flex-col gap-2.5 px-4 pb-[max(14px,env(safe-area-inset-bottom))] sm:px-6">
+      <div className="intro-dock-bottom absolute inset-x-0 bottom-0 z-20 mx-auto flex w-full max-w-2xl flex-col gap-2.5 px-4 pb-[max(14px,env(safe-area-inset-bottom))] sm:px-6">
         <div className="h-0.5 w-full overflow-hidden rounded-full bg-white/15">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-rose-500 via-amber-300 to-sky-300 transition-[width] duration-100 ease-linear"
+            className="intro-progress-fill relative h-full rounded-full bg-gradient-to-r from-rose-500 via-amber-300 to-sky-300 transition-[width] duration-100 ease-linear"
             style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
           />
         </div>

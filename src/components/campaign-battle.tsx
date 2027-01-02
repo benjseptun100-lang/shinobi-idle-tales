@@ -15,6 +15,18 @@ import {
 import forest from '@/src/assets/forest-battle-refined.png';
 import twilightArena from '@/src/assets/images/battle_arena_twilight_1798250658506.jpg';
 import moonlitBridge from '@/src/assets/images/arena_moonlit_bridge_1798252152636.jpg';
+import arenaVolcanicShrineAsset from "@/src/assets/images/arena_volcanic_shrine_1798824888171.jpg.asset.json";
+const arenaVolcanicShrine = arenaVolcanicShrineAsset.url;
+import arenaFrozenPeakAsset from "@/src/assets/images/arena_frozen_peak_1798824888785.jpg.asset.json";
+const arenaFrozenPeak = arenaFrozenPeakAsset.url;
+import arenaSkyCitadelAsset from "@/src/assets/images/arena_sky_citadel_1798919352255.jpg.asset.json";
+const arenaSkyCitadel = arenaSkyCitadelAsset.url;
+import bossCrimsonKitsuneAsset from "@/src/assets/images/boss_crimson_kitsune_1798919352978.jpg.asset.json";
+const bossCrimsonKitsune = bossCrimsonKitsuneAsset.url;
+import enemyBossArtAsset from "@/src/assets/images/enemy_boss_1798824731282.jpg.asset.json";
+const enemyBossArt = enemyBossArtAsset.url;
+import bossSusanooWarlordAsset from "@/src/assets/images/boss_susanoo_warlord_1798919352312.jpg.asset.json";
+const bossSusanooWarlord = bossSusanooWarlordAsset.url;
 import { Button } from '@/src/components/ui/button';
 import {
   Dialog,
@@ -115,6 +127,7 @@ export function CampaignBattle({
     technique: string;
     kanji: string;
     variant: ImpactVariant;
+    isUR?: boolean;
   } | null>(null);
   const [floatingHits, setFloatingHits] = useState<FloatingHit[]>([]);
   const [popup, setPopup] = useState<CombatPopup | null>(null);
@@ -187,7 +200,7 @@ export function CampaignBattle({
 
   useEffect(() => {
     if (!cbCutIn) return;
-    const t = setTimeout(() => setCbCutIn(null), 740);
+    const t = setTimeout(() => setCbCutIn(null), cbCutIn.isUR ? 1150 : 740);
     return () => clearTimeout(t);
   }, [cbCutIn]);
 
@@ -292,13 +305,25 @@ export function CampaignBattle({
           Vent: '風',
           Taijutsu: '拳',
         };
+        const isCasterUR = caster?.rarity === 'UR';
+        const urTechniques: Record<number, { technique: string; kanji: string }> = {
+          11: { technique: 'FOUDRE CÉLESTE', kanji: '雷' },
+          14: { technique: 'HIRAISHIN · ÉCLAIR', kanji: '閃' },
+          15: { technique: 'TENGAI SHINSEI', kanji: '天' },
+          16: { technique: 'MOKUTON · COLOSSE', kanji: '木' },
+          17: { technique: 'KAMUI · VORTEX', kanji: '虚' },
+          18: { technique: 'SHINRA TENSEI', kanji: '神' },
+          21: { technique: 'YAGAI · DRAGON ROUGE', kanji: '龍' },
+        };
+        const urMeta = caster ? urTechniques[caster.portrait] : undefined;
         setCbCutIn({
           id: Date.now(),
           name: caster ? caster.name : 'Escouade',
-          portraitSrc: caster ? ninjaPortraits[caster.portrait] : undefined,
-          technique: `JUTSU ${encounter.weakness.toUpperCase()}`,
-          kanji: elemKanji[encounter.weakness] ?? '忍',
-          variant: encounter.weakness,
+          ...(caster ? { portraitSrc: ninjaPortraits[caster.portrait] } : {}),
+          technique: isCasterUR && urMeta ? urMeta.technique : `JUTSU ${encounter.weakness.toUpperCase()}`,
+          kanji: isCasterUR && urMeta ? urMeta.kanji : (elemKanji[encounter.weakness] ?? '忍'),
+          variant: isCasterUR ? 'ultimate' : encounter.weakness,
+          ...(isCasterUR ? { isUR: true } : {}),
         });
         setShakeEnemy(true);
         cbParticlesRef.current?.spawnAtPercent(72, 48, encounter.weakness, 1.55);
@@ -558,7 +583,7 @@ export function CampaignBattle({
               <div className="cb-dilemma-box">
                 <div className="cb-dilemma-head">
                   <Brain className="w-4 h-4 text-primary" />
-                  <span>Réflexion tactique avant le combat</span>
+                  <span>Stratégie d’ouverture</span>
                 </div>
                 <p>{encounter.briefingPrompt}</p>
                 <div className="cb-strategy-grid">
@@ -625,11 +650,14 @@ export function CampaignBattle({
               <img
                 className="cb-arena-bg"
                 src={
-                  encounter.node.boss || encounter.node.chapter % 3 === 0
-                    ? moonlitBridge
-                    : encounter.node.chapter % 3 === 2
-                      ? twilightArena
-                      : forest
+                  [
+                    forest,
+                    twilightArena,
+                    moonlitBridge,
+                    arenaVolcanicShrine,
+                    arenaFrozenPeak,
+                    arenaSkyCitadel,
+                  ][(Math.max(1, encounter.node.chapter) - 1) % 6]
                 }
                 alt=""
                 aria-hidden="true"
@@ -644,11 +672,12 @@ export function CampaignBattle({
               {cbCutIn && (
                 <UltimateCutIn
                   key={`cb-cutin-${cbCutIn.id}`}
-                  portraitSrc={cbCutIn.portraitSrc}
+                  {...(cbCutIn.portraitSrc ? { portraitSrc: cbCutIn.portraitSrc } : {})}
                   name={cbCutIn.name}
                   technique={cbCutIn.technique}
                   kanji={cbCutIn.kanji}
                   variant={cbCutIn.variant}
+                  {...(cbCutIn.isUR ? { isUR: true } : {})}
                 />
               )}
               <FloatingDamageLayer hits={floatingHits} />
@@ -728,12 +757,23 @@ export function CampaignBattle({
                 </div>
 
                 {/* Enemy */}
-                <div className={`cb-fighter enemy ${shakeEnemy ? 'fighter-shake fighter-hit-flash' : ''}`}>
-                  <div className="cb-enemy-portrait">
+                <div className={`cb-fighter enemy ${encounter.node.boss ? 'is-chapter-boss' : ''} ${shakeEnemy ? 'fighter-shake fighter-hit-flash' : ''}`}>
+                  <div className={`cb-enemy-portrait ${encounter.node.boss ? 'is-boss-frame' : ''}`}>
                     <span className="cb-enemy-sprite-aura" aria-hidden="true">
                       <PixelShinobi rival />
                     </span>
-                    <img src={ninjaPortraits[encounter.portraitIndex]} alt={encounter.enemyTitle} />
+                    <img
+                      src={
+                        encounter.node.boss
+                          ? encounter.node.chapter <= 2
+                            ? bossCrimsonKitsune
+                            : encounter.node.chapter <= 4
+                              ? enemyBossArt
+                              : bossSusanooWarlord
+                          : ninjaPortraits[encounter.portraitIndex]
+                      }
+                      alt={encounter.enemyTitle}
+                    />
                     <span className="cb-enemy-kanji">{encounter.kanji}</span>
                     {enemyStunned && <em className="cb-stun-badge">ÉTOURDI</em>}
                   </div>

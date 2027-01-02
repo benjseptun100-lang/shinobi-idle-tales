@@ -57,10 +57,10 @@ export function saveIntroTrackId(id: IntroTrackId): void {
 }
 
 type ActiveScoreHandle = {
-  stop: () => void;
+  stop: (fadeMs?: number) => void;
 };
 
-function playTaiko(ctx: AudioContext, time: number, freq: number, gainPeak: number, dur: number) {
+function playTaiko(ctx: AudioContext, dest: AudioNode, time: number, freq: number, gainPeak: number, dur: number) {
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.type = 'sine';
@@ -70,12 +70,12 @@ function playTaiko(ctx: AudioContext, time: number, freq: number, gainPeak: numb
   gain.gain.linearRampToValueAtTime(gainPeak, time + 0.012);
   gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
   osc.connect(gain);
-  gain.connect(ctx.destination);
+  gain.connect(dest);
   osc.start(time);
   osc.stop(time + dur + 0.03);
 }
 
-function playPluck(ctx: AudioContext, time: number, freq: number, gainPeak: number, dur: number) {
+function playPluck(ctx: AudioContext, dest: AudioNode, time: number, freq: number, gainPeak: number, dur: number) {
   const osc = ctx.createOscillator();
   const filter = ctx.createBiquadFilter();
   const gain = ctx.createGain();
@@ -89,12 +89,12 @@ function playPluck(ctx: AudioContext, time: number, freq: number, gainPeak: numb
   gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
   osc.connect(filter);
   filter.connect(gain);
-  gain.connect(ctx.destination);
+  gain.connect(dest);
   osc.start(time);
   osc.stop(time + dur + 0.04);
 }
 
-function playWhoosh(ctx: AudioContext, time: number, dur: number, peak: number, startHz: number, endHz: number) {
+function playWhoosh(ctx: AudioContext, dest: AudioNode, time: number, dur: number, peak: number, startHz: number, endHz: number) {
   const bufferSize = Math.max(1, Math.floor(ctx.sampleRate * dur));
   const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
   const data = buffer.getChannelData(0);
@@ -114,7 +114,7 @@ function playWhoosh(ctx: AudioContext, time: number, dur: number, peak: number, 
   gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
   src.connect(filter);
   filter.connect(gain);
-  gain.connect(ctx.destination);
+  gain.connect(dest);
   src.start(time);
   src.stop(time + dur + 0.02);
 }
@@ -142,25 +142,31 @@ export function startIntroSoundtrack(trackId: IntroTrackId): ActiveScoreHandle {
   const now = ctx.currentTime + 0.04;
   const beat = 60 / track.bpm;
 
+  // Master gain for smooth fade-in on intro open and fade-out on close
+  const masterGain = ctx.createGain();
+  masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+  masterGain.gain.linearRampToValueAtTime(1, now + 0.55);
+  masterGain.connect(ctx.destination);
+
   // --- Synchronized Logo Animation SFX Cues (matching ShinobiLogoMark timings) ---
   // 0.00s: Chakra bloom swell
-  playWhoosh(ctx, now, 0.55, 0.06, 260, 1400);
+  playWhoosh(ctx, masterGain, now, 0.55, 0.06, 260, 1400);
   // 0.24s: Dual shockwave ripple taiko hit
-  playTaiko(ctx, now + 0.24, 118, track.pulseGain * 1.15, 0.42);
+  playTaiko(ctx, masterGain, now + 0.24, 118, track.pulseGain * 1.15, 0.42);
   // 0.72s: Ink-brush stroke-draw sweep
-  playWhoosh(ctx, now + 0.72, 0.42, 0.055, 1800, 420);
-  playPluck(ctx, now + 0.76, track.scaleHz[2] ?? 293.66, 0.06, 0.45);
+  playWhoosh(ctx, masterGain, now + 0.72, 0.42, 0.055, 1800, 420);
+  playPluck(ctx, masterGain, now + 0.76, track.scaleHz[2] ?? 293.66, 0.06, 0.45);
   // 1.08s: Torii spring rise chime
-  playPluck(ctx, now + 1.08, track.scaleHz[4] ?? 392, 0.075, 0.65);
-  playTaiko(ctx, now + 1.08, 92, track.pulseGain, 0.36);
+  playPluck(ctx, masterGain, now + 1.08, track.scaleHz[4] ?? 392, 0.075, 0.65);
+  playTaiko(ctx, masterGain, now + 1.08, 92, track.pulseGain, 0.36);
   // 1.45s: Metallic sheen sweep shimmer
-  playWhoosh(ctx, now + 1.45, 0.34, 0.05, 900, 4200);
-  playPluck(ctx, now + 1.48, track.scaleHz[5] ?? 440, 0.055, 0.4);
+  playWhoosh(ctx, masterGain, now + 1.45, 0.34, 0.05, 900, 4200);
+  playPluck(ctx, masterGain, now + 1.48, track.scaleHz[5] ?? 440, 0.055, 0.4);
   // 1.75s: "SHINOBI" wordmark heroic reveal chord
-  playTaiko(ctx, now + 1.75, 132, track.pulseGain * 1.35, 0.62);
-  playPluck(ctx, now + 1.75, track.scaleHz[0] ?? 220, 0.07, 1.1);
-  playPluck(ctx, now + 1.77, track.scaleHz[4] ?? 392, 0.065, 1.15);
-  playPluck(ctx, now + 1.79, track.scaleHz[6] ?? 523.25, 0.05, 1.25);
+  playTaiko(ctx, masterGain, now + 1.75, 132, track.pulseGain * 1.35, 0.62);
+  playPluck(ctx, masterGain, now + 1.75, track.scaleHz[0] ?? 220, 0.07, 1.1);
+  playPluck(ctx, masterGain, now + 1.77, track.scaleHz[4] ?? 392, 0.065, 1.15);
+  playPluck(ctx, masterGain, now + 1.79, track.scaleHz[6] ?? 523.25, 0.05, 1.25);
 
   // --- Rhythmic Taiko & Pentatonic Ostinato Loop (approx 9 seconds) ---
   const patternSteps = 16;
@@ -168,31 +174,51 @@ export function startIntroSoundtrack(trackId: IntroTrackId): ActiveScoreHandle {
   for (let i = 0; i < patternSteps; i++) {
     const t = now + 2.1 + i * stepDur;
     if (i % 4 === 0) {
-      playTaiko(ctx, t, 108, track.pulseGain * 0.9, 0.32);
+      playTaiko(ctx, masterGain, t, 108, track.pulseGain * 0.9, 0.32);
     } else if (i % 4 === 2) {
-      playTaiko(ctx, t, 82, track.pulseGain * 0.65, 0.24);
+      playTaiko(ctx, masterGain, t, 82, track.pulseGain * 0.65, 0.24);
     } else if (i % 2 === 1 && track.id === 'torii_storm') {
-      playTaiko(ctx, t, 155, track.pulseGain * 0.38, 0.12);
+      playTaiko(ctx, masterGain, t, 155, track.pulseGain * 0.38, 0.12);
     }
 
     if (i % 2 === 0 || track.id === 'torii_storm') {
       const noteIdx = (i * 2 + (track.id === 'midnight_blade' ? 1 : 0)) % track.scaleHz.length;
       const freq = track.scaleHz[noteIdx] ?? 329.63;
-      playPluck(ctx, t, freq, 0.042, stepDur * 1.45);
+      playPluck(ctx, masterGain, t, freq, 0.042, stepDur * 1.45);
     }
   }
 
   let closed = false;
+  let closeTimer: number | null = null;
+  const closeNow = () => {
+    if (closeTimer !== null) {
+      window.clearTimeout(closeTimer);
+      closeTimer = null;
+    }
+    try {
+      void ctx?.close().catch(() => {});
+    } catch {
+      // Already closed
+    }
+    ctx = null;
+  };
   return {
-    stop: () => {
+    stop: (fadeMs = 0) => {
       if (closed) return;
       closed = true;
-      try {
-        void ctx?.close().catch(() => {});
-      } catch {
-        // Already closed
+      if (ctx && fadeMs > 0) {
+        try {
+          const t = ctx.currentTime;
+          masterGain.gain.cancelScheduledValues(t);
+          masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), t);
+          masterGain.gain.linearRampToValueAtTime(0.0001, t + fadeMs / 1000);
+          closeTimer = window.setTimeout(closeNow, fadeMs + 40);
+          return;
+        } catch {
+          // Fallback to immediate close
+        }
       }
-      ctx = null;
+      closeNow();
     },
   };
 }

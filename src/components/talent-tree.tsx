@@ -1,4 +1,6 @@
 import { Lock, RotateCcw, Sparkles } from 'lucide-react';
+import masteryTalentsBannerAsset from "@/src/assets/images/mastery_talents_banner_1798921829308.jpg.asset.json";
+const masteryTalentsBanner = masteryTalentsBannerAsset.url;
 import { Button } from '@/src/components/ui/button';
 import type { Ninja } from '@/src/lib/game';
 import {
@@ -77,16 +79,17 @@ export function TalentTree({
   };
 
   return (
-    <section className="talent-tree-panel" aria-label={`Arbre des talents de ${ninja.name}`}>
-      <div className="talent-header">
-        <div>
-          <span className="eyebrow">Arbre des talents & maîtrise</span>
-          <h3>Voie de {ninja.element}</h3>
+    <section className="talent-tree-panel is-luminous" aria-label={`Arbre des talents de ${ninja.name}`}>
+      <div className="panel-art-banner is-violet is-compact">
+        <img src={masteryTalentsBanner} alt="Voie élémentaire" loading="lazy" />
+        <div className="panel-art-veil" aria-hidden="true" />
+        <div className="panel-art-caption">
+          <span className="eyebrow">Arbre des talents</span>
+          <strong>Voie de {ninja.element}</strong>
         </div>
-        <div className="talent-points-pill">
-          <strong>{available}</strong>
-          <span>pt{available > 1 ? 's' : ''} libre{available > 1 ? 's' : ''}</span>
-          <small>({spent}/{total})</small>
+        <div className="banner-timer-corner">
+          <Sparkles size={12} />
+          <span>{available} pt{available > 1 ? 's' : ''} ({spent}/{total})</span>
         </div>
       </div>
 

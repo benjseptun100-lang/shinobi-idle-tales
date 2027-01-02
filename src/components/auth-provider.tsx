@@ -23,6 +23,7 @@ import {
   testFirestoreConnection,
   type SocialProviderId,
 } from '@/src/lib/firebase';
+import { clearCloudSyncCache } from '@/src/lib/cloud-sync';
 
 type AuthContextValue = {
   user: User | null;
@@ -46,6 +47,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [, setRevision] = useState(0);
   const [authReady, setAuthReady] = useState(false);
   const [busyProvider, setBusyProvider] = useState<string | null>(null);
   const [authError, setAuthError] = useState('');
@@ -89,6 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const updated = await linkSocialProvider(id);
       setUser(updated);
+      setRevision((r) => r + 1);
       setAuthInfo(`${PROVIDER_META[id].label} a été lié à votre compte.`);
       return true;
     } catch (error) {
@@ -180,11 +183,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAuthInfo('');
     try {
       const refreshed = await refreshAuthUser();
-      setUser(refreshed ? ({ ...refreshed } as User) : null);
+      setUser(auth.currentUser ?? refreshed);
+      setRevision((r) => r + 1);
       if (refreshed?.emailVerified) {
         // Force fresh ID token claim for Firestore rules
         await refreshed.getIdToken(true);
-        setUser(auth.currentUser);
+        setUser(auth.currentUser ?? refreshed);
+        setRevision((r) => r + 1);
         setAuthInfo('Adresse vérifiée ! La sauvegarde cloud est désormais active.');
         return true;
       }
@@ -202,9 +207,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setBusyProvider('logout');
     setAuthError('');
     setAuthInfo('');
+    const prevUid = auth.currentUser?.uid;
     try {
       await signOutAccount();
+      clearCloudSyncCache(prevUid);
       setUser(null);
+      setRevision((r) => r + 1);
       setAuthInfo('Déconnecté. Votre jeu continue en mode local.');
     } catch (error) {
       setAuthError(formatAuthError(error));

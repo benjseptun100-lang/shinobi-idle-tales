@@ -1,4 +1,6 @@
 import { Clock, Coins, Flame, Gift, Sparkles, X } from 'lucide-react';
+import prestigeBannerAsset from "@/src/assets/images/prestige_banner_1798921468001.jpg.asset.json";
+const prestigeBanner = prestigeBannerAsset.url;
 import { Button } from '@/src/components/ui/button';
 
 function formatElapsed(seconds: number): string {
@@ -38,20 +40,24 @@ export function OfflineReportModal({
 
   return (
     <div className="sg-backdrop offline-backdrop" role="dialog" aria-modal="true" aria-label="Rapport de retour hors-ligne" onClick={onClose}>
-      <div className="offline-modal" onClick={(e) => e.stopPropagation()}>
+      <div className="offline-modal is-illustrated" onClick={(e) => e.stopPropagation()}>
         <button type="button" className="offline-close" onClick={onClose} aria-label="Fermer le rapport">
           <X size={16} />
         </button>
 
-        <div className="offline-crest" aria-hidden="true">
-          <span className="offline-ring" />
-          <span className="offline-kanji">帰</span>
+        <div className="offline-hero-banner">
+          <img src={prestigeBanner} alt="" aria-hidden="true" />
+          <div className="panel-art-veil" aria-hidden="true" />
+          <div className="offline-crest" aria-hidden="true">
+            <span className="offline-ring" />
+            <span className="offline-kanji">帰</span>
+          </div>
         </div>
 
         <span className="eyebrow">Pendant votre absence</span>
         <h2>Rapport de retour</h2>
         <p className="offline-sub">
-          <Clock size={13} /> Vos shinobis ont veillé pendant <strong>{formatElapsed(seconds)}</strong>.
+          <Clock size={13} /> Veille : <strong>{formatElapsed(seconds)}</strong>
         </p>
 
         <div className="offline-rewards-grid">
@@ -81,9 +87,9 @@ export function OfflineReportModal({
         )}
 
         <div className="offline-actions">
-          <Button disabled={busy} onClick={() => void onClaim()}>
+          <Button className="btn-luminous is-gold" disabled={busy} onClick={() => void onClaim()}>
             <Gift size={15} />
-            Tout récolter maintenant
+            Tout récolter
           </Button>
           <Button variant="ghost" size="sm" onClick={onClose}>
             Plus tard

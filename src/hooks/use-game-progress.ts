@@ -37,6 +37,8 @@ export function useGameProgress() {
   const [state, setState] = useState<GameState>(createGameState);
   const [ready, setReady] = useState(false);
   const [status, setStatus] = useState("Chargement de la sauvegarde…");
+  const [lastSyncError, setLastSyncError] = useState("");
+  const [isSyncing, setIsSyncing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [clock, setClock] = useState(() => createActionRuntime(0));
   const [cloudLoadAttempt, setCloudLoadAttempt] = useState(0);
@@ -62,6 +64,8 @@ export function useGameProgress() {
       if (!force && !cloudDirtyRef.current) return false;
 
       cloudSyncingRef.current = true;
+      setIsSyncing(true);
+      setLastSyncError("");
       cloudDirtyRef.current = false;
       setStatus("Synchronisation cloud…");
       try {
@@ -75,10 +79,12 @@ export function useGameProgress() {
         return true;
       } catch {
         cloudDirtyRef.current = true;
+        setLastSyncError("Cloud indisponible · sauvegarde locale active");
         setStatus("Cloud indisponible · sauvegarde locale active");
         return false;
       } finally {
         cloudSyncingRef.current = false;
+        setIsSyncing(false);
       }
     },
     [user]
@@ -201,6 +207,7 @@ export function useGameProgress() {
     if (loadedUidRef.current === user.uid) return;
     hydratedUidRef.current = undefined;
     cloudDirtyRef.current = false;
+    setLastSyncError("");
     setReady(false);
 
     let cancelled = false;
@@ -213,7 +220,11 @@ export function useGameProgress() {
       try {
         cloudSave = await loadCloudSave(user.uid);
       } catch {
-        if (!cancelled) setStatus("Chargement du compte impossible · reconnectez-vous au réseau ou relancez la synchronisation");
+        if (!cancelled) {
+          const message = "Chargement du compte impossible · reconnectez-vous au réseau ou relancez la synchronisation";
+          setLastSyncError(message);
+          setStatus(message);
+        }
         return;
       }
       if (cancelled) return;
@@ -340,6 +351,8 @@ export function useGameProgress() {
     busy,
     userId: user?.uid ?? null,
     status,
+    lastSyncError,
+    isSyncing,
     sync,
     syncCloudNow,
     importSave,

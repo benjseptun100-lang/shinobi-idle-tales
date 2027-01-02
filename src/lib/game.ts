@@ -75,11 +75,24 @@ export const ninjaCatalog: Ninja[] = [...initialNinjas,
   { id: 10, name: 'Iyori', role: 'Guérisseuse', element: 'Terre', rarity: 'SSR', level: 1, power: 200, portrait: 9 },
   { id: 11, name: 'Jafū', role: 'Renégat', element: 'Vent', rarity: 'SSR', level: 1, power: 200, portrait: 10 },
   { id: 12, name: 'Shiden', role: 'Éclaireur', element: 'Foudre', rarity: 'UR', level: 1, power: 200, portrait: 11 },
+  { id: 13, name: 'Jiraiya', role: 'Ermite', element: 'Feu', rarity: 'SSR', level: 1, power: 200, portrait: 12 },
+  { id: 14, name: 'Tsunade', role: 'Hokage', element: 'Terre', rarity: 'SSR', level: 1, power: 200, portrait: 13 },
+  { id: 15, name: 'Minato', role: 'Éclair', element: 'Vent', rarity: 'UR', level: 1, power: 200, portrait: 14 },
+  { id: 16, name: 'Madara', role: 'Conquérant', element: 'Feu', rarity: 'UR', level: 1, power: 200, portrait: 15 },
+  { id: 17, name: 'Hashirama', role: 'Fondateur', element: 'Terre', rarity: 'UR', level: 1, power: 200, portrait: 16 },
+  { id: 18, name: 'Obito', role: 'Fantôme', element: 'Foudre', rarity: 'UR', level: 1, power: 200, portrait: 17 },
+  { id: 19, name: 'Pain', role: 'Souverain', element: 'Vent', rarity: 'UR', level: 1, power: 200, portrait: 18 },
+  { id: 20, name: 'Orochimaru', role: 'Alchimiste', element: 'Terre', rarity: 'SSR', level: 1, power: 200, portrait: 19 },
+  { id: 21, name: 'Shikamaru', role: 'Stratège', element: 'Terre', rarity: 'SR', level: 1, power: 200, portrait: 20 },
+  { id: 22, name: 'Might Guy', role: 'Maître', element: 'Taijutsu', rarity: 'UR', level: 1, power: 200, portrait: 21 },
+  { id: 23, name: 'Kisame', role: 'Bretteur', element: 'Vent', rarity: 'SSR', level: 1, power: 200, portrait: 22 },
+  { id: 24, name: 'Deidara', role: 'Artiste', element: 'Feu', rarity: 'SR', level: 1, power: 200, portrait: 23 },
 ];
 export const summonPools = [
-  { id: 'leaf', name: 'Volonté de la Feuille', subtitle: 'Les liens de Konoha', portraits: [0, 1, 2, 3, 4, 7], featured: 4 },
-  { id: 'sand', name: 'Gardiens du Sable', subtitle: 'Terre, défense et détermination', portraits: [2, 4, 5, 7], featured: 5 },
-  { id: 'shadow', name: 'Ombres légendaires', subtitle: 'Illusions et maîtres de la foudre', portraits: [1, 3, 6, 7, 8, 9, 10, 11], featured: 6 },
+  { id: 'leaf', name: 'Volonté de la Feuille', subtitle: 'Les liens de Konoha', portraits: [0, 1, 2, 3, 4, 7, 12, 16, 20, 21], featured: 21 },
+  { id: 'sand', name: 'Gardiens du Sable', subtitle: 'Terre, défense et détermination', portraits: [2, 4, 5, 7, 13, 16, 19, 20, 23], featured: 13 },
+  { id: 'shadow', name: 'Ombres légendaires', subtitle: 'Illusions et maîtres de la foudre', portraits: [1, 3, 6, 7, 8, 9, 10, 11, 15, 17, 18, 19, 22, 23], featured: 18 },
+  { id: 'legend', name: 'Panthéon Légendaire', subtitle: 'Hokage, Sannin & seigneurs UR', portraits: [0, 3, 6, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22], featured: 16 },
 ] as const;
 export type SummonPoolId = typeof summonPools[number]['id'];
 export const PITY_THRESHOLD = 40;

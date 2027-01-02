@@ -151,19 +151,27 @@ export function UltimateCutIn({
   technique = 'RASENGAN',
   kanji = '螺旋',
   variant = 'ultimate',
+  isUR = false,
 }: {
   portraitSrc?: string;
   name: string;
   technique?: string;
   kanji?: string;
   variant?: ImpactVariant;
+  isUR?: boolean;
 }) {
   return (
     <div
-      className={`ultimate-cutin cutin-${variant.toLowerCase()}`}
+      className={`ultimate-cutin cutin-${variant.toLowerCase()} ${isUR ? 'is-ur-fullscreen' : ''}`}
       aria-hidden="true"
     >
       <div className="cutin-backdrop" />
+      {isUR && (
+        <>
+          <div className="cutin-ur-beams" />
+          <div className="cutin-ur-kanji-burst">{kanji}</div>
+        </>
+      )}
       <div className="cutin-band">
         <div className="cutin-speedlines" />
         {portraitSrc ? (
@@ -175,6 +183,7 @@ export function UltimateCutIn({
           />
         ) : null}
         <div className="cutin-copy">
+          {isUR && <span className="cutin-ur-badge">★ TECHNIQUE MYTHIQUE UR ★</span>}
           <small>{name}</small>
           <strong>{technique}</strong>
         </div>

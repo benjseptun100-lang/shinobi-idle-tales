@@ -12,6 +12,8 @@ import {
   saveElementalMastery,
   type ElementalMasteryState,
 } from '@/src/lib/elemental-mastery';
+import masteryTalentsBannerAsset from "@/src/assets/images/mastery_talents_banner_1798921829308.jpg.asset.json";
+const masteryTalentsBanner = masteryTalentsBannerAsset.url;
 import type { SoundKind } from '@/src/lib/game-sound';
 
 export function ElementalMasteryPanel({
@@ -53,20 +55,19 @@ export function ElementalMasteryPanel({
   };
 
   return (
-    <section className="mastery-panel" aria-label="Arbre de maîtrise élémentaire global du clan">
-      <div className="mastery-head">
-        <div>
+    <section className="mastery-panel is-luminous" aria-label="Arbre de maîtrise élémentaire global du clan">
+      <div className="panel-art-banner is-cyan">
+        <img src={masteryTalentsBanner} alt="Sanctuaire des éléments" loading="eager" />
+        <div className="panel-art-veil" aria-hidden="true" />
+        <div className="panel-art-caption">
           <span className="eyebrow">
-            <Flame size={12} /> Savoir collectif du clan
+            <Flame size={11} className="inline mr-1" /> Savoir collectif
           </span>
-          <h2>Maîtrise Élémentaire</h2>
-          <small>
-            Bonus permanent appliqué à tous vos shinobis et à chaque jutsu élémentaire.
-          </small>
+          <strong>Maîtrise Élémentaire</strong>
         </div>
-        <div className="mastery-total-chip">
-          <Sparkles size={13} />
-          <span>+{bonuses.teamPowerPct} % puissance · {bonuses.totalRanks}/{MASTERY_MAX_RANK * 5}</span>
+        <div className="banner-timer-corner">
+          <Sparkles size={12} />
+          <span>+{bonuses.teamPowerPct}% · {bonuses.totalRanks}/{MASTERY_MAX_RANK * 5}</span>
         </div>
       </div>
 
@@ -77,7 +78,7 @@ export function ElementalMasteryPanel({
           const cost = getMasteryUpgradeCost(rank);
           const canAfford = !maxed && !busy && state.chakra >= cost.chakra && state.gold >= cost.gold;
           return (
-            <article key={track.element} className={`mastery-card tone-${track.color} ${maxed ? 'is-max' : ''}`}>
+            <article key={track.element} className={`mastery-card tone-${track.color} ${maxed ? 'is-max' : canAfford ? 'is-shimmer' : ''}`}>
               <div className="mastery-top">
                 <span className="mastery-kanji" aria-hidden="true">{track.kanji}</span>
                 <div>

@@ -8,8 +8,14 @@ export const items = [
  { id: 'charm', name: 'Talisman de la feuille', kind: 'artifact', rarity: 'Commun', power: 30, price: 500, level: 1 },
  { id: 'katana', name: 'Katana du vent', kind: 'weapon', rarity: 'Rare', power: 180, price: 1800, level: 3 },
  { id: 'scroll', name: 'Parchemin du chakra', kind: 'artifact', rarity: 'Rare', power: 140, price: 1500, level: 3 },
+ { id: 'shuriken_shadow', name: 'Fūma Shuriken de l’Ombre', kind: 'weapon', rarity: 'Rare', power: 245, price: 2400, level: 4 },
+ { id: 'bell_tactician', name: 'Clochettes d’Argent', kind: 'artifact', rarity: 'Rare', power: 195, price: 2100, level: 4 },
  { id: 'blade', name: 'Lame de l’éclair', kind: 'weapon', rarity: 'Épique', power: 380, price: 4200, level: 6 },
  { id: 'mirror', name: 'Miroir des anciens', kind: 'artifact', rarity: 'Épique', power: 300, price: 3600, level: 6 },
+ { id: 'kunai_hiraishin', name: 'Kunai de l’Éclair Divin', kind: 'weapon', rarity: 'Légendaire', power: 640, price: 7800, level: 8 },
+ { id: 'seal_byakugo', name: 'Sceau des Cent Forces', kind: 'artifact', rarity: 'Légendaire', power: 520, price: 6800, level: 8 },
+ { id: 'fan_warlord', name: 'Éventail du Conquérant', kind: 'weapon', rarity: 'Légendaire', power: 880, price: 11500, level: 10 },
+ { id: 'robe_sage', name: 'Cape de l’Ermite Pourpre', kind: 'artifact', rarity: 'Légendaire', power: 720, price: 9800, level: 10 },
 ] as const;
 export const getItem = (id: string | null) => items.find(i => i.id === id);
 export const playerLevel = (xp: number) => Math.floor(Math.sqrt(xp / 100)) + 1;

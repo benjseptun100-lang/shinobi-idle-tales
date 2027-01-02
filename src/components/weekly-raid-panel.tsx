@@ -1,5 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Check, Flame, ShieldAlert, Swords, Trophy } from 'lucide-react';
+import weeklyRaidBannerAsset from "@/src/assets/images/weekly_raid_banner_1798921466898.jpg.asset.json";
+const weeklyRaidBanner = weeklyRaidBannerAsset.url;
+import bossCrimsonKitsuneAsset from "@/src/assets/images/boss_crimson_kitsune_1798919352978.jpg.asset.json";
+const bossCrimsonKitsune = bossCrimsonKitsuneAsset.url;
+import bossSusanooWarlordAsset from "@/src/assets/images/boss_susanoo_warlord_1798919352312.jpg.asset.json";
+const bossSusanooWarlord = bossSusanooWarlordAsset.url;
+import enemyBossArtAsset from "@/src/assets/images/enemy_boss_1798824731282.jpg.asset.json";
+const enemyBossArt = enemyBossArtAsset.url;
 import { Button } from '@/src/components/ui/button';
 import type { Ninja } from '@/src/lib/game';
 import type { ActionResult, GameAction } from '@/src/lib/game-actions';
@@ -14,6 +22,11 @@ import {
   type WeeklyRaidProgress,
 } from '@/src/lib/weekly-raid';
 import type { ScrollRevealPayload, ScrollRewardLine } from './scroll-reveal';
+
+function getRaidBossArt(weekKey: string): string {
+  const num = parseInt(weekKey.split('-W')[1] ?? '1', 10) || 1;
+  return [bossCrimsonKitsune, bossSusanooWarlord, enemyBossArt][num % 3] ?? bossCrimsonKitsune;
+}
 
 export function WeeklyRaidPanel({
   team,
@@ -36,14 +49,17 @@ export function WeeklyRaidPanel({
   onSound?: (kind: SoundKind) => void;
   onScrollReveal?: (payload: ScrollRevealPayload) => void;
 }) {
-  const [lastHit, setLastHit] = useState<{ dmg: number; bonusPct: number } | null>(null);
+  const [lastHit, setLastHit] = useState<{ id: number; dmg: number; bonusPct: number } | null>(null);
+  const [striking, setStriking] = useState(false);
   const boss = useMemo(() => getWeeklyRaidBoss(), []);
+  const bossArt = useMemo(() => getRaidBossArt(raid.weekKey), [raid.weekKey]);
   const remaining = Math.max(0, MAX_DAILY_RAID_ATTEMPTS - raid.attemptsUsed);
   const maxThreshold = WEEKLY_RAID_CHESTS[WEEKLY_RAID_CHESTS.length - 1]?.threshold ?? 420_000;
   const pct = Math.min(100, Math.round((raid.totalDamage / maxThreshold) * 100));
 
   const strikeBoss = () => {
-    if (remaining <= 0) return;
+    if (remaining <= 0 || striking) return;
+    setStriking(true);
     const hit = computeRaidStrikeDamage(team, teamPower, boss);
     const next: WeeklyRaidProgress = {
       ...raid,
@@ -53,11 +69,12 @@ export function WeeklyRaidPanel({
     };
     saveWeeklyRaid(next);
     onRaidChange(next);
-    setLastHit({ dmg: hit.damage, bonusPct: hit.weaknessBonusPct });
+    setLastHit({ id: Date.now(), dmg: hit.damage, bonusPct: hit.weaknessBonusPct });
     onSound?.(hit.weaknessBonusPct > 0 ? 'ultimate' : 'attack');
     notify(
-      `Assaut hebdo : ${hit.damage.toLocaleString('fr-FR')} dégâts${hit.weaknessBonusPct > 0 ? ` (+${hit.weaknessBonusPct} % faiblesse !)` : ''} !`
+      `Assaut : ${hit.damage.toLocaleString('fr-FR')} dég.${hit.weaknessBonusPct > 0 ? ` (+${hit.weaknessBonusPct} %)` : ''}`
     );
+    window.setTimeout(() => setStriking(false), 540);
   };
 
   const claimChest = async (chest: RaidChestDef) => {
@@ -88,9 +105,9 @@ export function WeeklyRaidPanel({
       onScrollReveal({
         id: Date.now(),
         kanji: chest.kanji,
-        eyebrow: `Raid hebdomadaire · ${chest.threshold.toLocaleString('fr-FR')} dég.`,
+        eyebrow: `Raid hebdo · ${chest.threshold.toLocaleString('fr-FR')} dég.`,
         title: chest.label,
-        description: `Votre escouade perce les défenses de ${boss.name} et ouvre un trésor scellé.`,
+        description: `Vous percez les défenses de ${boss.name}.`,
         accent: chest.rareScrolls > 0 ? 'epic' : 'gold',
         rewards: lines,
         actionLabel: 'Excellent',
@@ -99,46 +116,58 @@ export function WeeklyRaidPanel({
   };
 
   return (
-    <section className="weekly-raid-panel" aria-label="Boss hebdomadaire et coffres de raid">
-      <div className="wraid-head">
-        <div className="wraid-boss-sigil" aria-hidden="true">
-          {boss.kanji}
+    <section className="weekly-raid-panel is-luminous" aria-label="Boss hebdomadaire et coffres de raid">
+      <div className="panel-art-banner is-crimson">
+        <img src={weeklyRaidBanner} alt="Arène de raid" loading="eager" />
+        <div className="panel-art-veil" aria-hidden="true" />
+        <div className="panel-art-caption">
+          <span className="eyebrow">Raid · Semaine {raid.weekKey.split('-W')[1] ?? raid.weekKey}</span>
+          <strong>{boss.name}</strong>
         </div>
-        <div className="wraid-boss-meta">
-          <span className="eyebrow">
-            Boss hebdomadaire · Sem. {raid.weekKey.split('-W')[1] ?? raid.weekKey}
-          </span>
-          <h2>{boss.name}</h2>
-          <p>
-            {boss.title} · Faible face à <strong>{boss.weakness}</strong> (+20 % par shinobi)
-          </p>
-        </div>
-        <div className="wraid-attempts">
-          <strong>{remaining}/{MAX_DAILY_RAID_ATTEMPTS}</strong>
-          <small>essais aujourd’hui</small>
+        <div className="banner-timer-corner">
+          <Swords size={12} />
+          <span>{remaining}/{MAX_DAILY_RAID_ATTEMPTS}</span>
         </div>
       </div>
 
-      <div className="wraid-damage-block">
-        <div className="wraid-damage-line">
-          <span>
-            <Trophy size={13} className="inline mr-1 text-primary" />
-            Dégâts cumulés : <strong>{raid.totalDamage.toLocaleString('fr-FR')}</strong> /{' '}
-            {maxThreshold.toLocaleString('fr-FR')}
+      <div className={`challenge-duel-stage is-raid ${striking ? 'is-striking' : ''}`}>
+        <div className={`cds-portrait is-boss ${striking ? 'is-hit-shake' : ''}`}>
+          <img src={bossArt} alt={boss.name} />
+          <span className="cds-kanji" aria-hidden="true">{boss.kanji}</span>
+        </div>
+        <div className="cds-info">
+          <small className="cds-meta">
+            {boss.title} · Faiblesse {boss.weakness} (+20 %/shinobi)
+          </small>
+          <strong className="cds-name">{boss.name}</strong>
+          <div className="cds-power-meter">
+            <div className="cds-power-labels">
+              <span>
+                <Trophy size={11} className="inline mr-1 text-primary" />
+                {raid.totalDamage.toLocaleString('fr-FR')} / {maxThreshold.toLocaleString('fr-FR')} dég.
+              </span>
+              {raid.bestHit > 0 && (
+                <strong>Record {raid.bestHit.toLocaleString('fr-FR')}</strong>
+              )}
+            </div>
+            <div className="wraid-progress-track">
+              <i style={{ width: `${pct}%` }} />
+            </div>
+          </div>
+        </div>
+        {lastHit && (
+          <span key={lastHit.id} className="cds-hit-pop tone-crit">
+            −{lastHit.dmg.toLocaleString('fr-FR')}
+            {lastHit.bonusPct > 0 ? ` (+${lastHit.bonusPct}%)` : ''}
           </span>
-          {raid.bestHit > 0 && (
-            <small>Record : {raid.bestHit.toLocaleString('fr-FR')}</small>
-          )}
-        </div>
-        <div className="wraid-progress-track">
-          <i style={{ width: `${pct}%` }} />
-        </div>
+        )}
+        {striking && <span className="cds-slash-fx is-crimson" aria-hidden="true" />}
       </div>
 
       <div className="wraid-action-row">
         <Button
-          className="flex-1"
-          disabled={remaining <= 0}
+          className={`flex-1 ${remaining > 0 ? 'btn-luminous is-crimson' : ''}`}
+          disabled={remaining <= 0 || striking}
           onClick={strikeBoss}
         >
           <Swords size={15} />
@@ -148,7 +177,6 @@ export function WeeklyRaidPanel({
           <span className="wraid-last-hit">
             <Flame size={13} />
             {lastHit.dmg.toLocaleString('fr-FR')}
-            {lastHit.bonusPct > 0 ? ` (+${lastHit.bonusPct}%)` : ''}
           </span>
         )}
       </div>
@@ -160,7 +188,7 @@ export function WeeklyRaidPanel({
           return (
             <article
               key={chest.id}
-              className={`wraid-chest-card ${claimed ? 'is-claimed' : unlocked ? 'is-ready' : ''}`}
+              className={`wraid-chest-card ${claimed ? 'is-claimed' : unlocked ? 'is-ready is-shimmer' : ''}`}
             >
               <em className="wrc-kanji" aria-hidden="true">{claimed ? '済' : chest.kanji}</em>
               <div className="wrc-meta">

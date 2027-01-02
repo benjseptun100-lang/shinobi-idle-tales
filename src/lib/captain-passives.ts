@@ -24,6 +24,18 @@ const BY_PORTRAIT: Record<number, CaptainPassive> = {
   9: { title: 'Souffle Vital', kanji: '命', shortDesc: '+15 % récolte idle', powerPct: 5, critPct: 0, goldPct: 6, idlePct: 15, tone: 'jade' },
   10: { title: 'Vent Libre', kanji: '疾', shortDesc: '+8 % puiss. · +8 % crit', powerPct: 8, critPct: 8, goldPct: 0, idlePct: 5, tone: 'chakra' },
   11: { title: 'Apex Foudroyant', kanji: '皇', shortDesc: '+13 % puiss. · +14 % crit', powerPct: 13, critPct: 14, goldPct: 6, idlePct: 0, tone: 'epic' },
+  12: { title: 'Sage des Flammes', kanji: '仙', shortDesc: '+10 % puiss. · +9 % crit · +8 % idle', powerPct: 10, critPct: 9, goldPct: 0, idlePct: 8, tone: 'crimson' },
+  13: { title: 'Force des Cent Sceaux', kanji: '百', shortDesc: '+11 % puiss. · +14 % idle · +6 % ryō', powerPct: 11, critPct: 0, goldPct: 6, idlePct: 14, tone: 'jade' },
+  14: { title: 'Éclair Jaune', kanji: '閃', shortDesc: '+15 % puiss. · +16 % crit', powerPct: 15, critPct: 16, goldPct: 8, idlePct: 0, tone: 'gold' },
+  15: { title: 'Flamme Céleste', kanji: '極', shortDesc: '+18 % puiss. · +15 % crit', powerPct: 18, critPct: 15, goldPct: 4, idlePct: 0, tone: 'epic' },
+  16: { title: 'Grâce du Fondateur', kanji: '木', shortDesc: '+17 % puiss. · +16 % idle · +8 % ryō', powerPct: 17, critPct: 6, goldPct: 8, idlePct: 16, tone: 'jade' },
+  17: { title: 'Vortex Dimensionnel', kanji: '虚', shortDesc: '+16 % puiss. · +20 % crit', powerPct: 16, critPct: 20, goldPct: 0, idlePct: 4, tone: 'epic' },
+  18: { title: 'Répulsion Divine', kanji: '神', shortDesc: '+20 % puiss. · +14 % crit · +6 % ryō', powerPct: 20, critPct: 14, goldPct: 6, idlePct: 0, tone: 'epic' },
+  19: { title: 'Mue du Serpent', kanji: '蛇', shortDesc: '+12 % puiss. · +10 % crit · +12 % idle', powerPct: 12, critPct: 10, goldPct: 0, idlePct: 12, tone: 'jade' },
+  20: { title: 'Échec et Mat', kanji: '影', shortDesc: '+8 % puiss. · +14 % crit · +8 % ryō', powerPct: 8, critPct: 14, goldPct: 8, idlePct: 0, tone: 'chakra' },
+  21: { title: 'Huitième Porte', kanji: '龍', shortDesc: '+21 % puiss. · +18 % crit', powerPct: 21, critPct: 18, goldPct: 0, idlePct: 0, tone: 'epic' },
+  22: { title: 'Marée Vorace', kanji: '鮫', shortDesc: '+13 % puiss. · +10 % crit · +10 % idle', powerPct: 13, critPct: 10, goldPct: 0, idlePct: 10, tone: 'chakra' },
+  23: { title: 'Éclat Éphémère', kanji: '爆', shortDesc: '+9 % puiss. · +12 % crit · +10 % ryō', powerPct: 9, critPct: 12, goldPct: 10, idlePct: 0, tone: 'crimson' },
 };
 
 const FALLBACK_PASSIVE: CaptainPassive = {

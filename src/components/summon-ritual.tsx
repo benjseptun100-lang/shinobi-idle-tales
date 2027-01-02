@@ -19,9 +19,11 @@ const POOL_KANJI: Record<SummonPoolId, string> = {
   leaf: '炎',
   sand: '風',
   shadow: '雷',
+  legend: '極',
 };
 
 const CONFETTI_COUNT = 28;
+const UR_CONFETTI_COUNT = 48;
 
 function shouldReduceMotion(): boolean {
   if (typeof window === 'undefined') return false;
@@ -48,15 +50,15 @@ export function SummonRitual({
 
   const confetti = useMemo(() => {
     if (!payload) return [];
-    // Deterministic radial scatter per invocation for silky GPU-only compositor motion
-    return Array.from({ length: CONFETTI_COUNT }, (_, i) => {
-      const angle = (i / CONFETTI_COUNT) * Math.PI * 2 + ((i * 37) % 13) * 0.04;
-      const dist = 120 + ((i * 53) % 190);
+    const total = payload.ninja.rarity === 'UR' ? UR_CONFETTI_COUNT : CONFETTI_COUNT;
+    return Array.from({ length: total }, (_, i) => {
+      const angle = (i / total) * Math.PI * 2 + ((i * 37) % 13) * 0.04;
+      const dist = 120 + ((i * 53) % (payload.ninja.rarity === 'UR' ? 245 : 190));
       const tx = Math.round(Math.cos(angle) * dist);
       const ty = Math.round(Math.sin(angle) * dist);
       const rot = ((i * 97) % 360) - 180;
-      const delay = (i % 7) * 28;
-      const size = 6 + (i % 4) * 3;
+      const delay = (i % 7) * 26;
+      const size = (payload.ninja.rarity === 'UR' ? 7 : 6) + (i % 4) * 3;
       const kind = i % 3 === 0 ? 'gold' : i % 3 === 1 ? 'rarity' : 'ember';
       return { i, tx, ty, rot, delay, size, kind };
     });
@@ -68,9 +70,10 @@ export function SummonRitual({
       setPhase('reveal');
       return;
     }
+    const isUR = payload.ninja.rarity === 'UR';
     setPhase('seal');
-    const t1 = window.setTimeout(() => setPhase('burst'), 760);
-    const t2 = window.setTimeout(() => setPhase('reveal'), 1380);
+    const t1 = window.setTimeout(() => setPhase('burst'), isUR ? 840 : 580);
+    const t2 = window.setTimeout(() => setPhase('reveal'), isUR ? 1560 : 1080);
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
@@ -81,10 +84,14 @@ export function SummonRitual({
     if (!payload) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
+      if (e.key === ' ' && phase !== 'reveal') {
+        e.preventDefault();
+        setPhase('reveal');
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [payload, onClose]);
+  }, [payload, onClose, phase]);
 
   if (!payload) return null;
 
@@ -108,8 +115,28 @@ export function SummonRitual({
     >
       <div className="sr-backdrop-glow" aria-hidden="true" />
       <div className="sr-scanlines" aria-hidden="true" />
+      {rarityClass === 'ur' && (
+        <>
+          <div className="sr-ur-pillars" aria-hidden="true" />
+          <div className="sr-ur-kanji-bg" aria-hidden="true">極</div>
+          <div className="sr-ur-shockwave" aria-hidden="true" />
+          <div className="sr-ur-flash-beam" aria-hidden="true" />
+        </>
+      )}
 
-      {phase === 'reveal' && (
+      {phase !== 'reveal' ? (
+        <button
+          type="button"
+          className="sr-skip-btn"
+          aria-label="Passer l’animation d’invocation"
+          onClick={(e) => {
+            e.stopPropagation();
+            setPhase('reveal');
+          }}
+        >
+          Passer tout
+        </button>
+      ) : (
         <button
           type="button"
           className="sr-close-btn"
@@ -122,19 +149,28 @@ export function SummonRitual({
 
       {/* Phase 1 & 2: Sacred Summoning Seal + Unrolling Scroll */}
       {(phase === 'seal' || phase === 'burst') && (
-        <div className="sr-stage">
+        <div className={`sr-stage ${rarityClass === 'ur' ? 'is-ur-ritual' : ''}`}>
           <div className="sr-seal-ring outer" aria-hidden="true" />
           <div className="sr-seal-ring inner" aria-hidden="true" />
+          {rarityClass === 'ur' && <div className="sr-seal-ring ur-halo" aria-hidden="true" />}
           <div className="sr-scroll-core">
             <span className="sr-scroll-cap left" aria-hidden="true" />
             <div className="sr-scroll-sheet">
-              <em className="sr-seal-kanji">{POOL_KANJI[pool]}</em>
-              <small>{poolInfo?.name ?? 'Sanctuaire sacré'}</small>
+              <em className="sr-seal-kanji">{rarityClass === 'ur' ? '極' : POOL_KANJI[pool]}</em>
+              <small>
+                {rarityClass === 'ur' ? 'Aura Mythique Détectée' : (poolInfo?.name ?? 'Sanctuaire sacré')}
+              </small>
             </div>
             <span className="sr-scroll-cap right" aria-hidden="true" />
           </div>
           <p className="sr-tap-hint">
-            {phase === 'seal' ? 'Le sceau s’éveille… touchez pour briser' : 'Rupture du sceau !'}
+            {phase === 'seal'
+              ? rarityClass === 'ur'
+                ? 'Le ciel s’embrase… une légende UR approche'
+                : 'Le sceau s’éveille… touchez pour briser'
+              : rarityClass === 'ur'
+                ? 'ÉVEIL ULTIME !'
+                : 'Rupture du sceau !'}
           </p>
         </div>
       )}
@@ -166,9 +202,12 @@ export function SummonRitual({
 
       {/* Phase 3: Full-Frame Parchment Reveal */}
       {phase === 'reveal' && (
-        <div className="sr-reveal-card" data-rarity={ninja.rarity}>
+        <div className={`sr-reveal-card ${rarityClass === 'ur' ? 'is-ur-foil' : ''}`} data-rarity={ninja.rarity}>
+          {rarityClass === 'ur' && <div className="sr-ur-card-sheen" aria-hidden="true" />}
           <div className="sr-reveal-banner">
-            <span className={`sr-rarity-seal rarity-${rarityClass}`}>{ninja.rarity}</span>
+            <span className={`sr-rarity-seal rarity-${rarityClass}`}>
+              {rarityClass === 'ur' ? '★ UR · MYTHIQUE ★' : ninja.rarity}
+            </span>
             {isPity && <span className="sr-tag-gold">Pitié du destin</span>}
             {isAwakening && (
               <span className="sr-tag-awakening">
@@ -177,14 +216,18 @@ export function SummonRitual({
             )}
           </div>
 
-          <div className="sr-portrait-halo">
+          <div className={`sr-portrait-halo ${rarityClass === 'ur' ? 'is-ur-halo' : ''}`}>
             <div className="sr-portrait-rays" aria-hidden="true" />
             <NinjaPortrait ninja={ninja} className="sr-hero-portrait" />
           </div>
 
           <div className="sr-reveal-meta">
             <span className="sr-eyebrow">
-              {isAwakening ? 'Lien renforcé (+8 % puissance)' : 'Nouveau shinobi invoqué'}
+              {rarityClass === 'ur'
+                ? 'Héros Légendaire Éveillé'
+                : isAwakening
+                  ? 'Lien renforcé (+8 % puissance)'
+                  : 'Nouveau shinobi invoqué'}
             </span>
             <h2>{ninja.name}</h2>
             <p>

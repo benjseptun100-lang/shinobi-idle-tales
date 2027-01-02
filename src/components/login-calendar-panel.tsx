@@ -1,13 +1,16 @@
 import { useMemo } from 'react';
-import { CalendarDays, Check, Crown, Gift, Sparkles } from 'lucide-react';
+import { Check, Crown, Flame, Gift, Sparkles } from 'lucide-react';
 import { Button } from '@/src/components/ui/button';
 import type { ActionResult, GameAction } from '@/src/lib/game-actions';
 import {
   LOGIN_CALENDAR_REWARDS,
   getLoginCalendarStatus,
+  getStreakBonusLabel,
   summarizeRewardShort,
   type LoginCalendarState,
 } from '@/src/lib/login-calendar';
+import seasonMarketBannerAsset from "@/src/assets/images/season_market_banner_1798921469835.jpg.asset.json";
+const seasonMarketBanner = seasonMarketBannerAsset.url;
 import type { SoundKind } from '@/src/lib/game-sound';
 import type { ScrollRevealPayload, ScrollRewardLine } from './scroll-reveal';
 
@@ -71,19 +74,30 @@ export function LoginCalendarPanel({
   const grandChest = LOGIN_CALENDAR_REWARDS[6];
 
   return (
-    <section className="login-cal-panel" aria-label="Calendrier de connexion sur sept jours">
+    <section className="login-cal-panel is-luminous" aria-label="Calendrier de connexion sur sept jours">
+      <div className="panel-art-banner is-festival is-compact">
+        <img src={seasonMarketBanner} alt="Festival des 7 jours" loading="lazy" />
+        <div className="panel-art-veil" aria-hidden="true" />
+        <div className="panel-art-caption">
+          <span className="eyebrow">Cycle {calendar.totalCycles + 1} · {getStreakBonusLabel(status.nextDay)}</span>
+          <strong>Calendrier 7 jours</strong>
+        </div>
+        <div className="banner-timer-corner">
+          <Flame size={12} />
+          <span>{status.effectiveClaimed}/7</span>
+        </div>
+      </div>
+
       <div className="login-cal-head">
         <div>
-          <span className="eyebrow">Fidélité du village · Cycle {calendar.totalCycles + 1}</span>
-          <h2>
-            <CalendarDays size={17} />
-            Calendrier 7 jours
-          </h2>
           <p>
             {status.canClaim
-              ? `Jour ${status.nextDay} disponible — ouvrez votre récompense quotidienne.`
-              : `Cadeau du jour ${status.effectiveClaimed} récupéré · Revenez demain.`}
+              ? `Jour ${status.nextDay} disponible`
+              : `Jour ${status.effectiveClaimed} récupéré · À demain`}
           </p>
+          <div className="login-streak-rail" aria-hidden="true">
+            <i style={{ width: `${Math.round((status.effectiveClaimed / 7) * 100)}%` }} />
+          </div>
         </div>
         <Button
           size="sm"
@@ -113,7 +127,7 @@ export function LoginCalendarPanel({
             <button
               key={entry.day}
               type="button"
-              className={`login-cal-cell ${isClaimed ? 'is-claimed' : ''} ${isToday ? 'is-today' : ''}`}
+              className={`login-cal-cell ${isClaimed ? 'is-claimed' : ''} ${isToday ? 'is-today is-shimmer' : ''}`}
               disabled={!isToday || busy}
               onClick={() => void handleClaim()}
               aria-label={`Jour ${entry.day} : ${entry.title}${isClaimed ? ' (récupéré)' : isToday ? ' (disponible)' : ''}`}

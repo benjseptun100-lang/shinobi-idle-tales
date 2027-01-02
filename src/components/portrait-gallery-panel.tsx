@@ -1,4 +1,13 @@
-import { Check, Lock, Palette, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { BookOpen, Check, Lock, Palette, Sparkles } from 'lucide-react';
+import { Button } from '@/src/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/src/components/ui/dialog';
 import { ninjaCatalog, type Ninja } from '@/src/lib/game';
 import {
   CLAN_SEALS,
@@ -7,6 +16,8 @@ import {
   getSealRingCss,
   type ClanCosmetics,
 } from '@/src/lib/clan-seals';
+import { getCaptainPassive } from '@/src/lib/captain-passives';
+import { getShinobiLore } from '@/src/lib/shinobi-lore';
 import { ninjaPortraits } from './ninja-portrait';
 
 export function ClanSealBadge({
@@ -39,10 +50,19 @@ export function PortraitGalleryPanel({
   cosmetics: ClanCosmetics;
   onChange: (next: ClanCosmetics) => void;
 }) {
+  const [dossierNinja, setDossierNinja] = useState<Ninja | null>(null);
   const unlockedPortraits = new Set(ownedNinjas.map((n) => n.portrait));
   const selectedPortrait = cosmetics.portraitIndex;
   const seal = getClanSealDef(cosmetics.sealId);
   const ring = getSealRingCss(cosmetics.ringColor);
+
+  const dossierLore = dossierNinja ? getShinobiLore(dossierNinja.portrait) : null;
+  const dossierPassive = dossierNinja ? getCaptainPassive(dossierNinja) : null;
+  const dossierUnlocked = dossierNinja ? unlockedPortraits.has(dossierNinja.portrait) : false;
+  const dossierActive = dossierNinja
+    ? selectedPortrait === dossierNinja.portrait ||
+      (selectedPortrait === null && ownedNinjas[0]?.portrait === dossierNinja.portrait)
+    : false;
 
   return (
     <section className="gallery-panel" aria-label="Galerie de portraits et sceaux de clan">
@@ -61,18 +81,18 @@ export function PortraitGalleryPanel({
           />
         </div>
         <div className="gallery-preview-meta">
-          <span className="eyebrow">Identité personnalisée</span>
+          <span className="eyebrow">Sceau actif</span>
           <h3>
             <Sparkles size={15} className="inline mr-1.5 text-primary" />
-            Sceau de {seal.label}
+            {seal.label}
           </h3>
-          <p>{seal.motto} · {unlockedPortraits.size}/{ninjaCatalog.length} portraits débloqués</p>
+          <p>{unlockedPortraits.size}/{ninjaCatalog.length} shinobis débloqués</p>
         </div>
         <ClanSealBadge cosmetics={cosmetics} size="lg" />
       </div>
 
       <div className="gallery-block">
-        <span className="eyebrow">Galerie des portraits</span>
+        <span className="eyebrow">Galerie & fiches shinobi</span>
         <div className="gallery-portraits-grid">
           {ninjaCatalog.map((tpl) => {
             const unlocked = unlockedPortraits.has(tpl.portrait);
@@ -80,34 +100,49 @@ export function PortraitGalleryPanel({
               selectedPortrait === tpl.portrait ||
               (selectedPortrait === null && ownedNinjas[0]?.portrait === tpl.portrait);
             return (
-              <button
+              <div
                 key={tpl.id}
-                type="button"
-                className={`gp-tile ${unlocked ? '' : 'is-locked'} ${active ? 'is-active' : ''}`}
-                disabled={!unlocked}
-                onClick={() => onChange({ ...cosmetics, portraitIndex: tpl.portrait })}
-                aria-label={`${tpl.name}${unlocked ? (active ? ' (sélectionné)' : '') : ' (verrouillé)'}`}
+                className={`gp-tile-wrap rarity-frame-${tpl.rarity.toLowerCase()}`}
               >
-                <img src={ninjaPortraits[tpl.portrait]} alt={tpl.name} />
-                {!unlocked && (
-                  <span className="gp-lock" aria-hidden="true">
-                    <Lock size={14} />
-                  </span>
-                )}
-                {active && (
-                  <span className="gp-check" aria-hidden="true">
-                    <Check size={12} />
-                  </span>
-                )}
-                <small>{tpl.name}</small>
-              </button>
+                <button
+                  type="button"
+                  className={`gp-tile ${unlocked ? '' : 'is-locked'} ${active ? 'is-active' : ''}`}
+                  onClick={() => setDossierNinja(tpl)}
+                  aria-label={`Ouvrir la fiche de ${tpl.name}${unlocked ? (active ? ' (actif)' : '') : ' (verrouillé)'}`}
+                >
+                  <img src={ninjaPortraits[tpl.portrait]} alt={tpl.name} />
+                  {!unlocked && (
+                    <span className="gp-lock" aria-hidden="true">
+                      <Lock size={14} />
+                    </span>
+                  )}
+                  {active && (
+                    <span className="gp-check" aria-hidden="true">
+                      <Check size={12} />
+                    </span>
+                  )}
+                  <span className="gp-rarity-dot">{tpl.rarity}</span>
+                  <small>{tpl.name}</small>
+                </button>
+                <button
+                  type="button"
+                  className="gp-info-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setDossierNinja(tpl);
+                  }}
+                  aria-label={`Fiche ${tpl.name}`}
+                >
+                  <BookOpen size={11} />
+                </button>
+              </div>
             );
           })}
         </div>
       </div>
 
       <div className="gallery-block">
-        <span className="eyebrow">Sceaux de clan personnalisables</span>
+        <span className="eyebrow">Sceaux de clan</span>
         <div className="gallery-seals-grid">
           {CLAN_SEALS.map((s) => {
             const active = cosmetics.sealId === s.id;
@@ -130,7 +165,7 @@ export function PortraitGalleryPanel({
         <div className="gallery-ring-row">
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Palette size={13} />
-            Couleur de l’anneau :
+            Anneau :
           </span>
           <div className="gallery-ring-swatches">
             {SEAL_RING_COLORS.map((c) => {
@@ -150,6 +185,87 @@ export function PortraitGalleryPanel({
           </div>
         </div>
       </div>
+
+      <Dialog open={Boolean(dossierNinja)} onOpenChange={(open) => { if (!open) setDossierNinja(null); }}>
+        <DialogContent className="game-modal shinobi-dossier-dialog">
+          {dossierNinja && dossierLore && dossierPassive && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="modal-title flex items-center gap-2 flex-wrap">
+                  <span className={`dossier-rarity rarity-${dossierNinja.rarity.toLowerCase()}`}>
+                    {dossierNinja.rarity}
+                  </span>
+                  <span>{dossierNinja.name}</span>
+                  <span className="dossier-kanji-pill">{dossierLore.kanji}</span>
+                </DialogTitle>
+                <DialogDescription>
+                  {dossierLore.title} · {dossierLore.origin} · {dossierNinja.element}
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="dossier-body">
+                <div className={`dossier-portrait-frame rarity-${dossierNinja.rarity.toLowerCase()} ${dossierUnlocked ? '' : 'is-locked'}`}>
+                  <img src={ninjaPortraits[dossierNinja.portrait]} alt={dossierNinja.name} />
+                  {!dossierUnlocked && (
+                    <span className="dossier-lock-pill">
+                      <Lock size={12} /> À invoquer
+                    </span>
+                  )}
+                </div>
+
+                <div className="dossier-meta">
+                  <p className="dossier-lore">{dossierLore.lore}</p>
+
+                  <div className="dossier-stats-grid">
+                    <div>
+                      <small>Technique</small>
+                      <strong>{dossierLore.signature}</strong>
+                    </div>
+                    <div>
+                      <small>Rôle</small>
+                      <strong>{dossierNinja.role}</strong>
+                    </div>
+                    <div>
+                      <small>Aura capitaine</small>
+                      <strong>{dossierPassive.title}</strong>
+                    </div>
+                    <div>
+                      <small>Bonus</small>
+                      <strong>{dossierPassive.shortDesc}</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="dossier-footer">
+                <Button variant="ghost" onClick={() => setDossierNinja(null)}>
+                  Fermer
+                </Button>
+                <Button
+                  disabled={!dossierUnlocked || dossierActive}
+                  onClick={() => {
+                    if (!dossierNinja) return;
+                    onChange({ ...cosmetics, portraitIndex: dossierNinja.portrait });
+                    setDossierNinja(null);
+                  }}
+                >
+                  {dossierActive ? (
+                    <>
+                      <Check size={14} /> Portrait actif
+                    </>
+                  ) : dossierUnlocked ? (
+                    'Équiper ce portrait'
+                  ) : (
+                    <>
+                      <Lock size={14} /> Verrouillé
+                    </>
+                  )}
+                </Button>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

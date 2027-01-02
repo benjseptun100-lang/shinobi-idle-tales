@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { BookOpen, Check, ChevronLeft, Coins, Flame, Gem, RotateCcw, ScrollText, Sparkles } from 'lucide-react';
 import { Button } from '@/src/components/ui/button';
+import chroniclesBannerAsset from "@/src/assets/images/chronicles_banner_1798921828650.jpg.asset.json";
+const chroniclesBanner = chroniclesBannerAsset.url;
 import { ninjaPortraits } from './ninja-portrait';
 import type { ActionResult, GameAction } from '@/src/lib/game-actions';
 import type { ScrollRevealPayload, ScrollRewardLine } from './scroll-reveal';
@@ -201,24 +203,18 @@ export function StoryChroniclesPanel({
   }
 
   return (
-    <section className="story-chronicles">
-      <div className="story-header">
-        <div>
-          <span className="eyebrow">Récits interactifs</span>
-          <h2>
-            <BookOpen size={18} />
-            Chroniques à choix multiples
-          </h2>
-          <p>
-            Chaque décision ouvre un dénouement distinct et récompense votre village avec des ryō,
-            gemmes et parchemins sacrés.
-          </p>
+    <section className="story-chronicles is-luminous">
+      <div className="panel-art-banner is-gold">
+        <img src={chroniclesBanner} alt="Bibliothèque des chroniques" loading="eager" />
+        <div className="panel-art-veil" aria-hidden="true" />
+        <div className="panel-art-caption">
+          <span className="eyebrow">
+            <BookOpen size={11} className="inline mr-1" /> Récits interactifs
+          </span>
+          <strong>Chroniques Shinobi</strong>
         </div>
-        <div className="story-progress-box">
-          <strong>
-            {claimedCount}/{totalEndings}
-          </strong>
-          <small>fins découvertes</small>
+        <div className="banner-timer-corner">
+          <span>{claimedCount}/{totalEndings} fins</span>
         </div>
       </div>
 

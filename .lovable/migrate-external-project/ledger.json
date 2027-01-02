@@ -1,0 +1,44 @@
+[
+  {
+    "capability": "game content",
+    "source": "uploaded archive",
+    "outcome": "Integrate all new game modules and French screens",
+    "status": "in_progress",
+    "next_action": "Copy inspected source and verify guest gameplay"
+  },
+  {
+    "capability": "save protections",
+    "source": "existing project",
+    "outcome": "Retain account hydration, guest isolation and invalid-cloud rejection",
+    "status": "in_progress",
+    "next_action": "Extend compatibility to portraits 0–23 and regression test"
+  },
+  {
+    "capability": "images",
+    "source": "uploaded archive",
+    "outcome": "Use all supplied illustrations through asset pointers",
+    "status": "in_progress",
+    "next_action": "Register new images and replace references"
+  },
+  {
+    "capability": "existing Firebase accounts and cloud records",
+    "source": "existing project",
+    "outcome": "Preserve existing connection and records; no provider cutover or production data writes requested",
+    "status": "unchanged",
+    "next_action": "Verify with mocked cloud services; real sign-in requires player credentials"
+  },
+  {
+    "capability": "preview configuration and tests",
+    "source": "existing project",
+    "outcome": "Keep current package versions, dev configuration and regression tests",
+    "status": "in_progress",
+    "next_action": "Typecheck, tests and browser checks"
+  },
+  {
+    "capability": "publication",
+    "source": "existing project",
+    "outcome": "No publication requested",
+    "status": "pending",
+    "next_action": "User publishes after verification"
+  }
+]

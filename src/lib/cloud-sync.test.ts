@@ -20,7 +20,7 @@ it('distinguishes a missing cloud document from an incompatible document', async
   mocks.getDoc.mockResolvedValueOnce({ exists: () => true, data: () => ({ version: 1, savedAt: 100, state: {} }) });
   await expect(loadCloudSave('test-player')).rejects.toThrow('Sauvegarde cloud incompatible');
 });
-it.each([12, 13, 14, 15])('loads historical portrait %s from the cloud without losing progress', async portrait => {
+it.each([12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23])('loads historical portrait %s from the cloud without losing progress', async portrait => {
   const state = createGameState();
   state.wins = 900;
   state.ninjas.push({ ...state.ninjas[0], id: portrait + 1, portrait });

@@ -27,7 +27,10 @@ export function ReadyRewardsBar({
   if (items.length === 0) return null;
 
   return (
-    <section className={`ready-rewards-bar ${open ? 'is-open' : ''}`} aria-label="Récompenses prêtes">
+    <section
+      className={`ready-rewards-bar ${open ? 'is-open' : ''} ${autoClaimCount > 0 ? 'has-claim-all' : ''}`}
+      aria-label="Récompenses prêtes"
+    >
       <div className="rr-summary">
         <button
           type="button"
@@ -50,12 +53,12 @@ export function ReadyRewardsBar({
         {autoClaimCount > 0 && (
           <Button
             size="sm"
-            className="rr-claim-all"
+            className="rr-claim-all btn-luminous is-gold"
             disabled={busy}
             onClick={() => void onClaimAll()}
           >
             <Sparkles size={13} />
-            Tout réclamer ({autoClaimCount})
+            Tout récupérer ({autoClaimCount})
           </Button>
         )}
       </div>

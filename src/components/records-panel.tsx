@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 import { Award, Crown, Flame, Shield, Sparkles, Swords, Trophy, Zap } from 'lucide-react';
+import chroniclesBannerAsset from "@/src/assets/images/chronicles_banner_1798921828650.jpg.asset.json";
+const chroniclesBanner = chroniclesBannerAsset.url;
 import type { GameState } from '@/src/lib/game';
 import { getPrestigeStats } from '@/src/lib/prestige';
 import { loadStoryProgress, totalStoryEndings } from '@/src/lib/story-chronicles';
@@ -40,21 +42,25 @@ export function RecordsPanel({
 
   return (
     <section className="records-panel">
-      <div className="records-head">
-        <div className="records-rank-badge">
-          <Crown size={18} />
-          <strong>#{summary.rankNumber}</strong>
-        </div>
-        <div>
-          <span className="eyebrow">Palmarès personnel (local)</span>
-          <h2>
-            <Trophy size={17} />
-            Classement de défis & records
-          </h2>
-          <p>
-            Rang actuel : <strong>{summary.rankTitle}</strong> · Score de maîtrise{' '}
-            <strong>{summary.score.toLocaleString('fr-FR')}</strong>
-          </p>
+      <div className="panel-art-banner is-gold">
+        <img src={chroniclesBanner} alt="" className="panel-art-banner-img" loading="lazy" decoding="async" aria-hidden="true" />
+        <div className="panel-art-banner-scrim" aria-hidden="true" />
+        <div className="panel-art-banner-content">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+            <div className="records-rank-badge">
+              <Crown size={18} />
+              <strong>#{summary.rankNumber}</strong>
+            </div>
+            <div>
+              <span className="eyebrow">Palmarès personnel (local)</span>
+              <h2>
+                <Trophy size={17} /> Classement de défis &amp; records
+              </h2>
+              <p className="panel-art-banner-sub">
+                {summary.rankTitle} · Score {summary.score.toLocaleString('fr-FR')}
+              </p>
+            </div>
+          </div>
         </div>
       </div>
 

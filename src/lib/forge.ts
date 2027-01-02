@@ -3,7 +3,7 @@ import { getItem, items, type RpgState } from './rpg';
 export const FORGE_STORAGE_KEY = 'shinobi-forge-v1';
 export const FORGE_MAX_RANK = 5;
 
-export type ForgeSetId = 'academy' | 'wind' | 'lightning';
+export type ForgeSetId = 'academy' | 'wind' | 'lightning' | 'shadow_bell' | 'flash' | 'warlord';
 
 export type ForgeSetDef = {
   id: ForgeSetId;
@@ -50,6 +50,39 @@ export const FORGE_SETS: ForgeSetDef[] = [
     critBonusPct: 18,
     goldBonusPct: 10,
     summary: '+14 % puissance · +18 % critiques · +10 % ryō',
+  },
+  {
+    id: 'shadow_bell',
+    name: 'Set de l’Épreuve Secrète',
+    kanji: '鈴',
+    weaponId: 'shuriken_shadow',
+    artifactId: 'bell_tactician',
+    teamPowerPct: 10,
+    critBonusPct: 12,
+    goldBonusPct: 12,
+    summary: '+10 % puissance · +12 % crit · +12 % ryō',
+  },
+  {
+    id: 'flash',
+    name: 'Set de l’Éclair Doré',
+    kanji: '閃',
+    weaponId: 'kunai_hiraishin',
+    artifactId: 'seal_byakugo',
+    teamPowerPct: 20,
+    critBonusPct: 24,
+    goldBonusPct: 14,
+    summary: '+20 % puissance · +24 % critiques · +14 % ryō',
+  },
+  {
+    id: 'warlord',
+    name: 'Set des Légendes Pourpres',
+    kanji: '極',
+    weaponId: 'fan_warlord',
+    artifactId: 'robe_sage',
+    teamPowerPct: 28,
+    critBonusPct: 30,
+    goldBonusPct: 18,
+    summary: '+28 % puissance · +30 % critiques · +18 % ryō',
   },
 ];
 
@@ -169,7 +202,14 @@ export function getCraftCost(itemId: string, forgeLevel: number): { gold: number
   const item = getItem(itemId);
   const discount = Math.max(0.65, 1 - Math.max(0, forgeLevel - 1) * 0.08);
   const baseGold = item ? Math.round(item.price * 0.78) : 500;
-  const chakraBase = item?.rarity === 'Épique' ? 140 : item?.rarity === 'Rare' ? 75 : 30;
+  const chakraBase =
+    item?.rarity === 'Légendaire'
+      ? 240
+      : item?.rarity === 'Épique'
+        ? 140
+        : item?.rarity === 'Rare'
+          ? 75
+          : 30;
   return {
     gold: Math.round(baseGold * discount),
     chakra: Math.round(chakraBase * discount),

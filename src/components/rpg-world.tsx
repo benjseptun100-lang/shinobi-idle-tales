@@ -3,8 +3,11 @@ import { ArrowUp, Check, Coins, Flame, Hammer, LockKeyhole, MapPin, ScrollText, 
 import { Button } from '@/src/components/ui/button';
 import { Progress } from '@/src/components/ui/progress';
 import village from '@/src/assets/shinobi-village-map.jpg';
+import armoryBannerAsset from "@/src/assets/images/armory_banner_1798918912887.jpg.asset.json";
+const armoryBanner = armoryBannerAsset.url;
 import type { GameState } from '@/src/lib/game';
 import { buildingCost, buildings, getItem, items, npcQuests, playerLevel, playerPower, questProgress, rankName, trainingCost, trainingDuration, xpGoal, type BuildingKey, type StatKey } from '@/src/lib/rpg';
+import { getEquipmentArt } from '@/src/lib/equipment-art';
 import type { ActionResult, GameAction } from '@/src/lib/game-actions';
 
 export type GamePanelProps = { state: GameState; act: (action: GameAction) => Promise<ActionResult | null>; busy: boolean; notify: (message: string) => void };
@@ -71,16 +74,31 @@ export function CharacterPanel({ state, act, busy, notify }: GamePanelProps) {
         <span>{r.inventory.length} objets</span>
       </div>
       <div className="equipped-slots">
-        {(['weapon', 'artifact'] as const).map(slot => (
-          <div key={slot}>
-            {slot === 'weapon' ? <Sword /> : <ScrollText />}
-            <div>
-              <small>{slot === 'weapon' ? 'Arme' : 'Artefact'}</small>
-              <strong>{getItem(r[slot])?.name ?? 'Emplacement libre'}</strong>
+        {(['weapon', 'artifact'] as const).map(slot => {
+          const equippedItem = getItem(r[slot]);
+          return (
+            <div key={slot}>
+              {equippedItem ? (
+                <img
+                  src={getEquipmentArt(equippedItem.id, equippedItem.kind)}
+                  alt={equippedItem.name}
+                  className="eq-thumb-sm"
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : slot === 'weapon' ? (
+                <Sword />
+              ) : (
+                <ScrollText />
+              )}
+              <div>
+                <small>{slot === 'weapon' ? 'Arme' : 'Artefact'}</small>
+                <strong>{equippedItem?.name ?? 'Emplacement libre'}</strong>
+              </div>
+              <span>+{equippedItem?.power ?? 0}</span>
             </div>
-            <span>+{getItem(r[slot])?.power ?? 0}</span>
-          </div>
-        ))}
+          );
+        })}
       </div>
       <div className="inventory-grid">
         {r.inventory.map((id, i) => {
@@ -88,8 +106,10 @@ export function CharacterPanel({ state, act, busy, notify }: GamePanelProps) {
           if (!item) return null;
           const equipped = r[item.kind] === id;
           return (
-            <article key={`${id}-${i}`} className={`equipment-item rarity-${item.rarity === 'Épique' ? 'epic' : item.rarity === 'Rare' ? 'rare' : 'common'}`}>
-              <div className="item-symbol">{item.kind === 'weapon' ? <Sword /> : <ScrollText />}</div>
+            <article key={`${id}-${i}`} className={`equipment-item rarity-${item.rarity === 'Légendaire' ? 'legend' : item.rarity === 'Épique' ? 'epic' : item.rarity === 'Rare' ? 'rare' : 'common'}`}>
+              <div className="item-symbol has-art">
+                <img src={getEquipmentArt(item.id, item.kind)} alt={item.name} loading="lazy" decoding="async" />
+              </div>
               <span className="eyebrow">{item.rarity} · Niv. {item.level}</span>
               <h3>{item.name}</h3>
               <span className="text-chakra">+{item.power} puissance</span>
@@ -268,6 +288,19 @@ export function VillagePanel({ state, act, busy, notify, onMarket }: GamePanelPr
         <h2>Marché de Konoha</h2>
         <span><Coins size={13} />{state.gold.toLocaleString('fr-FR')} ryō disponibles</span>
       </div>
+      <div className="armory-banner-card is-market">
+        <img
+          src={armoryBanner}
+          alt="Étal de l’armurerie et des artefacts de Konoha"
+          loading="lazy"
+          decoding="async"
+        />
+        <div className="armory-banner-veil" aria-hidden="true" />
+        <div className="armory-banner-copy">
+          <span className="eyebrow">Armurerie du Village</span>
+          <strong>Kunai d’élite, parchemins & reliques légendaires</strong>
+        </div>
+      </div>
       <div className="market-grid">
         {items.map(item => {
           const ownedCount = state.rpg.inventory.filter(id => id === item.id).length;
@@ -275,8 +308,10 @@ export function VillagePanel({ state, act, busy, notify, onMarket }: GamePanelPr
           const locked = player < item.level;
           const sellPrice = Math.floor(item.price / 2);
           return (
-            <article key={item.id} className={`equipment-item market-item rarity-${item.rarity === 'Épique' ? 'epic' : item.rarity === 'Rare' ? 'rare' : 'common'}`}>
-              <div className="item-symbol">{item.kind === 'weapon' ? <Sword /> : <ScrollText />}</div>
+            <article key={item.id} className={`equipment-item market-item rarity-${item.rarity === 'Légendaire' ? 'legend' : item.rarity === 'Épique' ? 'epic' : item.rarity === 'Rare' ? 'rare' : 'common'}`}>
+              <div className="item-symbol has-art">
+                <img src={getEquipmentArt(item.id, item.kind)} alt={item.name} loading="lazy" decoding="async" />
+              </div>
               <span className="eyebrow">{item.rarity} · Niv. {item.level} · {item.kind === 'weapon' ? 'Arme' : 'Artefact'}</span>
               <h3>{item.name}</h3>
               <div className="market-meta">

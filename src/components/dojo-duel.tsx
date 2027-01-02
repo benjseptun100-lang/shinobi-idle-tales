@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Flame, Hammer, RotateCcw, Shield, Sparkles, Swords, Zap } from 'lucide-react';
+import dojoDuelBannerAsset from "@/src/assets/images/dojo_duel_banner_1798921829706.jpg.asset.json";
+const dojoDuelBanner = dojoDuelBannerAsset.url;
 import { Button } from '@/src/components/ui/button';
 import { duelTurn, isRivalGuardingTurn, isRivalStrongTurn, newDuel, RIVAL_STYLES, type DuelMove, type RivalStyle } from '@/src/lib/duel';
 import type { SoundKind } from '@/src/lib/game-sound';
+import { UltimateCutIn } from './combat-effects';
 import { PixelShinobi } from './pixel-shinobi';
 import forest from '@/src/assets/forest-battle-refined.png';
 
@@ -12,6 +15,8 @@ export function DojoDuel({ name, onSound }: { name: string; onSound: (kind: Soun
   const [state, setState] = useState(newDuel);
   const [animating, setAnimating] = useState(false);
   const [wins, setWins] = useState(0);
+  const [comboPop, setComboPop] = useState<{ id: number; text: string } | null>(null);
+  const [cutIn, setCutIn] = useState<{ id: number; technique: string; kanji: string } | null>(null);
   const [bestStreak, setBestStreak] = useState<number>(() => {
     try {
       const saved = Number(localStorage.getItem(BEST_STREAK_KEY) ?? '0');
@@ -27,6 +32,21 @@ export function DojoDuel({ name, onSound }: { name: string; onSound: (kind: Soun
     if (animating || state.result !== 'playing') return;
     const next = duelTurn(state, action);
     if (next === state) return;
+
+    if (action === 'chakra' || action === 'counter' || next.combo >= 3) {
+      setCutIn({
+        id: Date.now(),
+        technique: action === 'counter' ? 'CONTRE ÉCLAIR' : action === 'chakra' ? 'ONDE DE CHAKRA' : `COMBO ×${next.combo}`,
+        kanji: action === 'counter' ? '反' : action === 'chakra' ? '波' : '連',
+      });
+      window.setTimeout(() => setCutIn(null), 680);
+    }
+
+    if (next.combo > 1) {
+      setComboPop({ id: Date.now(), text: `COMBO ×${next.combo}` });
+      window.setTimeout(() => setComboPop(null), 700);
+    }
+
     if (next.result === 'won') {
       onSound('victory');
       setWins(value => {
@@ -69,9 +89,21 @@ export function DojoDuel({ name, onSound }: { name: string; onSound: (kind: Soun
   const guarding = !state.rivalStunned && isRivalGuardingTurn(state.turn, state.rivalStyle);
 
   return (
-    <section className="dojo-duel" aria-label="Duel au tour par tour">
+    <section className="dojo-duel is-luminous" aria-label="Duel au tour par tour">
+      <div className="panel-art-banner is-gold">
+        <img src={dojoDuelBanner} alt="Cour du dojo" loading="eager" />
+        <div className="panel-art-veil" aria-hidden="true" />
+        <div className="panel-art-caption">
+          <span className="eyebrow">Dojo · Tour {state.turn}</span>
+          <strong>Duel Tactique</strong>
+        </div>
+        <div className="banner-timer-corner">
+          <span>Série {wins}{bestStreak > 0 ? ` · Rec. ${bestStreak}` : ''}</span>
+        </div>
+      </div>
+
       <div className="duel-rival-select" aria-label="Choisir le profil du rival">
-        <strong>Profil du rival</strong>
+        <strong>Profil rival</strong>
         <div>
           {(Object.keys(RIVAL_STYLES) as RivalStyle[]).map(style => (
             <Button
@@ -89,8 +121,22 @@ export function DojoDuel({ name, onSound }: { name: string; onSound: (kind: Soun
         <small>{RIVAL_STYLES[state.rivalStyle].description}</small>
       </div>
 
-      <div className="duel-arena" data-effect={animating ? state.effect : ''}>
+      <div className={`duel-arena ${animating ? 'is-clash-flash' : ''}`} data-effect={animating ? state.effect : ''}>
         <img src={forest} alt="Arène du dojo dans la forêt en pixel art" />
+        {cutIn && (
+          <UltimateCutIn
+            key={`dojo-cutin-${cutIn.id}`}
+            name={name}
+            technique={cutIn.technique}
+            kanji={cutIn.kanji}
+            variant="ultimate"
+          />
+        )}
+        {comboPop && (
+          <span key={comboPop.id} className="duel-combo-burst">
+            {comboPop.text}
+          </span>
+        )}
         <div className="duel-status rival-status">
           <strong>
             Rival {RIVAL_STYLES[state.rivalStyle].label} <span>N. 5</span>
@@ -114,21 +160,21 @@ export function DojoDuel({ name, onSound }: { name: string; onSound: (kind: Soun
       <div className="duel-console">
         <div className="duel-dialogue" aria-live="polite" aria-atomic="true">
           <small>
-            TOUR {state.turn} · DOJO · SÉRIE {wins} {bestStreak > 0 ? `· RECORD ${bestStreak}` : ''}
+            TOUR {state.turn} · SÉRIE {wins}{bestStreak > 0 ? ` · RECORD ${bestStreak}` : ''}
           </small>
           <p>{state.log}</p>
           {state.result === 'playing' && (
             <span>
               {state.rivalStunned
-                ? '💫 Le rival est étourdi : profitez-en pour frapper fort ou vous concentrer.'
+                ? 'Rival étourdi : frappez fort ou concentrez-vous.'
                 : strong
-                  ? '⚡ Frappe puissante annoncée : contre parfait disponible.'
+                  ? 'Frappe forte annoncée : contre parfait prêt.'
                   : guarding
-                    ? '🛡️ Garde active : utilisez Brise-garde ou Chakra pour percer sa défense.'
+                    ? 'Garde active : Brise-garde ou Chakra recommandé.'
                     : 'Le rival observe vos mouvements.'}
             </span>
           )}
-          {state.combo > 1 && <strong className="duel-combo">COMBO x{state.combo}</strong>}
+          {state.combo > 1 && <strong className="duel-combo">COMBO ×{state.combo}</strong>}
         </div>
 
         {state.result === 'playing' ? (
@@ -145,11 +191,21 @@ export function DojoDuel({ name, onSound }: { name: string; onSound: (kind: Soun
             <Button variant="outline" disabled={animating || state.energy < 1} onClick={() => move('break')}>
               <Hammer />Brise-garde · 1
             </Button>
-            <Button variant="outline" disabled={animating || state.energy < 2} onClick={() => move('chakra')}>
+            <Button
+              className={state.energy >= 2 ? 'btn-luminous is-crimson' : ''}
+              variant="outline"
+              disabled={animating || state.energy < 2}
+              onClick={() => move('chakra')}
+            >
               <Flame />Chakra · 2
             </Button>
             {strong && (
-              <Button variant="outline" disabled={animating || state.energy < 1} onClick={() => move('counter')}>
+              <Button
+                className={state.energy >= 1 ? 'btn-luminous is-gold' : ''}
+                variant="outline"
+                disabled={animating || state.energy < 1}
+                onClick={() => move('counter')}
+              >
                 <Zap />Contre · 1
               </Button>
             )}
@@ -161,7 +217,7 @@ export function DojoDuel({ name, onSound }: { name: string; onSound: (kind: Soun
                 ? `Victoire · Série ${wins}${bestStreak > 0 ? ` (record ${bestStreak})` : ''}`
                 : 'Duel terminé · série réinitialisée'}
             </strong>
-            <Button onClick={() => { onSound('ui'); setState(newDuel(state.rivalStyle)); }}>
+            <Button className="btn-luminous is-gold" onClick={() => { onSound('ui'); setState(newDuel(state.rivalStyle)); }}>
               <RotateCcw />Nouveau duel
             </Button>
           </div>

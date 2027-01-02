@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import { Check, Heart, Lock, Sparkles } from 'lucide-react';
 import type { Ninja } from '@/src/lib/game';
 import { evaluateDuoBonds } from '@/src/lib/bonds';
+import chroniclesBannerAsset from "@/src/assets/images/chronicles_banner_1798921828650.jpg.asset.json";
+const chroniclesBanner = chroniclesBannerAsset.url;
 import { ninjaPortraits } from './ninja-portrait';
 
 export function BondsPanel({
@@ -17,22 +19,19 @@ export function BondsPanel({
   );
 
   return (
-    <section className="bonds-panel" aria-label="Liens et affinités entre duos">
-      <div className="bonds-head">
-        <div>
+    <section className="bonds-panel is-luminous" aria-label="Liens et affinités entre duos">
+      <div className="panel-art-banner is-festival">
+        <img src={chroniclesBanner} alt="Archives des liens" loading="eager" />
+        <div className="panel-art-veil" aria-hidden="true" />
+        <div className="panel-art-caption">
           <span className="eyebrow">
-            <Heart size={12} /> Affinités d’escouade
+            <Heart size={11} className="inline mr-1" /> Affinités d’escouade
           </span>
-          <h2>Liens de Duos</h2>
-          <small>
-            Alignez deux shinobis liés dans votre équipe active pour déclencher leurs bonus passifs.
-          </small>
+          <strong>Liens de Duos</strong>
         </div>
-        <div className="bonds-summary-chip">
-          <Sparkles size={13} />
-          <span>
-            {info.activeCount} actif{info.activeCount > 1 ? 's' : ''} · +{info.totalPowerPct} % puiss.
-          </span>
+        <div className="banner-timer-corner">
+          <Sparkles size={12} />
+          <span>{info.activeCount} actif{info.activeCount > 1 ? 's' : ''} · +{info.totalPowerPct}%</span>
         </div>
       </div>
 
@@ -40,7 +39,7 @@ export function BondsPanel({
         {info.statuses.map(({ bond, owned, active }) => (
           <article
             key={bond.id}
-            className={`bond-card ${active ? 'is-active' : owned ? 'is-owned' : 'is-locked'}`}
+            className={`bond-card ${active ? 'is-active is-shimmer' : owned ? 'is-owned' : 'is-locked'}`}
           >
             <div className="bond-top">
               <div className="bond-portraits" aria-hidden="true">

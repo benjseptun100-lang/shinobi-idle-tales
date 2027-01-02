@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import {
   CheckCircle2,
+  ChevronDown,
   Cloud,
+  Download,
   KeyRound,
   Link2,
   Loader2,
@@ -83,12 +85,18 @@ export function AuthDialog({
   open,
   onOpenChange,
   onSyncNow,
+  onExportLocal,
   syncStatus,
+  syncError,
+  isSyncing,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSyncNow?: () => void;
+  onExportLocal?: () => void;
   syncStatus?: string;
+  syncError?: string;
+  isSyncing?: boolean;
 }) {
   const {
     user,
@@ -111,6 +119,7 @@ export function AuthDialog({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
+  const [showMoreProviders, setShowMoreProviders] = useState(false);
 
   async function handleEmailSubmit(e: FormEvent) {
     e.preventDefault();
@@ -170,9 +179,23 @@ export function AuthDialog({
         {user ? (
           <div className="grid gap-4">
             <div className="auth-account-card">
-              <div className="auth-account-meta">
-                <strong>{user.displayName || 'Shinobi'}</strong>
-                <span>{user.email || 'Compte connecté'}</span>
+              <div className="auth-account-head">
+                {user.photoURL ? (
+                  <img
+                    src={user.photoURL}
+                    alt=""
+                    className="auth-account-avatar"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <span className="auth-account-avatar is-fallback" aria-hidden="true">
+                    {(user.displayName || user.email || 'S').charAt(0).toUpperCase()}
+                  </span>
+                )}
+                <div className="auth-account-meta">
+                  <strong>{user.displayName || 'Shinobi'}</strong>
+                  <span>{user.email || 'Compte connecté'}</span>
+                </div>
               </div>
               <div className="auth-provider-badges">
                 {providerLabels.map((label) => (
@@ -182,7 +205,16 @@ export function AuthDialog({
                   </span>
                 ))}
               </div>
-              {syncStatus && <small className="auth-sync-note">{syncStatus}</small>}
+              {syncStatus && (
+                <small className={`auth-sync-note ${syncError ? 'is-error' : isSyncing ? 'is-syncing' : 'is-ok'}`}>
+                  {syncStatus}
+                </small>
+              )}
+              {syncError && (
+                <div className="auth-feedback error text-xs mt-1" role="alert">
+                  {syncError}
+                </div>
+              )}
             </div>
 
             {!user.emailVerified && (
@@ -213,40 +245,68 @@ export function AuthDialog({
               </div>
             )}
 
-            {user.emailVerified && onSyncNow && (
-              <Button variant="secondary" onClick={onSyncNow} disabled={Boolean(busyProvider)}>
-                <RefreshCw className="w-4 h-4" />
-                Synchroniser maintenant
-              </Button>
-            )}
+            <div className="flex flex-wrap gap-2">
+              {user.emailVerified && onSyncNow && (
+                <Button
+                  variant="secondary"
+                  className="flex-1"
+                  onClick={onSyncNow}
+                  disabled={Boolean(busyProvider) || Boolean(isSyncing)}
+                >
+                  <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
+                  {isSyncing ? 'Synchronisation…' : 'Synchroniser'}
+                </Button>
+              )}
+              {onExportLocal && (
+                <Button
+                  variant="outline"
+                  onClick={onExportLocal}
+                  disabled={Boolean(busyProvider)}
+                  title="Télécharger une copie JSON de votre sauvegarde"
+                >
+                  <Download className="w-4 h-4" />
+                  Exporter
+                </Button>
+              )}
+            </div>
 
             <div className="grid gap-2">
-              <span className="eyebrow">Lier d’autres moyens de connexion</span>
-              <div className="auth-social-grid">
-                {SOCIAL_PROVIDERS.map(({ id, icon: Icon }) => {
-                  const meta = PROVIDER_META[id];
-                  const already = linkedIds.has(meta.firebaseId);
-                  return (
-                    <Button
-                      key={id}
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled={already || Boolean(busyProvider)}
-                      onClick={() => void linkSocial(id)}
-                      className="auth-social-btn"
-                    >
-                      {busyProvider === `link-${id}` ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        <Icon />
-                      )}
-                      <span>{already ? `${meta.label} lié` : `Lier ${meta.label}`}</span>
-                      {!already && <Link2 className="w-3.5 h-3.5 ml-auto opacity-60" />}
-                    </Button>
-                  );
-                })}
-              </div>
+              <button
+                type="button"
+                className="auth-more-toggle"
+                aria-expanded={showMoreProviders}
+                onClick={() => setShowMoreProviders((v) => !v)}
+              >
+                <span>Lier d’autres moyens de connexion</span>
+                <ChevronDown className={`w-4 h-4 transition-transform ${showMoreProviders ? 'rotate-180' : ''}`} />
+              </button>
+              {showMoreProviders && (
+                <div className="auth-social-grid">
+                  {SOCIAL_PROVIDERS.map(({ id, icon: Icon }) => {
+                    const meta = PROVIDER_META[id];
+                    const already = linkedIds.has(meta.firebaseId);
+                    return (
+                      <Button
+                        key={id}
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={already || Boolean(busyProvider)}
+                        onClick={() => void linkSocial(id)}
+                        className="auth-social-btn"
+                      >
+                        {busyProvider === `link-${id}` ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <Icon />
+                        )}
+                        <span>{already ? `${meta.label} lié` : `Lier ${meta.label}`}</span>
+                        {!already && <Link2 className="w-3.5 h-3.5 ml-auto opacity-60" />}
+                      </Button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             <Button
@@ -259,29 +319,56 @@ export function AuthDialog({
             </Button>
           </div>
         ) : (
-          <div className="grid gap-4">
-            <div className="auth-social-grid">
-              {SOCIAL_PROVIDERS.map(({ id, icon: Icon }) => {
-                const meta = PROVIDER_META[id];
-                return (
-                  <Button
-                    key={id}
-                    type="button"
-                    variant={id === 'google' ? 'default' : id === 'apple' ? 'secondary' : 'outline'}
-                    disabled={Boolean(busyProvider)}
-                    onClick={() => void handleSocial(id)}
-                    className={`auth-social-btn ${id === 'apple' ? 'auth-apple-btn' : ''}`}
-                  >
-                    {busyProvider === id ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <Icon />
-                    )}
-                    <span>Continuer avec {meta.label}</span>
-                  </Button>
-                );
-              })}
-            </div>
+          <div className="grid gap-3.5">
+            <Button
+              type="button"
+              variant="default"
+              disabled={Boolean(busyProvider)}
+              onClick={() => void handleSocial('google')}
+              className="auth-social-btn auth-google-primary"
+            >
+              {busyProvider === 'google' ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <GoogleGlyph />
+              )}
+              <span>Continuer avec Google</span>
+            </Button>
+
+            <button
+              type="button"
+              className="auth-more-toggle"
+              aria-expanded={showMoreProviders}
+              onClick={() => setShowMoreProviders((v) => !v)}
+            >
+              <span>Autres méthodes (Apple, GitHub, Microsoft)</span>
+              <ChevronDown className={`w-4 h-4 transition-transform ${showMoreProviders ? 'rotate-180' : ''}`} />
+            </button>
+
+            {showMoreProviders && (
+              <div className="auth-social-grid">
+                {SOCIAL_PROVIDERS.filter((p) => p.id !== 'google').map(({ id, icon: Icon }) => {
+                  const meta = PROVIDER_META[id];
+                  return (
+                    <Button
+                      key={id}
+                      type="button"
+                      variant={id === 'apple' ? 'secondary' : 'outline'}
+                      disabled={Boolean(busyProvider)}
+                      onClick={() => void handleSocial(id)}
+                      className={`auth-social-btn ${id === 'apple' ? 'auth-apple-btn' : ''}`}
+                    >
+                      {busyProvider === id ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Icon />
+                      )}
+                      <span>{meta.label}</span>
+                    </Button>
+                  );
+                })}
+              </div>
+            )}
 
             <div className="auth-divider">
               <span>ou par e-mail</span>
@@ -363,9 +450,8 @@ export function AuthDialog({
             </form>
 
             <p className="text-[11px] text-muted-foreground leading-relaxed m-0">
-              Google est prêt immédiatement. Pour activer Apple ID, GitHub, Microsoft ou
-              E-mail/Mot de passe, activez les fournisseurs correspondants dans Firebase Console →
-              Authentication → Sign-in method.
+              Google fonctionne immédiatement. La sauvegarde locale reste toujours active même hors
+              connexion.
             </p>
           </div>
         )}

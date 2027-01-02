@@ -11,6 +11,8 @@ import {
   type SeasonPassState,
   type SeasonTierDef,
 } from '@/src/lib/season-pass';
+import seasonMarketBannerAsset from "@/src/assets/images/season_market_banner_1798921469835.jpg.asset.json";
+const seasonMarketBanner = seasonMarketBannerAsset.url;
 import type { SoundKind } from '@/src/lib/game-sound';
 import type { ScrollRevealPayload } from './scroll-reveal';
 
@@ -77,19 +79,18 @@ export function SeasonPassPanel({
   };
 
   return (
-    <section className="spass-panel" aria-label="Passe de saison gratuit">
-      <div className="spass-head">
-        <div>
+    <section className="spass-panel is-luminous" aria-label="Passe de saison gratuit">
+      <div className="panel-art-banner is-festival">
+        <img src={seasonMarketBanner} alt="Festival de saison" loading="eager" />
+        <div className="panel-art-veil" aria-hidden="true" />
+        <div className="panel-art-caption">
           <span className="eyebrow">
-            <Award size={12} /> Saison {pass.seasonKey} · 100 % gratuit
+            <Award size={11} className="inline mr-1" /> Saison {pass.seasonKey} · Gratuit
           </span>
-          <h2>Passe de Saison</h2>
-          <small>
-            Gagnez des trophées via vos combats, améliorations, invocations et quêtes.
-          </small>
+          <strong>Passe de Saison</strong>
         </div>
-        <div className="spass-trophy-chip">
-          <Trophy size={13} />
+        <div className="banner-timer-corner">
+          <Trophy size={12} />
           <span>{trophies.toLocaleString('fr-FR')} / {maxTrophies}</span>
         </div>
       </div>
@@ -103,7 +104,7 @@ export function SeasonPassPanel({
           return (
             <article
               key={def.tier}
-              className={`spass-tier ${def.isGrand ? 'is-grand' : ''} ${claimed ? 'is-claimed' : ready ? 'is-ready' : ''}`}
+              className={`spass-tier ${def.isGrand ? 'is-grand' : ''} ${claimed ? 'is-claimed' : ready ? 'is-ready is-shimmer' : ''}`}
             >
               <div className="spass-tier-top">
                 <span className="spass-kanji" aria-hidden="true">

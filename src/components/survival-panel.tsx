@@ -1,5 +1,13 @@
 import { useMemo, useState } from 'react';
-import { Flame, Infinity as InfinityIcon, Shield, Swords, Trophy, Coins } from 'lucide-react';
+import { Coins, Flame, Infinity as InfinityIcon, Shield, Swords, Trophy } from 'lucide-react';
+import survivalBannerAsset from "@/src/assets/images/survival_arena_banner_1798921468038.jpg.asset.json";
+const survivalBanner = survivalBannerAsset.url;
+import bossCrimsonKitsuneAsset from "@/src/assets/images/boss_crimson_kitsune_1798919352978.jpg.asset.json";
+const bossCrimsonKitsune = bossCrimsonKitsuneAsset.url;
+import enemyGoldenArtAsset from "@/src/assets/images/enemy_golden_1798824733427.jpg.asset.json";
+const enemyGoldenArt = enemyGoldenArtAsset.url;
+import enemyShadowArtAsset from "@/src/assets/images/enemy_shadow_1798824733757.jpg.asset.json";
+const enemyShadowArt = enemyShadowArtAsset.url;
 import { Button } from '@/src/components/ui/button';
 import { Progress } from '@/src/components/ui/progress';
 import type { Ninja } from '@/src/lib/game';
@@ -38,6 +46,7 @@ export function SurvivalPanel({
   const [runWave, setRunWave] = useState(1);
   const [clearedInRun, setClearedInRun] = useState(0);
   const [lastOutcome, setLastOutcome] = useState<{ won: boolean; text: string } | null>(null);
+  const [waveBurst, setWaveBurst] = useState<'none' | 'win' | 'loss'>('none');
 
   const waveInfo = useMemo(() => getSurvivalWaveInfo(runWave), [runWave]);
   const chance = useMemo(
@@ -46,6 +55,7 @@ export function SurvivalPanel({
   );
   const cashout = useMemo(() => computeSurvivalCashout(clearedInRun), [clearedInRun]);
   const pct = Math.min(100, Math.round(chance.ratio * 100));
+  const waveArt = waveInfo.isBoss ? bossCrimsonKitsune : waveInfo.wave % 2 === 0 ? enemyGoldenArt : enemyShadowArt;
 
   const commitBest = (waves: number, mult: number) => {
     const next: SurvivalProgress = {
@@ -65,21 +75,24 @@ export function SurvivalPanel({
       setClearedInRun(nextCleared);
       setRunWave((w) => w + 1);
       const nextMult = computeSurvivalCashout(nextCleared).multiplier;
+      setWaveBurst('win');
+      window.setTimeout(() => setWaveBurst('none'), 520);
       setLastOutcome({
         won: true,
-        text: `Vague ${waveInfo.wave} vaincue ! Multiplicateur ×${nextMult.toFixed(2)}.`,
+        text: `Vague ${waveInfo.wave} franchie · ×${nextMult.toFixed(2)}`,
       });
       commitBest(nextCleared, nextMult);
       onSound?.(waveInfo.isBoss ? 'victory' : 'skill');
       notify(`Vague ${waveInfo.wave} franchie · butin ×${nextMult.toFixed(2)} !`);
     } else {
-      // Narrow defeat: allow safe half-cashout automatically if player already cleared waves
+      setWaveBurst('loss');
+      window.setTimeout(() => setWaveBurst('none'), 520);
       onSound?.('hurt');
       if (clearedInRun > 0) {
         const res = await act({ type: 'survival-claim', waves: clearedInRun });
         setLastOutcome({
           won: false,
-          text: `Vague ${waveInfo.wave} trop puissante · Butin de ${clearedInRun} vague(s) sécurisé !`,
+          text: `Série arrêtée · ${clearedInRun} vague(s) sécurisée(s)`,
         });
         if (res?.message) notify(res.message);
         setClearedInRun(0);
@@ -87,9 +100,9 @@ export function SurvivalPanel({
       } else {
         setLastOutcome({
           won: false,
-          text: `Puissance insuffisante (${chance.effectivePower.toLocaleString('fr-FR')} / ${waveInfo.requiredPower.toLocaleString('fr-FR')}).`,
+          text: `Force insuffisante (${chance.effectivePower.toLocaleString('fr-FR')} / ${waveInfo.requiredPower.toLocaleString('fr-FR')})`,
         });
-        notify('Renforcez votre équipe ou exploitez la faiblesse élémentaire.');
+        notify('Renforcez votre équipe ou exploitez la faiblesse.');
       }
     }
   };
@@ -104,7 +117,7 @@ export function SurvivalPanel({
       kanji: '波',
       eyebrow: 'Survie infinie encaissée',
       title: `${clearedInRun} vague${clearedInRun > 1 ? 's' : ''} · ×${cashout.multiplier.toFixed(2)}`,
-      description: 'Votre série s’achève en triomphe avec un multiplicateur de butin intégral.',
+      description: 'Votre série s’achève avec son multiplicateur intégral.',
       accent: clearedInRun >= 5 ? 'epic' : 'gold',
       rewards: [
         { label: 'Ryō', value: `+${cashout.gold.toLocaleString('fr-FR')}`, tone: 'gold' },
@@ -120,53 +133,55 @@ export function SurvivalPanel({
   };
 
   return (
-    <section className="survival-panel" aria-label="Mode survie infini par vagues">
-      <div className="survival-head">
-        <div>
+    <section className="survival-panel is-luminous" aria-label="Mode survie infini par vagues">
+      <div className="panel-art-banner is-cyan">
+        <img src={survivalBanner} alt="Arène de survie" loading="eager" />
+        <div className="panel-art-veil" aria-hidden="true" />
+        <div className="panel-art-caption">
           <span className="eyebrow">
-            <InfinityIcon size={12} /> Épreuve sans fin · Multiplicateur progressif
+            <InfinityIcon size={11} className="inline mr-1" /> Épreuve sans fin
           </span>
-          <h2>Survie Infinie</h2>
-          <small>
-            Enchaînez les vagues pour gonfler votre multiplicateur, puis encaissez avant la chute.
-          </small>
+          <strong>Survie Infinie</strong>
         </div>
-        <div className="survival-best-chip">
-          <Trophy size={13} />
-          <span>Record : V.{progress.bestWave} (×{progress.bestMultiplier.toFixed(2)})</span>
+        <div className="banner-timer-corner">
+          <Trophy size={12} />
+          <span>V.{progress.bestWave} · ×{progress.bestMultiplier.toFixed(2)}</span>
         </div>
       </div>
 
-      <div className={`survival-wave-card ${waveInfo.isBoss ? 'is-boss' : ''}`}>
-        <div className="sw-top">
-          <span className="sw-kanji" aria-hidden="true">{waveInfo.kanji}</span>
-          <div className="sw-info">
-            <span className="eyebrow">
-              Vague {waveInfo.wave} · {waveInfo.element} (faibl. {waveInfo.weakness})
-            </span>
-            <strong>{waveInfo.enemyName}</strong>
-            <small>
-              Seuil : {waveInfo.requiredPower.toLocaleString('fr-FR')} · Votre force effective :{' '}
-              <strong>{chance.effectivePower.toLocaleString('fr-FR')}</strong>
-              {chance.weakCount > 0 ? ` (+${chance.weakCount * 12} % faiblesse)` : ''}
-            </small>
+      <div
+        className={`survival-wave-card ${waveInfo.isBoss ? 'is-boss' : ''} ${clearedInRun >= 3 ? 'is-streak-hot' : ''} ${waveBurst !== 'none' ? `burst-${waveBurst}` : ''}`}
+      >
+        <div className="challenge-duel-stage is-survival">
+          <div className={`cds-portrait ${waveInfo.isBoss ? 'is-boss' : ''} ${waveBurst === 'win' ? 'is-hit-shake' : ''}`}>
+            <img src={waveArt} alt={waveInfo.enemyName} />
+            <span className="cds-kanji" aria-hidden="true">{waveInfo.kanji}</span>
           </div>
-          <div className="sw-mult-badge">
-            <small>Mult.</small>
-            <strong>×{cashout.multiplier.toFixed(2)}</strong>
+          <div className="cds-info">
+            <small className="cds-meta">
+              Vague {waveInfo.wave} · {waveInfo.element} (faib. {waveInfo.weakness})
+            </small>
+            <strong className="cds-name">{waveInfo.enemyName}</strong>
+            <div className="cds-power-labels">
+              <span>
+                Force {chance.effectivePower.toLocaleString('fr-FR')} / {waveInfo.requiredPower.toLocaleString('fr-FR')}
+                {chance.weakCount > 0 ? ` (+${chance.weakCount * 12}%)` : ''}
+              </span>
+              <strong className="text-primary">×{cashout.multiplier.toFixed(2)}</strong>
+            </div>
+            <Progress value={pct} className="h-2 mt-1.5" />
           </div>
         </div>
-
-        <Progress value={pct} className="h-2 mt-2" />
 
         <div className="sw-actions">
           <Button
             size="sm"
+            className={chance.guaranteedWin ? 'btn-luminous is-cyan' : ''}
             disabled={busy}
             onClick={() => void fightNextWave()}
           >
             <Swords size={14} />
-            {chance.guaranteedWin ? `Lancer la vague ${waveInfo.wave}` : `Tenter vague ${waveInfo.wave} (risqué)`}
+            {chance.guaranteedWin ? `Vague ${waveInfo.wave}` : `Risquer V.${waveInfo.wave}`}
           </Button>
           <Button
             size="sm"
@@ -175,7 +190,7 @@ export function SurvivalPanel({
             onClick={() => void handleCashout()}
           >
             <Coins size={14} />
-            Encaisser ({clearedInRun > 0 ? `${cashout.gems} gem. · ×${cashout.multiplier.toFixed(2)}` : '0 vague'})
+            Encaisser ({clearedInRun > 0 ? `${cashout.gems} gem. · ×${cashout.multiplier.toFixed(2)}` : '0'})
           </Button>
         </div>
 
@@ -188,10 +203,10 @@ export function SurvivalPanel({
       </div>
 
       {clearedInRun > 0 && (
-        <div className="survival-pot-strip">
-          <span>Cagnotte en jeu ({clearedInRun} vague{clearedInRun > 1 ? 's' : ''}) :</span>
+        <div className="survival-pot-strip is-shimmer">
+          <span>Cagnotte ({clearedInRun} v.) :</span>
           <strong>
-            {cashout.gold.toLocaleString('fr-FR')} ryō · {cashout.gems} gemmes · {cashout.chakra} chakra
+            {cashout.gold.toLocaleString('fr-FR')} ryō · {cashout.gems} gem. · {cashout.chakra} ch.
             {cashout.medals > 0 ? ` · ${cashout.medals} méd.` : ''}
           </strong>
         </div>
